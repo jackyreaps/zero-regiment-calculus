@@ -22,16 +22,40 @@ Three core results, all machine-verified in **zero-dependency Lean 4 core** (`so
 
 ## Repository Layout
 
+### Papers
+
 | File | Purpose |
 |---|---|
-| `ZeroRegimentCalculus.lean` | Complete 1-to-1 formalization of Sections 2–5 (zero Mathlib imports) |
 | `ZeroRegimentCalculus.md` | Full preprint manuscript |
 | `README.md` | This file |
+| `LICENSE` | Dual licensing: Apache-2.0 (code) / CC-BY-4.0 (manuscript) |
+
+### Sector Documentation
+
+| Doc | Content |
+|---|---|
+| [`docs/01_MATHEMATICAL_OBJECTS.md`](docs/01_MATHEMATICAL_OBJECTS.md) | Master reference of every object, operator, derivative, and invariant |
+| [`docs/02_OPERATOR_THEORY.md`](docs/02_OPERATOR_THEORY.md) | ∂₀-shifted Leibniz algebra, summation by parts, iterated ∂₀, shell-coupled divergence |
+| [`docs/03_METRIC_GEOMETRY.md`](docs/03_METRIC_GEOMETRY.md) | Polarization residual, non-additivity defect, non-embeddability, ultrametric gluing |
+| [`docs/04_COMBINATORICS_HARMONICS.md`](docs/04_COMBINATORICS_HARMONICS.md) | Closed-form geometric shell sums, cumulative span, quadratic derivatives |
+
+### Lean 4 Modules (zero Mathlib, `sorry`-free)
+
+| Module | Imports | Formalizes |
+|---|---|---|
+| `ZeroRegimentCalculus.lean` | — (standalone) | Base calculus, anti-fragmentation, triadic metric (§2–§5 of the paper) |
+| `ZeroRegimentOperatorTheory.lean` | `ZeroRegimentCalculus` | `docs/02` — Leibniz shift, summation by parts, iterated ∂₀ |
+| `ZeroRegimentMetricGeometry.lean` | `ZeroRegimentCalculus` | `docs/03` — polarization defect, non-embeddability, ultrametric slack |
+| `ZeroRegimentCombinatorics.lean` | `ZeroRegimentCalculus` | `docs/04` — geometric shell sums, cumulative span, quadratic derivative |
+
+### Infrastructure
+
+| File | Purpose |
+|---|---|
 | `lean-toolchain` | Pinned Lean 4 toolchain (`leanprover/lean4:v4.14.0`) |
-| `.github/workflows/lean.yml` | CI: typecheck + `sorry`-free + axiom audit on every push |
+| `.github/workflows/lean.yml` | CI: typecheck ×4 + `sorry`-free + axiom audit on every push |
 | `.zenodo.json` | Zenodo deposit metadata (authoritative for DOI records) |
 | `CITATION.cff` | GitHub "Cite this repository" widget metadata |
-| `LICENSE` | Dual licensing: Apache-2.0 (code) / CC-BY-4.0 (manuscript) |
 
 ---
 
@@ -39,7 +63,7 @@ Three core results, all machine-verified in **zero-dependency Lean 4 core** (`so
 
 The Lean formalization is verified automatically on every push by the [`Lean 4 Verification`](https://github.com/JackyReaps/zero-regiment-calculus/actions/workflows/lean.yml) workflow. A passing run confirms:
 
-- `lean ZeroRegimentCalculus.lean` exits 0
+- `lean` exits 0 on all four modules
 - No `sorry` appears anywhere in the output
 - Every `#print axioms` audit line lists only `propext`, `Classical.choice`, `Quot.sound`
 
@@ -53,22 +77,25 @@ cd zero-regiment-calculus
 elan toolchain install $(cat lean-toolchain)
 elan override set $(cat lean-toolchain)
 lean ZeroRegimentCalculus.lean
+lean ZeroRegimentOperatorTheory.lean
+lean ZeroRegimentMetricGeometry.lean
+lean ZeroRegimentCombinatorics.lean
 ```
 
-Expected: exit code 0, no `sorry` warnings, and a `#print axioms` audit listing only the three standard core axioms.
+Expected: exit code 0 on all four, no `sorry` warnings, and `#print axioms` audit listing only standard core axioms.
 
-### Verify via the web UI
-
-No local setup needed:
+### Verify via web UI
 
 1. Open the [Actions tab](https://github.com/JackyReaps/zero-regiment-calculus/actions)
 2. Click the most recent **Lean 4 Verification** run
-3. Open the `verify` job → expand **Typecheck ZeroRegimentCalculus.lean**
+3. Open the `verify` job → expand **Typecheck all four modules**
 4. Confirm the run is green and the axiom audit lines are clean
 
 ---
 
 ## Theorem Map
+
+### Base module (`ZeroRegimentCalculus.lean`)
 
 | Paper § | Preprint theorem | Lean 4 declaration |
 |---|---|---|
@@ -83,7 +110,36 @@ No local setup needed:
 | §5 (Thm. 5.2) | Linear parallelogram discrepancy `n(3+3Δ)` | `multi_trit_parallelogram_defect_linear` |
 | §5 (Cor. 5.3) | Non-embeddability for `n ≥ 1, Δ ≠ −1` | `multi_trit_breaks_euclidean_tensor_norm` |
 
-The remaining identities of Theorem 3.3 (parts 1, 2, 4, 5) and Theorem 3.5 (parts 2, 3) are one-line consequences of the formalized core and are left as routine derivations over the same zero-dependency file.
+### Operator Theory (`ZeroRegimentOperatorTheory.lean`)
+
+| Docs § | Theorem | Lean 4 declaration |
+|---|---|---|
+| 02 §2.1 | Numerator shift identity | `leibniz_numerator_shift` |
+| 02 §2.1 | Regiment Leibniz product rule | `regiment_leibniz_product_rule` |
+| 02 §2.2 | Summation by parts | `summation_by_parts_shells` |
+| 02 §3.1 | Iterated ∂₀ properties | `partialZeroIter_props` |
+| 02 §3.1 | Differential scaling `ΔS_{k+m} = b^m · ΔS_k` | `shellDifferential_shift_scaling` |
+| 02 §4.1 | Shell-coupled triadic discrepancy | `shell_coupled_triadic_discrepancy` |
+| 02 §4.1 | Discrepancy amplification by `b` | `shell_triadic_discrepancy_amplification` |
+
+### Metric Geometry (`ZeroRegimentMetricGeometry.lean`)
+
+| Docs § | Theorem | Lean 4 declaration |
+|---|---|---|
+| 03 §1.1 | Single trit polarization defect | `single_trit_polarization_defect` |
+| 03 §1.1 | Multi-trit polarization non-additivity | `multi_trit_polarization_defect_linear` |
+| 03 §2.1 | No Euclidean inner product represents `‖·‖²_Δ` | `no_euclidean_inner_product_for_triadic_norm` |
+| 03 §3.1 | Ultrametric–Archimedean gluing slack | `ultrametric_archimedean_gluing_slack` |
+
+### Combinatorics & Harmonics (`ZeroRegimentCombinatorics.lean`)
+
+| Docs § | Theorem | Lean 4 declaration |
+|---|---|---|
+| 04 §1.1 | Geometric shell series `(b−1)·Σ S_k = S_n − S_0` | `cumulative_ceiling_closed_form` |
+| 04 §2.1 | Cumulative differential span | `cumulative_differential_equals_ceiling_span` |
+| 04 §3.1 | Quadratic shell derivative `𝒟_ℛ(S_k²) = S_k(b+1)` | `quadratic_ceiling_derivative_identity` |
+
+The remaining identities of Theorem 3.3 (parts 1, 2, 4, 5) and Theorem 3.5 (parts 2, 3) of the base paper are one-line consequences of the formalized core and are left as routine derivations over the same zero-dependency file.
 
 ---
 
@@ -111,7 +167,7 @@ The DOI `10.5281/zenodo.25203436` resolves to the Zenodo preprint deposit.
 
 ## License
 
-- **Code** (`ZeroRegimentCalculus.lean`, `.github/workflows/lean.yml`, `lean-toolchain`): **Apache-2.0**
-- **Manuscript** (`ZeroRegimentCalculus.md`): **CC-BY-4.0**
+- **Code** (`ZeroRegimentCalculus.lean`, `ZeroRegimentOperatorTheory.lean`, `ZeroRegimentMetricGeometry.lean`, `ZeroRegimentCombinatorics.lean`, `.github/workflows/lean.yml`, `lean-toolchain`): **Apache-2.0**
+- **Manuscript and docs** (`ZeroRegimentCalculus.md`, `docs/*.md`): **CC-BY-4.0**
 
 See `LICENSE` for the full dual-licensing terms.
