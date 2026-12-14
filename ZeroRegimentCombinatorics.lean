@@ -24,6 +24,15 @@ def cumulativeDifferential (reg : ZeroRegiment) : Nat → Nat
   | 0 => 0
   | n + 1 => cumulativeDifferential reg n + reg.shellDifferential n
 
+/-- Helper monotonicity from shell `0` to shell `k`. -/
+private theorem shellCeiling_zero_le (reg : ZeroRegiment) (k : Nat) :
+    reg.shellCeiling 0 ≤ reg.shellCeiling k := by
+  induction k with
+  | zero => exact Nat.le_refl _
+  | succ j ihj =>
+    have hStep := (zero_regiment_derives_monotone_refinement reg j).2.1
+    exact Nat.le_trans ihj (Nat.le_of_lt hStep)
+
 /-- **Theorem 1.1 (Geometric Series on Zero-Free Shells):**
     `(b − 1) · Σ_{k<n} S_k = S_n − S_0`. -/
 theorem cumulative_ceiling_closed_form (reg : ZeroRegiment) (n : Nat) :
@@ -44,12 +53,8 @@ theorem cumulative_ceiling_closed_form (reg : ZeroRegiment) (n : Nat) :
     rw [hSub]
     have hLe : reg.shellCeiling k ≤ reg.shellCeiling (k + 1) :=
       Nat.le_of_lt (zero_regiment_derives_monotone_refinement reg k).2.1
-    have hLe0 : reg.shellCeiling 0 ≤ reg.shellCeiling k := by
-      induction k with
-      | zero => exact Nat.le_refl _
-      | succ j ihj =>
-        have := (zero_regiment_derives_monotone_refinement reg j).2.1
-        exact Nat.le_trans ihj (Nat.le_of_lt this)
+    have hLe0 : reg.shellCeiling 0 ≤ reg.shellCeiling k :=
+      shellCeiling_zero_le reg k
     omega
 
 /-- **Theorem 2.1 (Cumulative Differential Span):**
@@ -64,12 +69,8 @@ theorem cumulative_differential_equals_ceiling_span (reg : ZeroRegiment) (n : Na
     unfold ZeroRegiment.shellDifferential
     have hLe : reg.shellCeiling k ≤ reg.shellCeiling (k + 1) :=
       Nat.le_of_lt (zero_regiment_derives_monotone_refinement reg k).2.1
-    have hLe0 : reg.shellCeiling 0 ≤ reg.shellCeiling k := by
-      induction k with
-      | zero => exact Nat.le_refl _
-      | succ j ihj =>
-        have := (zero_regiment_derives_monotone_refinement reg j).2.1
-        exact Nat.le_trans ihj (Nat.le_of_lt this)
+    have hLe0 : reg.shellCeiling 0 ≤ reg.shellCeiling k :=
+      shellCeiling_zero_le reg k
     omega
 
 /-! ### Power-Observable Derivatives -/
@@ -80,6 +81,7 @@ theorem quadratic_ceiling_derivative_identity (reg : ZeroRegiment) (k : Nat) :
       (fun j => (reg.shellCeiling j : Int) * (reg.shellCeiling j : Int)) k
     = (reg.shellCeiling k : Int) * ((reg.scaleFactor : Int) + 1) := by
   unfold ZeroRegiment.regimentDerivative
+  dsimp only
   have hNext : reg.shellCeiling (k + 1) = reg.shellCeiling k * reg.scaleFactor := by
     unfold ZeroRegiment.shellCeiling
     rw [Nat.pow_succ, ← Nat.mul_assoc]
