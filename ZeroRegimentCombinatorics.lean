@@ -89,15 +89,16 @@ theorem quadratic_ceiling_derivative_identity (reg : ZeroRegiment) (k : Nat) :
   have hDiffNe : (reg.shellDifferential k : Int) ≠ 0 := by
     have := (zero_regiment_derives_monotone_refinement reg k).2.2.2
     omega
-  set Sk : Int := (reg.shellCeiling k : Int) with hSk
-  set bk : Int := (reg.scaleFactor : Int) with hbk
+  let Sk : Int := (reg.shellCeiling k : Int)
+  let bk : Int := (reg.scaleFactor : Int)
   have hNextI : (reg.shellCeiling (k + 1) : Int) = Sk * bk := by
-    rw [hNext, Int.ofNat_mul]; rfl
+    show (reg.shellCeiling (k + 1) : Int) = (reg.shellCeiling k : Int) * (reg.scaleFactor : Int)
+    rw [hNext, Int.ofNat_mul]
   have hDiffI : (reg.shellDifferential k : Int) = Sk * (bk - 1) := by
+    show (reg.shellDifferential k : Int) = (reg.shellCeiling k : Int) * ((reg.scaleFactor : Int) - 1)
     rw [hDiff]
-    have hSub : ((reg.scaleFactor - 1 : Nat) : Int) = bk - 1 := by
-      rw [hbk]
-      exact Nat.cast_sub (by have := reg.factor_gt_one; omega : 1 ≤ reg.scaleFactor)
+    have hSub : ((reg.scaleFactor - 1 : Nat) : Int) = (reg.scaleFactor : Int) - 1 :=
+      Nat.cast_sub (by have := reg.factor_gt_one; omega : 1 ≤ reg.scaleFactor)
     rw [Int.ofNat_mul, hSub]
   have hKey : (Sk * bk) * (Sk * bk) - Sk * Sk =
       (Sk * (bk + 1)) * (Sk * (bk - 1)) := by
@@ -108,6 +109,8 @@ theorem quadratic_ceiling_derivative_identity (reg : ZeroRegiment) (k : Nat) :
       rw [Int.add_mul, Int.mul_sub, Int.one_mul, Int.mul_one]
       omega
     rw [h1, h2, h3, Int.mul_sub, Int.mul_one]
+  change ((reg.shellCeiling (k + 1) : Int) * (reg.shellCeiling (k + 1) : Int) - Sk * Sk) /
+      (reg.shellDifferential k : Int) = Sk * (bk + 1)
   rw [hNextI, hKey, hDiffI]
   exact Int.mul_ediv_cancel _ hDiffNe
 
