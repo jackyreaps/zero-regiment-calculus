@@ -43,19 +43,25 @@ jobs:
       - name: Show Lean version
         run: lean --version
 
-      - name: Typecheck all four modules
+      - name: Typecheck all four modules (continue on failure to report all errors)
         run: |
-          set -euo pipefail
+          set -uo pipefail
           export LEAN_PATH="$(pwd)"
+          status=0
           {
-            echo "=== ZeroRegimentCalculus.lean ==="
-            lean -o ZeroRegimentCalculus.olean ZeroRegimentCalculus.lean
-            echo "=== ZeroRegimentOperatorTheory.lean ==="
-            lean -o ZeroRegimentOperatorTheory.olean ZeroRegimentOperatorTheory.lean
-            echo "=== ZeroRegimentMetricGeometry.lean ==="
-            lean -o ZeroRegimentMetricGeometry.olean ZeroRegimentMetricGeometry.lean
-            echo "=== ZeroRegimentCombinatorics.lean ==="
-            lean -o ZeroRegimentCombinatorics.olean ZeroRegimentCombinatorics.lean
+            for target in \
+              "ZeroRegimentCalculus.lean:ZeroRegimentCalculus.olean" \
+              "ZeroRegimentOperatorTheory.lean:ZeroRegimentOperatorTheory.olean" \
+              "ZeroRegimentMetricGeometry.lean:ZeroRegimentMetricGeometry.olean" \
+              "ZeroRegimentCombinatorics.lean:ZeroRegimentCombinatorics.olean"; do
+              file="${target%%:*}"
+              olean="${target##*:}"
+              echo "=== $file ==="
+              if ! lean -o "$olean" "$file"; then
+                status=1
+              fi
+            done
+            exit $status
           } 2>&1 | tee lean_output.txt
 
       - name: Fail on `sorry` or non-standard axioms
