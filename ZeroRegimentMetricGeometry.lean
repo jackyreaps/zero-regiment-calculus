@@ -98,7 +98,7 @@ theorem multi_trit_polarization_defect_linear (Δ : Int) (n : Nat) :
     have hcast : -((k + 1 : Nat) : Int) * (3 + 3 * Δ) =
         -(3 + 3 * Δ) + (-(k : Int) * (3 + 3 * Δ)) := by
       have hk : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
-      rw [hk, Int.neg_add, Int.add_mul, Int.neg_mul, Int.one_mul]
+      rw [hk, Int.neg_add, Int.add_mul, Int.neg_mul]
       omega
     rw [hcast, ← ih]
     omega
@@ -124,7 +124,7 @@ theorem no_euclidean_inner_product_for_triadic_norm (Δ : Int) (n : Nat)
     In a symmetric ultrametric space, a midpoint within radius `r` of `p₁` is strictly
     outside radius `r` of any `p₂` with `d(p₁, p₂) > r`. -/
 theorem ultrametric_archimedean_gluing_slack
-    {X : Type*} (d : X → X → Nat) (p1 p2 mid : X) (r : Nat)
+    {X : Type _} (d : X → X → Nat) (p1 p2 mid : X) (r : Nat)
     (hSym : ∀ x y, d x y = d y x)
     (hUltra : ∀ x y z, d x z ≤ max (d x y) (d y z))
     (hDistinct : r < d p1 p2)
