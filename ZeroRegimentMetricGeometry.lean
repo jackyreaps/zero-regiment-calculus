@@ -73,12 +73,6 @@ theorem multi_trit_polarization_defect_linear (Δ : Int) (n : Nat) :
     have hsub_pp : Trit.sub Trit.pos Trit.pos = Trit.zero := by decide
     have hpn : Trit.add Trit.neg Trit.pos = Trit.zero := by decide
     have hsub_np : Trit.sub Trit.neg Trit.pos = Trit.pos := by decide
-    show registerPolarization Δ
-        (registerAdd (uniformPosRegister (k+1)) (uniformPosRegister (k+1)))
-        (uniformPosRegister (k+1))
-        - 2 * registerPolarization Δ
-          (uniformPosRegister (k+1)) (uniformPosRegister (k+1))
-        = -((k+1 : Nat) : Int) * (3 + 3 * Δ)
     have hP1 : registerPolarization Δ
         (registerAdd (uniformPosRegister (k+1)) (uniformPosRegister (k+1)))
         (uniformPosRegister (k+1))
@@ -89,10 +83,7 @@ theorem multi_trit_polarization_defect_linear (Δ : Int) (n : Nat) :
           (registerAdd (Trit.pos :: uniformPosRegister k)
             (Trit.pos :: uniformPosRegister k))
           (Trit.pos :: uniformPosRegister k) = _
-      unfold registerAdd
-      rw [hpp]
-      unfold registerPolarization
-      rw [hpn, hsub_np, hSqZero, hSqPos]
+      simp only [registerAdd, registerPolarization, hpp, hpn, hsub_np, hSqZero, hSqPos]
       omega
     have hP2 : registerPolarization Δ
         (uniformPosRegister (k+1)) (uniformPosRegister (k+1))
@@ -101,12 +92,15 @@ theorem multi_trit_polarization_defect_linear (Δ : Int) (n : Nat) :
       show registerPolarization Δ
           (Trit.pos :: uniformPosRegister k)
           (Trit.pos :: uniformPosRegister k) = _
-      unfold registerPolarization
-      rw [hpp, hsub_pp, hSqNeg, hSqZero]
+      simp only [registerPolarization, hpp, hsub_pp, hSqNeg, hSqZero]
       omega
-    rw [hP1, hP2, ih]
-    have hcast : ((k+1 : Nat) : Int) = (k : Int) + 1 := by omega
-    rw [hcast]
+    rw [hP1, hP2]
+    have hcast : -((k + 1 : Nat) : Int) * (3 + 3 * Δ) =
+        -(3 + 3 * Δ) + (-(k : Int) * (3 + 3 * Δ)) := by
+      have hk : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
+      rw [hk, Int.neg_add, Int.add_mul, Int.neg_mul, Int.one_mul]
+      omega
+    rw [hcast, ← ih]
     omega
 
 /-! ### Non-Representability as Euclidean Inner Product -/
@@ -121,9 +115,8 @@ theorem no_euclidean_inner_product_for_triadic_norm (Δ : Int) (n : Nat)
       (∀ x y : List Trit, N (registerAdd x y) + N (registerSub x y) = 2 * N x + 2 * N y) := by
   intro ⟨N, hN1, hN2⟩
   have h := hN2 (uniformPosRegister n) (uniformPosRegister n)
-  rw [hN1, hN1, hN1, hN1] at h
-  have hBreak := multi_trit_breaks_euclidean_tensor_norm Δ n hn hΔ
-  exact hBreak h
+  simp only [hN1] at h
+  exact multi_trit_breaks_euclidean_tensor_norm Δ n hn hΔ h
 
 /-! ### Ultrametric–Archimedean Gluing Slack -/
 
