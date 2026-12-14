@@ -1,3 +1,5 @@
+import ZeroRegimentCalculus
+
 /-!
 # ZeroRegimentOperatorTheory: ∂₀-Shifted Leibniz Algebra, Summation by Parts, and Iterated Shell Transitions
 
@@ -6,7 +8,6 @@ Imports `ZeroRegimentCalculus` (base module, DOI: `10.5281/zenodo.25203436`).
 Formalizes §2 of `docs/02_OPERATOR_THEORY.md`.
 -/
 
-import ZeroRegimentCalculus
 open ZeroRegimentCalculus
 
 namespace ZeroRegimentCalculus
