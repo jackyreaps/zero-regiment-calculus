@@ -98,7 +98,7 @@ theorem quadratic_ceiling_derivative_identity (reg : ZeroRegiment) (k : Nat) :
     show (reg.shellDifferential k : Int) = (reg.shellCeiling k : Int) * ((reg.scaleFactor : Int) - 1)
     rw [hDiff]
     have hSub : ((reg.scaleFactor - 1 : Nat) : Int) = (reg.scaleFactor : Int) - 1 :=
-      Nat.cast_sub (by have := reg.factor_gt_one; omega : 1 ≤ reg.scaleFactor)
+      Int.ofNat_sub (by have := reg.factor_gt_one; omega : 1 ≤ reg.scaleFactor)
     rw [Int.ofNat_mul, hSub]
   have hKey : (Sk * bk) * (Sk * bk) - Sk * Sk =
       (Sk * (bk + 1)) * (Sk * (bk - 1)) := by
@@ -112,6 +112,7 @@ theorem quadratic_ceiling_derivative_identity (reg : ZeroRegiment) (k : Nat) :
   change ((reg.shellCeiling (k + 1) : Int) * (reg.shellCeiling (k + 1) : Int) - Sk * Sk) /
       (reg.shellDifferential k : Int) = Sk * (bk + 1)
   rw [hNextI, hKey, hDiffI]
+  rw [hDiffI] at hDiffNe
   exact Int.mul_ediv_cancel _ hDiffNe
 
 /-! ### Core Axiom Audit -/
