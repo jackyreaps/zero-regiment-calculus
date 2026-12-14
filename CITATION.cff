@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use Zero-Regiment Calculus, please cite the Zenodo deposit (see identifiers below) or this repository."
+type: software
+authors:
+  - family-names: Dean
+    given-names: James
+    alias: JackyReaps
+    affiliation: "X-files Foundational Mathematics Sector"
+title: "Zero-Regiment Calculus: Constructive Continuum Foundations from Zero-Free Scale Shells, the Active Zero-Overlay Operator ∂₀, and Non-Flat Triadic Geometry"
+version: 1.0.0
+date-released: "2026-12-14"
+license: CC-BY-4.0
+keywords:
+  - constructive analysis
+  - Jackson q-derivative
+  - zero-free arithmetic
+  - anti-fragmentation conservation
+  - non-flat triadic geometry
+  - Lean 4 formalization
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.XXXXXXX"
+    description: "Zenodo preprint DOI (replace after first tag release)"
+  - type: url
+    value: "https://github.com/JackyReaps/zero-regiment-calculus"
+    description: "Source repository"
+repository-code: "https://github.com/JackyReaps/zero-regiment-calculus"
