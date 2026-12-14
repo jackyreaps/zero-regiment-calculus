@@ -206,7 +206,11 @@ private theorem nine_dvd_two_pow_six_mul_sub_one (m : Nat) (hm : 1 ≤ m) :
           rw [hexp, Nat.pow_add, Nat.mul_comm]
         omega
       rw [hstep]
-      exact Nat.dvd_add (Nat.dvd_mul_left_of_dvd hPrev 64) (by decide)
+      apply Nat.dvd_add
+      · obtain ⟨t, ht⟩ := hPrev
+        refine ⟨64 * t, ?_⟩
+        rw [ht, Nat.mul_left_comm]
+      · decide
 
 /-- **Theorem 4.3 (Failure of Scale-Invariant `abc` Radical Bounds Across Shells):**
     For every `m ≥ 1` and any shell ceiling `S_k ≥ 2^(6*m)`, the coprime triple
