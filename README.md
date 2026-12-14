@@ -4,6 +4,7 @@
 
 [![Lean 4](https://img.shields.io/badge/Lean%204-v4.14.0-blueviolet)](https://lean-lang.org)
 [![Build](https://github.com/JackyReaps/zero-regiment-calculus/actions/workflows/lean.yml/badge.svg)](https://github.com/JackyReaps/zero-regiment-calculus/actions/workflows/lean.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25203436.svg)](https://doi.org/10.5281/zenodo.25203436)
 
 ---
 
@@ -99,12 +100,12 @@ If you use Zero-Regiment Calculus in your work, please cite the Zenodo deposit:
   year         = 2026,
   month        = dec,
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.XXXXXXX},
-  url          = {https://doi.org/10.5281/zenodo.XXXXXXX}
+  doi          = {10.5281/zenodo.25203436},
+  url          = {https://doi.org/10.5281/zenodo.25203436}
 }
 ```
 
-The DOI `10.5281/zenodo.XXXXXXX` is a placeholder — it will be replaced with the minted DOI after the first tag release (`v1.0.0`) is archived by Zenodo.
+The DOI `10.5281/zenodo.25203436` resolves to the Zenodo preprint deposit.
 
 ---
 
