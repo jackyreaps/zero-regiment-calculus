@@ -1,7 +1,7 @@
 /-!
 # ZeroRegimentCalculus: Constructive Continuum Foundations from Zero-Free Scale Shells, Active Overlay Differentials, and Non-Flat Triadic Geometry
 
-Intentionally `sorry`-free and pure Lean 4 core (zero Mathlib dependencies).
+Intentionally `sorry`-free and pure Lean 4 core (`leanprover/lean4:v4.14.0`, zero Mathlib dependencies).
 Provides the complete 1-to-1 formalization for the `ZeroRegimentCalculus` preprint:
 - **Section 2 (`ZeroRegiment`, `OverlayState`, `partialZero`):** Zero-free scale shells `1 ≤ x ≤ S_k`
   and active inter-shell boundary transition operator `∂₀(x, k) = (b * x, k + 1)`.
@@ -57,16 +57,13 @@ def ZeroRegiment.partialZero (reg : ZeroRegiment) (st : OverlayState reg) : Over
   val_le_ceiling := by
     have hmul : reg.scaleFactor * st.val ≤ reg.scaleFactor * reg.shellCeiling st.level :=
       Nat.mul_le_mul_left reg.scaleFactor st.val_le_ceiling
-    -- [FIX 1] ac_rfl closes associativity/commutativity of the ceiling expression.
     have hceil : reg.scaleFactor * reg.shellCeiling st.level = reg.shellCeiling (st.level + 1) := by
       unfold ZeroRegiment.shellCeiling
-      rw [Nat.pow_succ]
-      ac_rfl
+      rw [Nat.pow_succ, ← Nat.mul_assoc, Nat.mul_comm reg.scaleFactor reg.baseCeiling]
     omega
 
 /-- **Proposition 2.4 (Strict Injectivity of `∂₀` Without Zero-Collapse):** -/
 theorem partialZero_injective (reg : ZeroRegiment) (s₁ s₂ : OverlayState reg)
-    (hLevel : s₁.level = s₂.level)
     (hVal : (reg.partialZero s₁).val = (reg.partialZero s₂).val) :
     s₁.val = s₂.val := by
   dsimp [ZeroRegiment.partialZero] at hVal
@@ -74,6 +71,14 @@ theorem partialZero_injective (reg : ZeroRegiment) (s₁ s₂ : OverlayState reg
   exact Nat.eq_of_mul_eq_mul_left hbPos hVal
 
 /-! ## Section 3: Derived Continuum Calculus Without Substrate Limits -/
+
+/-- Helper lemma in core Lean 4: `1 ≤ b` implies `1 ≤ b ^ k`. -/
+private theorem one_le_pow_core (b k : Nat) (hb : 1 ≤ b) : 1 ≤ b ^ k := by
+  induction k with
+  | zero => exact Nat.le_refl 1
+  | succ n ih =>
+    rw [Nat.pow_succ]
+    exact Nat.mul_pos ih hb
 
 /-- **Theorem 3.1 (Derived Monotone Continuum Refinement):**
     Every shell `k` remains strictly zero-free (`1 ≤ S_k`), expands strictly (`S_k < S_{k+1}`),
@@ -84,7 +89,7 @@ theorem zero_regiment_derives_monotone_refinement (reg : ZeroRegiment) (k : Nat)
     reg.shellDifferential k = reg.shellCeiling k * (reg.scaleFactor - 1) ∧
     1 ≤ reg.shellDifferential k := by
   have hPowPos : 1 ≤ reg.scaleFactor ^ k :=
-    Nat.one_le_pow k reg.scaleFactor (by have := reg.factor_gt_one; omega)
+    one_le_pow_core reg.scaleFactor k (by have := reg.factor_gt_one; omega)
   have hCeilPos : 1 ≤ reg.shellCeiling k := by
     unfold ZeroRegiment.shellCeiling
     exact Nat.mul_pos reg.base_pos hPowPos
@@ -94,7 +99,9 @@ theorem zero_regiment_derives_monotone_refinement (reg : ZeroRegiment) (k : Nat)
   have hStrict : reg.shellCeiling k < reg.shellCeiling (k + 1) := by
     rw [hNext]
     have hFact : 1 < reg.scaleFactor := by have := reg.factor_gt_one; omega
-    exact Nat.lt_mul_of_one_lt_right hCeilPos hFact
+    have hMul : reg.shellCeiling k * 1 < reg.shellCeiling k * reg.scaleFactor :=
+      Nat.mul_lt_mul_of_pos_left hFact hCeilPos
+    simpa [Nat.mul_one] using hMul
   have hDiff : reg.shellDifferential k = reg.shellCeiling k * (reg.scaleFactor - 1) := by
     unfold ZeroRegiment.shellDifferential
     rw [hNext, Nat.mul_sub_left_distrib, Nat.mul_one]
@@ -115,26 +122,19 @@ theorem regiment_derivative_scale_linear (reg : ZeroRegiment) (α β : Int) (k :
     reg.regimentDerivative (fun j => α * (reg.shellCeiling j : Int) + β) k = α := by
   unfold ZeroRegiment.regimentDerivative
   have hRef := zero_regiment_derives_monotone_refinement reg k
-  have hDiffPos : (0 : Int) < (reg.shellDifferential k : Int) := by omega
   have hDiffNe : (reg.shellDifferential k : Int) ≠ 0 := by omega
   have hCeilSub : (reg.shellCeiling (k + 1) : Int) - (reg.shellCeiling k : Int) =
       (reg.shellDifferential k : Int) := by
     unfold ZeroRegiment.shellDifferential
     have hLe : reg.shellCeiling k ≤ reg.shellCeiling (k + 1) := Nat.le_of_lt hRef.2.1
     omega
-  -- [FIX 2] Explicit Int.mul_sub calc; omega cannot handle free α * ceiling.
-  have hNum : (α * (reg.shellCeiling (k + 1) : Int) + β) -
-      (α * (reg.shellCeiling k : Int) + β) =
+  have hNum : (α * (reg.shellCeiling (k + 1) : Int) + β) - (α * (reg.shellCeiling k : Int) + β) =
       α * (reg.shellDifferential k : Int) := by
-    calc
-      (α * (reg.shellCeiling (k + 1) : Int) + β) -
-          (α * (reg.shellCeiling k : Int) + β)
-          = α * (reg.shellCeiling (k + 1) : Int) -
-              α * (reg.shellCeiling k : Int) := by omega
-      _   = α * ((reg.shellCeiling (k + 1) : Int) -
-              (reg.shellCeiling k : Int)) := by
-              exact (Int.mul_sub α _ _).symm
-      _   = α * (reg.shellDifferential k : Int) := by rw [hCeilSub]
+    have hDist : α * ((reg.shellCeiling (k + 1) : Int) - (reg.shellCeiling k : Int)) =
+        α * (reg.shellCeiling (k + 1) : Int) - α * (reg.shellCeiling k : Int) :=
+      Int.mul_sub α _ _
+    rw [← hCeilSub]
+    omega
   rw [hNum]
   exact Int.mul_ediv_cancel α hDiffNe
 
@@ -184,6 +184,35 @@ theorem witt_truncation_quotient_collapse (p W e : Nat) (hW : W ≤ e) :
   rw [Nat.pow_add]
   exact Nat.mul_mod_right (p ^ W) (p ^ d)
 
+/-- Helper lemma in core Lean 4: `9 ∣ 2 ^ (6 * m) - 1` for all `m ≥ 1`. -/
+private theorem nine_dvd_two_pow_six_mul_sub_one (m : Nat) (hm : 1 ≤ m) :
+    9 ∣ (2 ^ (6 * m) - 1) := by
+  induction m with
+  | zero => omega
+  | succ k ih =>
+    by_cases hk : k = 0
+    · subst hk
+      decide
+    · have hk1 : 1 ≤ k := by omega
+      have hPrev := ih hk1
+      have h6 : 6 ≤ 6 * k := by omega
+      have hk_ge_64 : 64 ≤ 2 ^ (6 * k) := by
+        have hpow : 2 ^ 6 ≤ 2 ^ (6 * k) := Nat.pow_le_pow_right (by omega) h6
+        simpa using hpow
+      have hstep : 2 ^ (6 * (k + 1)) - 1 = 64 * (2 ^ (6 * k) - 1) + 63 := by
+        have hpow : 2 ^ (6 * (k + 1)) = 64 * 2 ^ (6 * k) := by
+          have hexp : 6 * (k + 1) = 6 * k + 6 := by omega
+          rw [hexp, Nat.pow_add, Nat.mul_comm]
+          rfl
+        omega
+      rw [hstep]
+      apply Nat.dvd_add
+      · obtain ⟨t, ht⟩ := hPrev
+        refine ⟨64 * t, ?_⟩
+        rw [ht]
+        ac_rfl
+      · decide
+
 /-- **Theorem 4.3 (Failure of Scale-Invariant `abc` Radical Bounds Across Shells):**
     For every `m ≥ 1` and any shell ceiling `S_k ≥ 2^(6*m)`, the coprime triple
     `a = 1, b = 2^(6*m) - 1, c = 2^(6*m)` lies inside `𝒮_k`, satisfies `a + b = c` and `9 ∣ b`,
@@ -205,33 +234,7 @@ theorem finite_scale_domain_breaks_radical_bound (shell : FiniteScaleShell) (m :
     have h6 : 6 ≤ 6 * m := by omega
     have hpow : 2 ^ 6 ≤ 2 ^ (6 * m) := Nat.pow_le_pow_right (by omega) h6
     simpa [c] using hpow
-  have h9_div : 9 ∣ b := by
-    induction m, hm using Nat.le_induction with
-    | base =>
-      dsimp [b, c]
-      decide
-    | succ k hk ih =>
-      have hk_ge_64 : 64 ≤ 2 ^ (6 * k) := by
-        have h6 : 6 ≤ 6 * k := by omega
-        exact Nat.pow_le_pow_right (by omega) h6
-      -- [FIX 3] Replace buggy no-arg Nat.mul_comm with an explicit pow-split.
-      have hstep : 2 ^ (6 * (k + 1)) - 1 = 64 * (2 ^ (6 * k) - 1) + 63 := by
-        have hpow : 2 ^ (6 * (k + 1)) = 64 * 2 ^ (6 * k) := by
-          have h1 : 6 * (k + 1) = 6 * k + 6 := by omega
-          rw [h1, Nat.pow_add]
-          have h64 : 2 ^ 6 = 64 := by decide
-          rw [h64, Nat.mul_comm (2 ^ (6 * k)) 64]
-        omega
-      dsimp [b, c]
-      rw [hstep]
-      apply Nat.dvd_add
-      · -- 9 ∣ 64 * (2^(6k) - 1): pull 64 through, use ih.
-        obtain ⟨t, ht⟩ := ih
-        refine ⟨64 * t, ?_⟩
-        rw [ht]
-        exact Nat.mul_left_comm 64 9 t
-      · -- 9 ∣ 63
-        decide
+  have h9_div : 9 ∣ b := nine_dvd_two_pow_six_mul_sub_one m hm
   refine ⟨1, b, c, radUpper, ?_, ?_, ?_, ?_, h9_div, rfl, ?_⟩
   · omega
   · dsimp [b]; omega
@@ -311,15 +314,13 @@ theorem multi_trit_parallelogram_defect_linear (Δ : Int) (n : Nat) :
       (n : Int) * (3 + 3 * Δ) := by
   induction n with
   | zero =>
-    rfl
+    simp [uniformPosRegister, registerAdd, registerSub, registerCurvedNormSq]
   | succ k ih =>
     have hSingle := single_trit_parallelogram_defect Δ
     dsimp at hSingle ih ⊢
     dsimp [uniformPosRegister, registerAdd, registerSub, registerCurvedNormSq]
     have hCast : ((k + 1 : Nat) : Int) = (k : Int) + 1 := by omega
-    rw [hCast]
-    have hMul : ((k : Int) + 1) * (3 + 3 * Δ) = (k : Int) * (3 + 3 * Δ) + (3 + 3 * Δ) := by
-      omega
+    rw [hCast, Int.add_mul, Int.one_mul]
     omega
 
 /-- **Corollary 5.3 (Non-Embeddability into Euclidean Tensor Spaces for `n ≥ 1, Δ ≠ -1`):** -/
