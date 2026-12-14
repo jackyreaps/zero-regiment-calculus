@@ -1,3 +1,5 @@
+import ZeroRegimentCalculus
+
 /-!
 # ZeroRegimentMetricGeometry: Polarization Defect, Non-Bilinearity, and Ultrametric Gluing Slack
 
@@ -6,7 +8,6 @@ Imports `ZeroRegimentCalculus` (base module, DOI: `10.5281/zenodo.25203436`).
 Formalizes §1–§3 of `docs/03_METRIC_GEOMETRY.md`.
 -/
 
-import ZeroRegimentCalculus
 open ZeroRegimentCalculus
 
 namespace ZeroRegimentCalculus
