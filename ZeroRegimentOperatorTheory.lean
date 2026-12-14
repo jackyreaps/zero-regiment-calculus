@@ -25,7 +25,7 @@ def deltaForward (F : Nat → Int) : Nat → Int := fun k => F (k + 1) - F k
 theorem leibniz_numerator_shift (F G : Nat → Int) (k : Nat) :
     deltaForward (fun j => F j * G j) k =
       F (k + 1) * deltaForward G k + G k * deltaForward F k := by
-  unfold deltaForward
+  simp only [deltaForward]
   rw [Int.mul_sub (F (k + 1)) (G (k + 1)) (G k),
       Int.mul_sub (G k) (F (k + 1)) (F k)]
   have h1 : F (k + 1) * G k = G k * F (k + 1) := Int.mul_comm _ _
@@ -75,7 +75,9 @@ def shellSumDelta (F : Nat → Int) : Nat → Int
 theorem shellSum_forwardDiff_telescoping (F : Nat → Int) (n : Nat) :
     shellSumDelta F n = F n - F 0 := by
   induction n with
-  | zero => rfl
+  | zero =>
+    unfold shellSumDelta
+    omega
   | succ k ih =>
     unfold shellSumDelta
     rw [ih]
@@ -97,19 +99,20 @@ theorem summation_by_parts_shells (F G : Nat → Int) (n : Nat) :
     sumWeightedDelta F G n =
       F n * G n - F 0 * G 0 - sumRevWeightedDelta F G n := by
   induction n with
-  | zero => unfold sumWeightedDelta sumRevWeightedDelta; simp
+  | zero =>
+    unfold sumWeightedDelta sumRevWeightedDelta
+    simp
   | succ k ih =>
     unfold sumWeightedDelta sumRevWeightedDelta
     rw [ih]
-    have h := leibniz_numerator_shift F G k
-    have hDef : deltaForward (fun j => F j * G j) k = F(k+1)*G(k+1) - F(k)*G(k) := rfl
-    have h1 : F (k+1) * G (k+1) - F k * G k =
+    have hFG : F (k + 1) * G (k + 1) - F k * G k =
         F (k + 1) * deltaForward G k + G k * deltaForward F k := by
-      rw [← hDef]; exact h
-    have hFg : F (k + 1) * G (k + 1) =
+      have h := leibniz_numerator_shift F G k
+      simpa [deltaForward] using h
+    have hExpand : F (k + 1) * G (k + 1) =
         F k * G k + F (k + 1) * deltaForward G k + G k * deltaForward F k := by
       omega
-    rw [hFg]
+    rw [hExpand]
     omega
 
 /-! ### Iterated ∂₀ and Shell Capacity Scaling -/
