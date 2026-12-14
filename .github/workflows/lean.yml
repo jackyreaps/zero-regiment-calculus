@@ -43,7 +43,7 @@ jobs:
       - name: Show Lean version
         run: lean --version
 
-      - name: Typecheck all four modules (emit oleans in dependency order)
+      - name: Typecheck all four modules
         run: |
           set -euo pipefail
           export LEAN_PATH="$(pwd)"
@@ -72,11 +72,10 @@ jobs:
 
           if grep -q "depends on axioms" lean_output.txt; then
             echo "=== Axiom audit ==="
-            grep -A 1 "depends on axioms" lean_output.txt
-            BAD=$(grep -A 1 "depends on axioms" lean_output.txt \
-                  | grep -vE "depends on axioms" \
-                  | grep -vE "propext|Classical\.choice|Quot\.sound" \
-                  | grep -vE '^\s*$' || true)
+            grep "depends on axioms" lean_output.txt
+            BAD=$(grep "depends on axioms" lean_output.txt \
+                  | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]" \
+                  || true)
             if [ -n "$BAD" ]; then
               echo "::error::Non-standard axioms detected:"
               echo "$BAD"
