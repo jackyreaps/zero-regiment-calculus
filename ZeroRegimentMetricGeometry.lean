@@ -130,15 +130,16 @@ theorem ultrametric_archimedean_gluing_slack
     (hDistinct : r < d p1 p2)
     (hMidNear : d p1 mid ≤ r) :
     r < d p2 mid := by
-  by_contra h
-  have hLe : d p2 mid ≤ r := Nat.le_of_not_lt h
-  have hUltraApply : d p1 p2 ≤ max (d p1 mid) (d mid p2) := hUltra p1 mid p2
-  have hSymMid : d mid p2 = d p2 mid := hSym mid p2
-  have hMaxLe : max (d p1 mid) (d mid p2) ≤ r := by
-    by_cases hc : d p1 mid ≤ d mid p2
-    · rw [max_eq_right hc]; exact hLe
-    · rw [max_eq_left (by omega : d mid p2 ≤ d p1 mid)]; exact hMidNear
-  omega
+  cases Nat.lt_or_ge r (d p2 mid) with
+  | inl hLt => exact hLt
+  | inr hLe =>
+    have hUltraApply : d p1 p2 ≤ max (d p1 mid) (d mid p2) := hUltra p1 mid p2
+    have hSymMid : d mid p2 = d p2 mid := hSym mid p2
+    have hMaxLe : max (d p1 mid) (d mid p2) ≤ r := by
+      cases Nat.le_total (d p1 mid) (d mid p2) with
+      | inl hc => rw [Nat.max_eq_right hc]; omega
+      | inr hc => rw [Nat.max_eq_left hc]; omega
+    omega
 
 /-! ### Core Axiom Audit -/
 #print axioms single_trit_polarization_defect
