@@ -1,13 +1,93 @@
-- name: Typecheck all four modules
+name: Lean 4 Verification
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify all four Lean modules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache elan toolchains
+        uses: actions/cache@v4
+        with:
+          path: ~/.elan
+          key: ${{ runner.os }}-elan-${{ hashFiles('lean-toolchain') }}
+          restore-keys: |
+            ${{ runner.os }}-elan-
+
+      - name: Install elan
         run: |
-          set -o pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Install pinned toolchain
+        run: |
+          test -f lean-toolchain || { echo "::error::missing lean-toolchain"; exit 1; }
+          echo "Toolchain: $(cat lean-toolchain)"
+          elan toolchain install "$(cat lean-toolchain)"
+          elan override set "$(cat lean-toolchain)"
+
+      - name: Show Lean version
+        run: lean --version
+
+      - name: Typecheck all four modules (emit oleans in dependency order)
+        run: |
+          set -euo pipefail
+          export LEAN_PATH="$(pwd)"
           {
             echo "=== ZeroRegimentCalculus.lean ==="
-            lean ZeroRegimentCalculus.lean
+            lean -o ZeroRegimentCalculus.olean ZeroRegimentCalculus.lean
             echo "=== ZeroRegimentOperatorTheory.lean ==="
-            lean ZeroRegimentOperatorTheory.lean
+            lean -o ZeroRegimentOperatorTheory.olean ZeroRegimentOperatorTheory.lean
             echo "=== ZeroRegimentMetricGeometry.lean ==="
-            lean ZeroRegimentMetricGeometry.lean
+            lean -o ZeroRegimentMetricGeometry.olean ZeroRegimentMetricGeometry.lean
             echo "=== ZeroRegimentCombinatorics.lean ==="
-            lean ZeroRegimentCombinatorics.lean
+            lean -o ZeroRegimentCombinatorics.olean ZeroRegimentCombinatorics.lean
           } 2>&1 | tee lean_output.txt
+
+      - name: Fail on `sorry` or non-standard axioms
+        if: always()
+        run: |
+          echo "=== Lean output ==="
+          cat lean_output.txt
+          echo "=== End Lean output ==="
+
+          if grep -nE '\bsorry\b' lean_output.txt; then
+            echo "::error::'sorry' detected in Lean output"
+            exit 1
+          fi
+
+          if grep -q "depends on axioms" lean_output.txt; then
+            echo "=== Axiom audit ==="
+            grep -A 1 "depends on axioms" lean_output.txt
+            BAD=$(grep -A 1 "depends on axioms" lean_output.txt \
+                  | grep -vE "depends on axioms" \
+                  | grep -vE "propext|Classical\.choice|Quot\.sound" \
+                  | grep -vE '^\s*$' || true)
+            if [ -n "$BAD" ]; then
+              echo "::error::Non-standard axioms detected:"
+              echo "$BAD"
+              exit 1
+            fi
+          fi
+
+      - name: Upload verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-verification-log
+          path: lean_output.txt
+          if-no-files-found: warn
