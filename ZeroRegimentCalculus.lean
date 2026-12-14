@@ -59,7 +59,8 @@ def ZeroRegiment.partialZero (reg : ZeroRegiment) (st : OverlayState reg) : Over
       Nat.mul_le_mul_left reg.scaleFactor st.val_le_ceiling
     have hceil : reg.scaleFactor * reg.shellCeiling st.level = reg.shellCeiling (st.level + 1) := by
       unfold ZeroRegiment.shellCeiling
-      rw [Nat.pow_succ, ← Nat.mul_assoc, Nat.mul_comm reg.scaleFactor reg.baseCeiling]
+      rw [Nat.pow_succ, ← Nat.mul_assoc, Nat.mul_comm reg.scaleFactor reg.baseCeiling,
+          Nat.mul_assoc, Nat.mul_comm reg.scaleFactor (reg.scaleFactor ^ st.level)]
     omega
 
 /-- **Proposition 2.4 (Strict Injectivity of `∂₀` Without Zero-Collapse):** -/
@@ -203,15 +204,9 @@ private theorem nine_dvd_two_pow_six_mul_sub_one (m : Nat) (hm : 1 ≤ m) :
         have hpow : 2 ^ (6 * (k + 1)) = 64 * 2 ^ (6 * k) := by
           have hexp : 6 * (k + 1) = 6 * k + 6 := by omega
           rw [hexp, Nat.pow_add, Nat.mul_comm]
-          rfl
         omega
       rw [hstep]
-      apply Nat.dvd_add
-      · obtain ⟨t, ht⟩ := hPrev
-        refine ⟨64 * t, ?_⟩
-        rw [ht]
-        ac_rfl
-      · decide
+      exact Nat.dvd_add (Nat.dvd_mul_left_of_dvd hPrev 64) (by decide)
 
 /-- **Theorem 4.3 (Failure of Scale-Invariant `abc` Radical Bounds Across Shells):**
     For every `m ≥ 1` and any shell ceiling `S_k ≥ 2^(6*m)`, the coprime triple
