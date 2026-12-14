@@ -1,0 +1,36 @@
+{
+  "title": "Zero-Regiment Calculus: Constructive Continuum Foundations from Zero-Free Scale Shells, the Active Zero-Overlay Operator ∂₀, and Non-Flat Triadic Geometry",
+  "description": "<p><strong>Zero-Regiment Calculus (ZRC)</strong> replaces the flat, infinitely fragmentable substrate of classical analysis and Diophantine geometry with zero-free shells S_k = S₀ · bᵏ and an active zero-overlay operator ∂₀(x, k) = (b·x, k+1). Zero is promoted from an element of the substrate to the boundary transition itself.</p>\n\n<p>Three core results, all machine-verified in zero-dependency Lean 4 core (sorry-free, no Mathlib, standard core axioms only):</p>\n<ol>\n  <li><strong>Derived continuum</strong> — the regiment proportional derivative 𝒟_ℛ (a Jackson q-derivative at structural q = b on a geometric lattice) satisfies linearity, an exact power rule with q-integer coefficients [m]_b, Leibniz, integration by parts, and a discrete fundamental theorem — a complete one-variable calculus without division by zero or ungrounded limits.</li>\n  <li><strong>Anti-fragmentation conservation</strong> — valuation depth is bounded by shell height (v_p(x) ≤ log₂ S_k); fixed truncation windows collapse all high multiplicities; the unpadded radical bound c ≤ rad(abc) fails in every shell with S_k ≥ 64 via the coprime family 1 + (2^(6m) − 1) = 2^(6m).</li>\n  <li><strong>Non-flat triadic obstruction</strong> — balanced trit registers carry an intrinsic curvature defect Δ; the Euclidean parallelogram identity fails by exactly n(3 + 3Δ), growing strictly linearly in register width.</li>\n</ol>\n\n<p>The deposit contains the complete Lean 4 formalization (ZeroRegimentCalculus.lean, zero Mathlib imports) and the full preprint manuscript (ZeroRegimentCalculus.md).</p>",
+  "creators": [
+    {
+      "name": "Dean, James (JackyReaps)",
+      "affiliation": "X-files Foundational Mathematics Sector"
+    }
+  ],
+  "keywords": [
+    "zero-free arithmetic",
+    "scale-regimented calculus",
+    "active zero-overlay operator",
+    "Jackson q-derivative on geometric lattices",
+    "anti-fragmentation conservation",
+    "derived continuum",
+    "non-flat triadic geometry",
+    "Euclidean tensor obstruction",
+    "constructive analysis",
+    "Lean 4 formalization"
+  ],
+  "license": "cc-by-4.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "language": "eng",
+  "version": "1.0.0",
+  "notes": "Code (ZeroRegimentCalculus.lean, CI) is released under Apache-2.0; manuscript (ZeroRegimentCalculus.md) is released under CC-BY-4.0. The single license field above refers to the manuscript; see LICENSE in the repository for the full dual-licensing terms.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/JackyReaps/zero-regiment-calculus",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
