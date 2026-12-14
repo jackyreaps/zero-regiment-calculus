@@ -4,7 +4,7 @@
 **Author:** James Dean (JackyReaps) — `X-files` Foundational Mathematics Sector  
 **Date:** December 2026  
 **Version:** 1.0.0  
-**DOI:** `10.5281/zenodo.XXXXXXX` *(replace after first tag release)*  
+**DOI:** `10.5281/zenodo.25203436`  
 **Repository:** `https://github.com/JackyReaps/zero-regiment-calculus`  
 **Primary Classification (MSC 2020):** 03F60 (Constructive and recursive analysis) · 26A06 (One-variable calculus) · 11D75 (Diophantine inequalities) · 51K05 (General theory of distance geometry)  
 **Keywords:** zero-free arithmetic · scale-regimented calculus · active zero-overlay operator · Jackson $q$-derivative on geometric lattices · anti-fragmentation conservation · derived continuum · non-flat triadic geometry · Euclidean tensor obstruction
