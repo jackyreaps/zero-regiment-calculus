@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use Zero-Regiment Calculus, please cite the Zenodo deposit (see identifiers below) or this repository."
-type: software
+type: article
 authors:
   - family-names: Dean
     given-names: James
