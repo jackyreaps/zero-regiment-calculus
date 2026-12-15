@@ -83,11 +83,12 @@ theorem div_antitone_right (n : Nat) {a b : Nat} (ha : 0 < a) (hab : a ≤ b) :
     have hrem_a : n < (n / a + 1) * a := by
       have hdiv := Nat.div_add_mod n a
       have hmod := Nat.mod_lt n ha
+      have hcomm : a * (n / a) = (n / a) * a := Nat.mul_comm a (n / a)
       rw [Nat.add_mul, Nat.one_mul]
       omega
     have hrem_b : (n / b) * b ≤ n := by
       have hdiv := Nat.div_add_mod n b
-      rw [Nat.mul_comm] at hdiv
+      have hcomm : b * (n / b) = (n / b) * b := Nat.mul_comm b (n / b)
       omega
     omega
 
@@ -107,7 +108,8 @@ theorem lt_two_pow_binaryShell : ∀ n : Nat, 0 < n → n < 2 ^ binaryShell n
       omega
     | succ m =>
       have ih := lt_two_pow_binaryShell (m + 1) (by omega)
-      rw [← hq] at ih
+      have hsh_m : binaryShell ((n + 1) / 2) = binaryShell (m + 1) := by rw [hq]
+      rw [hsh_m]
       omega
 
 /-- Monotonicity of `binaryShell`. -/
@@ -176,7 +178,7 @@ theorem syracuse_v2_eq_one_bound
     cases k with
     | zero =>
       have hv4 : v2 (3 * 1 + 1) = 2 := by
-        simp only [v2]
+        simp [v2]
       rw [hv4] at hv
       contradiction
     | succ m =>
@@ -255,7 +257,6 @@ theorem v2_streak_step_eq_one {m k : Nat} (hm : 1 ≤ m) :
     rw [hmod2]
     rfl
   rw [hbeq2]
-  simp only [ite_false]
 
 /-- Exact Syracuse transition along a 2-adic streak:
     `T(m * 2 ^ (k + 2) - 1) = (3 * m) * 2 ^ (k + 1) - 1`, consuming one 2-adic bit. -/
@@ -327,7 +328,7 @@ theorem terminal_cycle_4 : collatzStep 4 = 2 := by decide
 theorem terminal_cycle_2 : collatzStep 2 = 1 := by decide
 theorem terminal_cycle_1 : collatzStep 1 = 4 := by decide
 theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by
-  simp only [syracuseStep, v2]
+  simp [syracuseStep, v2]
 
 /-- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
 #print axioms syracuse_shell_lift_le_one
