@@ -257,6 +257,7 @@ theorem v2_streak_step_eq_one {m k : Nat} (hm : 1 ≤ m) :
     rw [hmod2]
     rfl
   rw [hbeq2]
+  simp
 
 /-- Exact Syracuse transition along a 2-adic streak:
     `T(m * 2 ^ (k + 2) - 1) = (3 * m) * 2 ^ (k + 1) - 1`, consuming one 2-adic bit. -/
@@ -328,7 +329,13 @@ theorem terminal_cycle_4 : collatzStep 4 = 2 := by decide
 theorem terminal_cycle_2 : collatzStep 2 = 1 := by decide
 theorem terminal_cycle_1 : collatzStep 1 = 4 := by decide
 theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by
-  simp [syracuseStep, v2]
+  have hv4 : v2 (3 * 1 + 1) = 2 := by
+    simp [v2]
+    rw [v2]
+    simp
+  unfold syracuseStep
+  rw [hv4]
+  decide
 
 /-- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
 #print axioms syracuse_shell_lift_le_one
