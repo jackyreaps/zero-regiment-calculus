@@ -332,7 +332,7 @@ theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by
   unfold syracuseStep
   rw [hv4]
 
-/-- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
+/- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
 #print axioms syracuse_shell_lift_le_one
 #print axioms syracuse_strict_descent_of_v2_ge_two
 #print axioms asymmetric_contraction_dominates
