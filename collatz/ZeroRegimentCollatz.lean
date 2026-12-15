@@ -58,46 +58,70 @@ theorem two_pow_mono {a b : Nat} (h : a ≤ b) : 2 ^ a ≤ 2 ^ b := by
     rw [ha]
     omega
   | succ b ih =>
-    cases Nat.eq_or_ne a (b + 1) with
-    | inl heq =>
-      rw [heq]
-      omega
-    | inr hne =>
+    cases Nat.lt_or_ge a (b + 1) with
+    | inl hlt =>
       have hab : a ≤ b := by omega
       have h1 := ih hab
       rw [Nat.pow_succ]
       omega
+    | inr hge =>
+      have heq : a = b + 1 := by omega
+      rw [heq]
+      omega
+
+/-- Self-contained helper: division is antitone in a positive divisor (`0 < a ≤ b → n / b ≤ n / a`). -/
+theorem div_antitone_right (n : Nat) {a b : Nat} (ha : 0 < a) (hab : a ≤ b) :
+    n / b ≤ n / a := by
+  have hb : 0 < b := by omega
+  cases Nat.lt_or_ge (n / a) (n / b) with
+  | inr hge => exact hge
+  | inl hlt =>
+    have h1 : (n / a + 1) * a ≤ n / b * b := by
+      have hstep1 : (n / a + 1) * a ≤ (n / b) * a := Nat.mul_le_mul_right a hlt
+      have hstep2 : (n / b) * a ≤ (n / b) * b := Nat.mul_le_mul_left (n / b) hab
+      omega
+    have hrem_a : n < (n / a + 1) * a := by
+      have hdiv := Nat.div_add_mod n a
+      have hmod := Nat.mod_lt n ha
+      rw [Nat.add_mul, Nat.one_mul]
+      omega
+    have hrem_b : (n / b) * b ≤ n := by
+      have hdiv := Nat.div_add_mod n b
+      rw [Nat.mul_comm] at hdiv
+      omega
+    omega
 
 /-- Every positive `n` lies strictly below `2 ^ (binaryShell n)`. -/
 theorem lt_two_pow_binaryShell : ∀ n : Nat, 0 < n → n < 2 ^ binaryShell n
   | 0, h => by contradiction
   | n + 1, _ => by
-    unfold binaryShell
-    rw [Nat.pow_succ]
+    have hsh_eq : binaryShell (n + 1) = binaryShell ((n + 1) / 2) + 1 := by
+      rw [binaryShell]
+      omega
+    rw [hsh_eq, Nat.pow_succ]
     cases hq : (n + 1) / 2 with
     | zero =>
       have hlt : n + 1 < 2 := by omega
-      have hsh : binaryShell 0 = 0 := rfl
-      rw [hsh]
+      have hsh0 : binaryShell 0 = 0 := by rw [binaryShell]
+      rw [hsh0]
       omega
     | succ m =>
       have ih := lt_two_pow_binaryShell (m + 1) (by omega)
       rw [← hq] at ih
       omega
-termination_by n => n
 
 /-- Monotonicity of `binaryShell`. -/
 theorem binaryShell_mono : ∀ {a b : Nat}, a ≤ b → binaryShell a ≤ binaryShell b
   | 0, _, _ => by
-    unfold binaryShell
+    rw [binaryShell]
     omega
   | a + 1, 0, h => by omega
   | a + 1, b + 1, h => by
-    unfold binaryShell
+    rw [binaryShell, binaryShell]
     have hdiv : (a + 1) / 2 ≤ (b + 1) / 2 := by omega
     have ih := binaryShell_mono hdiv
     omega
-termination_by a b => a
+termination_by a => a
 
 /-- Shell shift lemma: `binaryShell (2 * n) = binaryShell n + 1` for `n > 0`. -/
 theorem binaryShell_two_mul {n : Nat} (hn : 0 < n) :
@@ -106,8 +130,7 @@ theorem binaryShell_two_mul {n : Nat} (hn : 0 < n) :
   | zero => contradiction
   | succ m =>
     have hpos : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
-    rw [hpos]
-    conv_lhs => unfold binaryShell
+    rw [hpos, binaryShell]
     have hdiv : ((2 * m + 1) + 1) / 2 = m + 1 := by omega
     rw [hdiv]
     omega
@@ -121,13 +144,13 @@ theorem odd_expansion_ceiling {x : Nat} (hx : 2 ≤ x) :
 theorem v2_three_mul_add_one_pos {x : Nat} (hodd : x % 2 = 1) :
     1 ≤ v2 (3 * x + 1) := by
   have hpos : 3 * x + 1 = (3 * x) + 1 := rfl
-  rw [hpos]
-  unfold v2
+  rw [hpos, v2]
   have hbeq : ((3 * x + 1) % 2 == 0) = true := by
     have hmod : (3 * x + 1) % 2 = 0 := by omega
     rw [hmod]
     rfl
   rw [hbeq]
+  simp only [ite_true]
   omega
 
 /-- Valuation ≥ 2 forces strict contraction (`syracuseStep x < x`) for odd `x ≥ 3`. -/
@@ -138,11 +161,8 @@ theorem syracuse_strict_descent_of_v2_ge_two
   have hpow : 2 ^ 2 ≤ 2 ^ v2 (3 * x + 1) := two_pow_mono hv
   have h4 : 4 ≤ 2 ^ v2 (3 * x + 1) := by simpa using hpow
   have hlt : 3 * x + 1 < 4 * x := by omega
-  have hlt2 : 3 * x + 1 < x * 2 ^ v2 (3 * x + 1) := by
-    have : 4 * x ≤ x * 2 ^ v2 (3 * x + 1) := by
-      have hcomm : 4 * x = x * 4 := Nat.mul_comm 4 x
-      rw [hcomm]
-      exact Nat.mul_le_mul_left x h4
+  have hlt2 : 3 * x + 1 < 2 ^ v2 (3 * x + 1) * x := by
+    have : 4 * x ≤ 2 ^ v2 (3 * x + 1) * x := Nat.mul_le_mul_right x h4
     omega
   exact Nat.div_lt_of_lt_mul hlt2
 
@@ -150,17 +170,20 @@ theorem syracuse_strict_descent_of_v2_ge_two
 theorem syracuse_v2_eq_one_bound
     {x : Nat} (hx : 1 ≤ x) (hv : v2 (3 * x + 1) = 1) :
     syracuseStep x < 2 * x := by
-  cases Nat.eq_or_ne x 1 with
-  | inl h1 =>
-    subst h1
-    have hv4 : v2 4 = 2 := by decide
-    rw [hv4] at hv
-    contradiction
-  | inr hne =>
-    unfold syracuseStep
-    rw [hv]
-    simp only [Nat.pow_one]
-    omega
+  cases x with
+  | zero => omega
+  | succ k =>
+    cases k with
+    | zero =>
+      have hv4 : v2 (3 * 1 + 1) = 2 := by
+        simp only [v2]
+      rw [hv4] at hv
+      contradiction
+    | succ m =>
+      unfold syracuseStep
+      rw [hv]
+      simp only [Nat.pow_one]
+      omega
 
 /-- Shell-lift ceiling: a single Syracuse step increases `binaryShell` by at most `+1`. -/
 theorem syracuse_shell_lift_le_one
@@ -171,7 +194,7 @@ theorem syracuse_shell_lift_le_one
     unfold syracuseStep
     have hpow : 2 ^ 1 ≤ 2 ^ v2 (3 * x + 1) := two_pow_mono hvpos
     simp only [Nat.pow_one] at hpow
-    exact Nat.div_le_div_left hpow (by decide)
+    exact div_antitone_right (3 * x + 1) (by decide) hpow
   have hlt2x : syracuseStep x ≤ 2 * x := by omega
   calc
     binaryShell (syracuseStep x) ≤ binaryShell (2 * x) := binaryShell_mono hlt2x
@@ -194,9 +217,11 @@ theorem streak_linear_identity {m k : Nat} (hm : 1 ≤ m) :
   have hassoc : 3 * m * 2 ^ (k + 1) = 3 * (m * 2 ^ (k + 1)) := by
     rw [Nat.mul_assoc]
   rw [hpow_split, hassoc]
-  have hpos : 1 ≤ m * 2 ^ (k + 1) := by
+  let Y := m * 2 ^ (k + 1)
+  have hY : 1 ≤ Y := by
     have : 1 * 1 ≤ m * 2 ^ (k + 1) := Nat.mul_le_mul hm hp
     omega
+  change 3 * (Y * 2 - 1) + 1 = (3 * Y - 1) * 2
   omega
 
 /-- 2-adic modular streak lock: if `x = m * 2 ^ (k + 2) - 1` with `m ≥ 1`,
@@ -204,30 +229,33 @@ theorem streak_linear_identity {m k : Nat} (hm : 1 ≤ m) :
 theorem v2_streak_step_eq_one {m k : Nat} (hm : 1 ≤ m) :
     v2 (3 * (m * 2 ^ (k + 2) - 1) + 1) = 1 := by
   rw [streak_linear_identity hm]
-  have hpos : (3 * m * 2 ^ (k + 1) - 1) * 2 = ((3 * m * 2 ^ (k + 1) - 1) * 2 - 1) + 1 := by omega
-  rw [hpos]
-  unfold v2
-  have hbeq : ((((3 * m * 2 ^ (k + 1) - 1) * 2 - 1) + 1) % 2 == 0) = true := by
-    have hmod : (((3 * m * 2 ^ (k + 1) - 1) * 2 - 1) + 1) % 2 = 0 := by omega
+  have hp : 1 ≤ 2 ^ k := two_pow_pos k
+  have hX_split : 3 * m * 2 ^ (k + 1) = (3 * m * 2 ^ k) * 2 := by
+    rw [Nat.pow_succ, ← Nat.mul_assoc]
+  let Z := 3 * m * 2 ^ k
+  have hZ : 1 ≤ Z := by
+    have : 1 * 1 ≤ (3 * m) * 2 ^ k := Nat.mul_le_mul (by omega) hp
+    omega
+  have hX_eq : 3 * m * 2 ^ (k + 1) = Z * 2 := hX_split
+  rw [hX_eq]
+  have hpos : (Z * 2 - 1) * 2 = ((Z * 2 - 1) * 2 - 1) + 1 := by omega
+  rw [hpos, v2]
+  have hbeq : ((((Z * 2 - 1) * 2 - 1) + 1) % 2 == 0) = true := by
+    have hmod : (((Z * 2 - 1) * 2 - 1) + 1) % 2 = 0 := by omega
     rw [hmod]
     rfl
   rw [hbeq]
-  have hdiv : (((3 * m * 2 ^ (k + 1) - 1) * 2 - 1) + 1) / 2 = 3 * m * 2 ^ (k + 1) - 1 := by omega
+  simp only [ite_true]
+  have hdiv : (((Z * 2 - 1) * 2 - 1) + 1) / 2 = Z * 2 - 1 := by omega
   rw [hdiv]
-  have hp2 : 2 ≤ 2 ^ (k + 1) := by
-    have : 2 ^ 1 ≤ 2 ^ (k + 1) := two_pow_mono (by omega)
-    simpa using this
-  have h3m2 : 2 ≤ 3 * m * 2 ^ (k + 1) := by
-    have : 1 * 2 ≤ (3 * m) * 2 ^ (k + 1) := Nat.mul_le_mul (by omega) hp2
-    omega
-  have hpos2 : 3 * m * 2 ^ (k + 1) - 1 = (3 * m * 2 ^ (k + 1) - 2) + 1 := by omega
-  rw [hpos2]
-  unfold v2
-  have hbeq2 : ((((3 * m * 2 ^ (k + 1) - 2) + 1) % 2) == 0) = false := by
-    have hmod2 : ((3 * m * 2 ^ (k + 1) - 2) + 1) % 2 = 1 := by omega
+  have hpos2 : Z * 2 - 1 = (Z * 2 - 2) + 1 := by omega
+  rw [hpos2, v2]
+  have hbeq2 : (((Z * 2 - 2) + 1) % 2 == 0) = false := by
+    have hmod2 : ((Z * 2 - 2) + 1) % 2 = 1 := by omega
     rw [hmod2]
     rfl
   rw [hbeq2]
+  simp only [ite_false]
 
 /-- Exact Syracuse transition along a 2-adic streak:
     `T(m * 2 ^ (k + 2) - 1) = (3 * m) * 2 ^ (k + 1) - 1`, consuming one 2-adic bit. -/
@@ -236,6 +264,8 @@ theorem syracuseStep_streak_transition {m k : Nat} (hm : 1 ≤ m) :
   unfold syracuseStep
   rw [v2_streak_step_eq_one hm, streak_linear_identity hm]
   simp only [Nat.pow_one]
+  let X := 3 * m * 2 ^ (k + 1)
+  change ((X - 1) * 2) / 2 = X - 1
   omega
 
 /-- Finite sub-tower capacity: at shell depth `K`, every valid element lies in `{1, ..., 2^K - 1}`. -/
@@ -261,6 +291,7 @@ structure FoldedState (K : Nat) where
 /-- Every folded state obeys the global ceiling `val < 2 ^ K`. -/
 theorem FoldedState.lt_global_ceiling {K : Nat} (s : FoldedState K) :
     s.val < 2 ^ K := by
+  have hin : s.val < 2 ^ s.shell := s.in_frame
   have hpow : 2 ^ s.shell ≤ 2 ^ K := two_pow_mono s.bound_shell
   omega
 
@@ -295,7 +326,8 @@ theorem flatten_erases_capacity {K₁ K₂ : Nat}
 theorem terminal_cycle_4 : collatzStep 4 = 2 := by decide
 theorem terminal_cycle_2 : collatzStep 2 = 1 := by decide
 theorem terminal_cycle_1 : collatzStep 1 = 4 := by decide
-theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by decide
+theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by
+  simp only [syracuseStep, v2]
 
 /-- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
 #print axioms syracuse_shell_lift_le_one
