@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify all four Lean modules
+    name: Verify all five Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,7 +29,7 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://githubusercontent.com \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
@@ -43,7 +43,7 @@ jobs:
       - name: Show Lean version
         run: lean --version
 
-      - name: Typecheck all four modules (continue on failure to report all errors)
+      - name: Typecheck all five modules (continue on failure to report all errors)
         run: |
           set -uo pipefail
           export LEAN_PATH="$(pwd)"
@@ -53,7 +53,8 @@ jobs:
               "ZeroRegimentCalculus.lean:ZeroRegimentCalculus.olean" \
               "ZeroRegimentOperatorTheory.lean:ZeroRegimentOperatorTheory.olean" \
               "ZeroRegimentMetricGeometry.lean:ZeroRegimentMetricGeometry.olean" \
-              "ZeroRegimentCombinatorics.lean:ZeroRegimentCombinatorics.olean"; do
+              "ZeroRegimentCombinatorics.lean:ZeroRegimentCombinatorics.olean" \
+              "collatz/ZeroRegimentCollatz.lean:ZeroRegimentCollatz.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
