@@ -331,6 +331,7 @@ theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by
     simp [v2]
   unfold syracuseStep
   rw [hv4]
+  decide
 
 /-- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
 #print axioms syracuse_shell_lift_le_one
