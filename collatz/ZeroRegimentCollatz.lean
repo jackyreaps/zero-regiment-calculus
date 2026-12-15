@@ -108,8 +108,6 @@ theorem lt_two_pow_binaryShell : ∀ n : Nat, 0 < n → n < 2 ^ binaryShell n
       omega
     | succ m =>
       have ih := lt_two_pow_binaryShell (m + 1) (by omega)
-      have hsh_m : binaryShell ((n + 1) / 2) = binaryShell (m + 1) := by rw [hq]
-      rw [hsh_m]
       omega
 
 /-- Monotonicity of `binaryShell`. -/
@@ -331,11 +329,8 @@ theorem terminal_cycle_1 : collatzStep 1 = 4 := by decide
 theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by
   have hv4 : v2 (3 * 1 + 1) = 2 := by
     simp [v2]
-    rw [v2]
-    simp
   unfold syracuseStep
   rw [hv4]
-  decide
 
 /-- Axiom audit: confirms zero `sorryAx` and zero non-standard axioms. -/
 #print axioms syracuse_shell_lift_le_one
