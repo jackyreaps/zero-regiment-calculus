@@ -197,7 +197,12 @@ theorem two_pow_dvd_of_odd_mul {k c d : Nat} (hc : c % 2 = 1) (hdvd : 2 ^ k ∣ 
     have hpow : 2 ^ (n + 1) = 2 * 2 ^ n := by
       rw [Nat.pow_succ, Nat.mul_comm]
     rw [hpow, Nat.mul_assoc] at hq
-    have hd_even : d % 2 = 0 := by omega
+    have hd_even : d % 2 = 0 := by
+      have hmod : (c * d) % 2 = 0 := by
+        rw [hq]
+        omega
+      rw [Nat.mul_mod, hc, Nat.one_mul, Nat.mod_mod] at hmod
+      exact hmod
     rcases Nat.dvd_of_mod_eq_zero hd_even with ⟨d', rfl⟩
     have hq' : 2 ^ n * q = c * d' := by
       have : 2 * (2 ^ n * q) = 2 * (c * d') := by
