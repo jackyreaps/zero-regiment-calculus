@@ -21,7 +21,9 @@ theorem inter_cycle_affine_decomposition
     x₁ = 2 * 3 ^ r * μ + κ := by
   have hexp_shift : a + r = (a + r - 1) + 1 := by omega
   have hpow : 2 ^ (a + r) = 2 ^ (a + r - 1) * 2 := by
-    rw [hexp_shift, Nat.pow_succ]
+    calc
+      2 ^ (a + r) = 2 ^ ((a + r - 1) + 1) := congrArg (fun z => 2 ^ z) hexp_shift
+      _ = 2 ^ (a + r - 1) * 2 := Nat.pow_succ 2 (a + r - 1)
   have hpos : 0 < 2 ^ (a + r - 1) := two_pow_pos (a + r - 1)
   have hterm : 3 ^ r * (μ * (2 ^ (a + r - 1) * 2)) = 2 ^ (a + r - 1) * (2 * 3 ^ r * μ) := by
     calc
@@ -79,19 +81,11 @@ theorem affineOffset_upper_bound : ∀ (M x : Nat),
     let a0 := v2 (3 * x + 1)
     let AM := halvingSum (syracuseStep x) M
     let offM := affineOffset (syracuseStep x) M
-    change 3 * offM + 2 ^ AM + 2 ^ (a0 + AM) ≤ 2 ^ (a0 + AM - (M + 1)) * 3 ^ (M + 1)
+    change 3 ^ M + 2 ^ a0 * offM + 2 ^ (a0 + AM) ≤ 2 ^ (a0 + AM - (M + 1)) * 3 ^ (M + 1)
     have hmul : 2 ^ a0 * offM + 2 ^ (a0 + AM) ≤ 2 ^ a0 * (2 ^ (AM - M) * 3 ^ M) := by
       have hle := Nat.mul_le_mul_left (2 ^ a0) ih
       rw [Nat.mul_add, ← Nat.pow_add] at hle
       exact hle
-    have h2_le_2a0 : 2 ≤ 2 ^ a0 := by
-      have : 2 ^ 1 ≤ 2 ^ a0 := Nat.pow_le_pow_right (by omega) ha0
-      omega
-    have hoff_2_le : 2 * offM ≤ 2 ^ a0 * offM := Nat.mul_le_mul_right offM h2_le_2a0
-    have hAM_2_le : 2 * 2 ^ AM ≤ 2 ^ (a0 + AM) := by
-      calc
-        2 * 2 ^ AM ≤ 2 ^ a0 * 2 ^ AM := Nat.mul_le_mul_right (2 ^ AM) h2_le_2a0
-        _ = 2 ^ (a0 + AM) := (Nat.pow_add 2 a0 AM).symm
     have hexp_eq : a0 + (AM - M) = (a0 + AM - (M + 1)) + 1 := by omega
     have hpow_rhs : 2 ^ a0 * (2 ^ (AM - M) * 3 ^ M) =
         2 * (2 ^ (a0 + AM - (M + 1)) * 3 ^ M) := by
@@ -103,6 +97,11 @@ theorem affineOffset_upper_bound : ∀ (M x : Nat),
         _ = (2 ^ (a0 + AM - (M + 1)) * 2) * 3 ^ M := by rw [Nat.pow_succ]
         _ = (2 * 2 ^ (a0 + AM - (M + 1))) * 3 ^ M := by rw [Nat.mul_comm (2 ^ (a0 + AM - (M + 1))) 2]
         _ = 2 * (2 ^ (a0 + AM - (M + 1)) * 3 ^ M) := Nat.mul_assoc 2 (2 ^ (a0 + AM - (M + 1))) (3 ^ M)
+    have h3M_le : 3 ^ M ≤ 2 ^ (a0 + AM - (M + 1)) * 3 ^ M := by
+      have hp : 1 ≤ 2 ^ (a0 + AM - (M + 1)) := two_pow_pos _
+      calc
+        3 ^ M = 1 * 3 ^ M := (Nat.one_mul (3 ^ M)).symm
+        _ ≤ 2 ^ (a0 + AM - (M + 1)) * 3 ^ M := Nat.mul_le_mul_right (3 ^ M) hp
     have h3_succ : 2 ^ (a0 + AM - (M + 1)) * 3 ^ (M + 1) =
         3 * (2 ^ (a0 + AM - (M + 1)) * 3 ^ M) := by
       calc
