@@ -86,15 +86,48 @@ theorem three_pow_lt_two_pow_cycle {r a : Nat} (hr1 : 1 ≤ r) (hr : r ≤ 3) (h
 theorem cycle_strict_descent_of_streak_le_three
     {r a m : Nat} (hr1 : 1 ≤ r) (hr : r ≤ 3) (ha : 2 ≤ a) (hm : 1 ≤ m) :
     (3 ^ r * m - 1) / 2 ^ a < 2 ^ r * m - 1 := by
-  have hpow : 3 ^ r < 2 ^ (a + r) := three_pow_lt_two_pow_cycle hr1 hr ha
-  have hpow_mul : 3 ^ r * m < 2 ^ (a + r) * m :=
-    Nat.mul_lt_mul_of_pos_right hpow (by omega)
-  have hsplit : 2 ^ (a + r) * m = 2 ^ a * (2 ^ r * m) := by
-    rw [Nat.pow_add, Nat.mul_assoc]
-  rw [hsplit] at hpow_mul
   have h2a_ge4 : 4 ≤ 2 ^ a := by
     have : 2 ^ 2 ≤ 2 ^ a := Nat.pow_le_pow_right (by omega) ha
     omega
+  have h_gap : 3 ^ r + 2 ^ a ≤ 2 ^ (a + r) := by
+    match r, hr1, hr with
+    | 0, h, _ => omega
+    | 1, _, _ =>
+      have hpow1 : 2 ^ (a + 1) = 2 * 2 ^ a := by
+        rw [Nat.pow_succ, Nat.mul_comm]
+      have h3 : 3 ^ 1 = 3 := rfl
+      omega
+    | 2, _, _ =>
+      have hpow2 : 2 ^ (a + 2) = 4 * 2 ^ a := by
+        calc
+          2 ^ (a + 2) = 2 ^ a * 2 ^ 2 := Nat.pow_add 2 a 2
+          _ = 2 ^ a * 4 := rfl
+          _ = 4 * 2 ^ a := Nat.mul_comm (2 ^ a) 4
+      have h9 : 3 ^ 2 = 9 := rfl
+      omega
+    | 3, _, _ =>
+      have hpow3 : 2 ^ (a + 3) = 8 * 2 ^ a := by
+        calc
+          2 ^ (a + 3) = 2 ^ a * 2 ^ 3 := Nat.pow_add 2 a 3
+          _ = 2 ^ a * 8 := rfl
+          _ = 8 * 2 ^ a := Nat.mul_comm (2 ^ a) 8
+      have h27 : 3 ^ 3 = 27 := rfl
+      omega
+    | n + 4, _, h => omega
+  have h_gap_mul : (3 ^ r + 2 ^ a) * m ≤ 2 ^ (a + r) * m :=
+    Nat.mul_le_mul_right m h_gap
+  have h2a_le_2am : 2 ^ a ≤ 2 ^ a * m := by
+    calc
+      2 ^ a = 2 ^ a * 1 := (Nat.mul_one (2 ^ a)).symm
+      _ ≤ 2 ^ a * m := Nat.mul_le_mul_left (2 ^ a) hm
+  have hsplit : 2 ^ (a + r) * m = 2 ^ a * (2 ^ r * m) := by
+    rw [Nat.pow_add, Nat.mul_assoc]
+  have h_sum_le : 3 ^ r * m + 2 ^ a ≤ 2 ^ a * (2 ^ r * m) := by
+    calc
+      3 ^ r * m + 2 ^ a ≤ 3 ^ r * m + 2 ^ a * m := Nat.add_le_add_left h2a_le_2am (3 ^ r * m)
+      _ = (3 ^ r + 2 ^ a) * m := (Nat.add_mul (3 ^ r) (2 ^ a) m).symm
+      _ ≤ 2 ^ (a + r) * m := h_gap_mul
+      _ = 2 ^ a * (2 ^ r * m) := hsplit
   have h2r_ge2 : 2 ≤ 2 ^ r := by
     have : 2 ^ 1 ≤ 2 ^ r := Nat.pow_le_pow_right (by omega) hr1
     omega
@@ -107,14 +140,23 @@ theorem cycle_strict_descent_of_streak_le_three
     calc
       2 ^ a = 2 ^ a * 1 := (Nat.mul_one (2 ^ a)).symm
       _ ≤ 2 ^ a * (2 ^ r * m) := Nat.mul_le_mul_left (2 ^ a) (by omega)
+  have h3rm_ge1 : 1 ≤ 3 ^ r * m := by
+    have h3r : 1 ≤ 3 ^ r := Nat.pow_pos (by omega)
+    calc
+      1 = 1 * 1 := rfl
+      _ ≤ 3 ^ r * 1 := Nat.mul_le_mul_right 1 h3r
+      _ ≤ 3 ^ r * m := Nat.mul_le_mul_left (3 ^ r) hm
   have hmul_sub : 2 ^ a * (2 ^ r * m - 1) = 2 ^ a * (2 ^ r * m) - 2 ^ a := by
     rw [Nat.mul_sub_left_distrib, Nat.mul_one]
   have h_sub_ineq : 3 ^ r * m - 1 < 2 ^ a * (2 ^ r * m - 1) := by
-    have h1 : 3 ^ r * m + 1 ≤ 2 ^ a * (2 ^ r * m) := hpow_mul
-    have h2 : 2 ^ a * (2 ^ r * m) - 2 ^ a + 2 ^ a = 2 ^ a * (2 ^ r * m) :=
-      Nat.sub_add_cancel h2a_le_prod
+    have h_lt1 : 3 ^ r * m - 1 < 3 ^ r * m := by omega
+    have h_add : (3 ^ r * m - 1) + 2 ^ a < (2 ^ a * (2 ^ r * m) - 2 ^ a) + 2 ^ a := by
+      rw [Nat.sub_add_cancel h2a_le_prod]
+      calc
+        (3 ^ r * m - 1) + 2 ^ a < 3 ^ r * m + 2 ^ a := Nat.add_lt_add_right h_lt1 (2 ^ a)
+        _ ≤ 2 ^ a * (2 ^ r * m) := h_sum_le
     rw [hmul_sub]
-    omega
+    exact Nat.lt_of_add_lt_add_right h_add
   exact Nat.div_lt_of_lt_mul h_sub_ineq
 
 /--
