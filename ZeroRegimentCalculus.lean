@@ -1,3 +1,4 @@
+/-!
 # ZeroRegimentCalculus: Constructive Continuum Foundations from Zero-Free Scale Shells, Active Overlay Differentials, and Non-Flat Triadic Geometry
 
 Intentionally `sorry`-free and pure Lean 4 core (`leanprover/lean4:v4.14.0`, zero Mathlib dependencies).
