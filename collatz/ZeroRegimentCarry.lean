@@ -92,14 +92,21 @@ theorem cycle_strict_descent_of_streak_le_three
   have hsplit : 2 ^ (a + r) * m = 2 ^ a * (2 ^ r * m) := by
     rw [Nat.pow_add, Nat.mul_assoc]
   rw [hsplit] at hpow_mul
-  have h2a_pos : 0 < 2 ^ a := Nat.pow_pos (by omega)
-  rw [Nat.div_lt_iff_lt_mul h2a_pos]
-  match r, hr1, hr with
-  | 0, h, _ => omega
-  | 1, _, _ => omega
-  | 2, _, _ => omega
-  | 3, _, _ => omega
-  | n + 4, _, h => omega
+  have h2a_ge4 : 4 ≤ 2 ^ a := by
+    have : 2 ^ 2 ≤ 2 ^ a := Nat.pow_le_pow_right (by omega) ha
+    omega
+  have h2a_pos : 0 < 2 ^ a := by omega
+  have h2r_ge2 : 2 ≤ 2 ^ r := by
+    have : 2 ^ 1 ≤ 2 ^ r := Nat.pow_le_pow_right (by omega) hr1
+    omega
+  have h2rm_ge2 : 2 ≤ 2 ^ r * m := by
+    have : 2 ^ r * 1 ≤ 2 ^ r * m := Nat.mul_le_mul_left (2 ^ r) hm
+    omega
+  have h_sub_ineq : 3 ^ r * m - 1 < (2 ^ r * m - 1) * 2 ^ a := by
+    have hmul_sub : (2 ^ r * m - 1) * 2 ^ a = 2 ^ a * (2 ^ r * m) - 2 ^ a := by
+      rw [Nat.mul_comm, Nat.mul_sub_left_distrib, Nat.mul_one]
+    omega
+  exact (Nat.div_lt_iff_lt_mul h2a_pos).2 h_sub_ineq
 
 /--
   Corollary 2b (Bounded-Shell Unconditional Cycle Descent):
