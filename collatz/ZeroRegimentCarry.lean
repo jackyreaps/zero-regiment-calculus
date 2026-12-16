@@ -102,11 +102,11 @@ theorem cycle_strict_descent_of_streak_le_three
   have h2rm_ge2 : 2 ≤ 2 ^ r * m := by
     have : 2 ^ r * 1 ≤ 2 ^ r * m := Nat.mul_le_mul_left (2 ^ r) hm
     omega
+  have hmul_sub : (2 ^ r * m - 1) * 2 ^ a = 2 ^ a * (2 ^ r * m) - 2 ^ a := by
+    rw [Nat.mul_comm, Nat.mul_sub_left_distrib, Nat.mul_one]
   have h_sub_ineq : 3 ^ r * m - 1 < (2 ^ r * m - 1) * 2 ^ a := by
-    have hmul_sub : (2 ^ r * m - 1) * 2 ^ a = 2 ^ a * (2 ^ r * m) - 2 ^ a := by
-      rw [Nat.mul_comm, Nat.mul_sub_left_distrib, Nat.mul_one]
     omega
-  exact (Nat.div_lt_iff_lt_mul h2a_pos).2 h_sub_ineq
+  exact (Nat.div_lt_iff h2a_pos).2 h_sub_ineq
 
 /--
   Corollary 2b (Bounded-Shell Unconditional Cycle Descent):
@@ -204,13 +204,20 @@ theorem two_pow_dvd_of_odd_mul {k c d : Nat} (hc : c % 2 = 1) (hdvd : 2 ^ k ∣ 
     have hpow : 2 ^ (n + 1) = 2 * 2 ^ n := by
       rw [Nat.pow_succ, Nat.mul_comm]
     rw [hpow, Nat.mul_assoc] at hq
-    have hd_even : d % 2 = 0 := by
-      have hmod : (c * d) % 2 = 0 := by
-        rw [hq]
-        omega
-      rw [Nat.mul_mod, hc, Nat.one_mul, Nat.mod_mod] at hmod
-      exact hmod
-    rcases Nat.dvd_of_mod_eq_zero hd_even with ⟨d', rfl⟩
+    have hc_decomp : c = 2 * (c / 2) + 1 := by omega
+    have hd_decomp : d = 2 * (d / 2) + d % 2 := (Nat.div_add_mod d 2).symm
+    have hd_mod : d % 2 = 0 := by
+      have hcd : c * d = 2 * ((c / 2) * d + d / 2) + d % 2 := by
+        calc
+          c * d = (2 * (c / 2) + 1) * d := by rw [← hc_decomp]
+          _ = 2 * ((c / 2) * d) + d := by
+            rw [Nat.add_mul, Nat.one_mul, Nat.mul_assoc]
+          _ = 2 * ((c / 2) * d) + (2 * (d / 2) + d % 2) := by
+            conv_lhs => rw [hd_decomp]
+          _ = 2 * ((c / 2) * d + d / 2) + d % 2 := by
+            rw [← Nat.add_assoc, ← Nat.mul_add]
+      omega
+    rcases Nat.dvd_of_mod_eq_zero hd_mod with ⟨d', rfl⟩
     have hq' : 2 ^ n * q = c * d' := by
       have : 2 * (2 ^ n * q) = 2 * (c * d') := by
         calc
