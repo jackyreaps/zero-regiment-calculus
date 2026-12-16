@@ -73,7 +73,10 @@ theorem cycle_strict_descent_of_streak_le_three
   have hmul_sub : 2 ^ a * (2 ^ r * m - 1) = 2 ^ a * (2 ^ r * m) - 2 ^ a := by
     rw [Nat.mul_sub_left_distrib, Nat.mul_one]
   have h_sub_ineq : 3 ^ r * m - 1 < 2 ^ a * (2 ^ r * m - 1) := by
-    omega
+    calc
+      3 ^ r * m - 1 ≤ 3 ^ r * m := Nat.sub_le (3 ^ r * m) 1
+      _ < 2 ^ a * (2 ^ r * m) - 2 ^ a := by omega
+      _ = 2 ^ a * (2 ^ r * m - 1) := hmul_sub.symm
   exact Nat.div_lt_of_lt_mul h_sub_ineq
 
 theorem bounded_shell_cycle_descent
@@ -172,7 +175,7 @@ theorem two_pow_dvd_of_odd_mul {k c d : Nat} (hc : c % 2 = 1) (hdvd : 2 ^ k ∣ 
           _ = c * (2 * (d / 2)) := congrArg (fun z => c * z) hd_eq
           _ = 2 * (c * (d / 2)) := Nat.mul_left_comm c 2 (d / 2)
       exact Nat.eq_of_mul_eq_mul_left (by omega) h2
-    have hd'_dvd : 2 ^ n ∣ d / 2 := ih ⟨q, hq'⟩
+    have hd'_dvd : 2 ^ n ∣ d / 2 := ih ⟨q, hq'.symm⟩
     rcases hd'_dvd with ⟨u, hu⟩
     refine ⟨u, ?_⟩
     calc
