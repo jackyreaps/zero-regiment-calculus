@@ -1,4 +1,4 @@
-- name: Typecheck all modules (continue on failure to report all errors)
+      - name: Typecheck all modules (continue on failure to report all errors)
         run: |
           set -uo pipefail
           export LEAN_PATH="$(pwd)"
