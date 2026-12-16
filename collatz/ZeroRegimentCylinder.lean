@@ -98,6 +98,10 @@ theorem syracuseOrbit_linear_expansion : ∀ (M x : Nat),
     rw [Nat.mul_add, ← Nat.mul_assoc, Nat.mul_comm (2 ^ v2 (3 * x + 1)) (3 ^ M),
         Nat.mul_assoc (3 ^ M), hstep0]
     rw [Nat.pow_succ, Nat.mul_comm (3 ^ M) 3, Nat.mul_assoc 3 (3 ^ M) x, Nat.mul_add]
+    -- `omega` sees `3 ^ M * (3 * x)` and `3 * (3 ^ M * x)` as distinct atoms.
+    -- Supply the commutativity identity so omega can close the linear step.
+    have hmul : 3 ^ M * (3 * x) = 3 * (3 ^ M * x) := Nat.mul_left_comm _ _ _
+    rw [hmul]
     omega
 
 /-- Multi-step contraction criterion (Paper 05, Theorem 2.3):
