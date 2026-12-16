@@ -67,6 +67,9 @@ theorem cycle_strict_descent_of_streak_le_three
   have h2rm_ge2 : 2 ≤ 2 ^ r * m := by
     have : 2 ^ r * 1 ≤ 2 ^ r * m := Nat.mul_le_mul_left (2 ^ r) hm
     omega
+  have h2a_le_prod : 2 ^ a ≤ 2 ^ a * (2 ^ r * m) := by
+    have : 2 ^ a * 1 ≤ 2 ^ a * (2 ^ r * m) := Nat.mul_le_mul_left (2 ^ a) (by omega)
+    omega
   have hmul_sub : 2 ^ a * (2 ^ r * m - 1) = 2 ^ a * (2 ^ r * m) - 2 ^ a := by
     rw [Nat.mul_sub_left_distrib, Nat.mul_one]
   have h_sub_ineq : 3 ^ r * m - 1 < 2 ^ a * (2 ^ r * m - 1) := by
@@ -88,7 +91,12 @@ theorem bounded_shell_cycle_descent
     rcases hdiv with ⟨q, hq⟩
     have h2a_pos : 0 < 2 ^ a := Nat.pow_pos (by omega)
     rw [hq, Nat.mul_div_cancel_left q h2a_pos]
-    omega
+    cases q with
+    | zero =>
+      rw [Nat.mul_zero] at hq
+      omega
+    | succ q' =>
+      omega
   refine ⟨⟨(3 ^ r * m - 1) / 2 ^ a, hpos_val, Nat.lt_trans hdesc hx0_lt⟩, rfl, hdesc⟩
 
 theorem fuel_regeneration_carry_equation
@@ -151,8 +159,8 @@ theorem two_pow_dvd_of_odd_mul {k c d : Nat} (hc : c % 2 = 1) (hdvd : 2 ^ k ∣ 
           c * d = (2 * (c / 2) + 1) * d := by rw [← hc_decomp]
           _ = 2 * ((c / 2) * d) + d := by
             rw [Nat.add_mul, Nat.one_mul, Nat.mul_assoc]
-          _ = 2 * ((c / 2) * d) + (2 * (d / 2) + d % 2) := by
-            conv_lhs => rw [hd_decomp]
+          _ = 2 * ((c / 2) * d) + (2 * (d / 2) + d % 2) :=
+            congrArg (fun z => 2 * ((c / 2) * d) + z) hd_decomp
           _ = 2 * ((c / 2) * d + d / 2) + d % 2 := by
             rw [← Nat.add_assoc, ← Nat.mul_add]
       omega
@@ -161,7 +169,7 @@ theorem two_pow_dvd_of_odd_mul {k c d : Nat} (hc : c % 2 = 1) (hdvd : 2 ^ k ∣ 
       have h2 : 2 * (2 ^ n * q) = 2 * (c * (d / 2)) := by
         calc
           2 * (2 ^ n * q) = c * d := hq.symm
-          _ = c * (2 * (d / 2)) := by conv_lhs => rw [hd_eq]
+          _ = c * (2 * (d / 2)) := congrArg (fun z => c * z) hd_eq
           _ = 2 * (c * (d / 2)) := Nat.mul_left_comm c 2 (d / 2)
       exact Nat.eq_of_mul_eq_mul_left (by omega) h2
     have hd'_dvd : 2 ^ n ∣ d / 2 := ih ⟨q, hq'⟩
