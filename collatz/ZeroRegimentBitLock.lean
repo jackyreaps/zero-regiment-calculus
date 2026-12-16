@@ -84,11 +84,14 @@ theorem affineOffset_upper_bound : ∀ (M x : Nat),
       have hle := Nat.mul_le_mul_left (2 ^ a0) ih
       rw [Nat.mul_add, ← Nat.pow_add] at hle
       exact hle
-    have h1_le_2a0 : 1 ≤ 2 ^ a0 := two_pow_pos a0
-    have hoff_le : offM ≤ 2 ^ a0 * offM := by
+    have h2_le_2a0 : 2 ≤ 2 ^ a0 := by
+      have : 2 ^ 1 ≤ 2 ^ a0 := Nat.pow_le_pow_right (by omega) ha0
+      omega
+    have hoff_2_le : 2 * offM ≤ 2 ^ a0 * offM := Nat.mul_le_mul_right offM h2_le_2a0
+    have hAM_2_le : 2 * 2 ^ AM ≤ 2 ^ (a0 + AM) := by
       calc
-        offM = 1 * offM := (Nat.one_mul offM).symm
-        _ ≤ 2 ^ a0 * offM := Nat.mul_le_mul_right offM h1_le_2a0
+        2 * 2 ^ AM ≤ 2 ^ a0 * 2 ^ AM := Nat.mul_le_mul_right (2 ^ AM) h2_le_2a0
+        _ = 2 ^ (a0 + AM) := (Nat.pow_add 2 a0 AM).symm
     have hexp_eq : a0 + (AM - M) = (a0 + AM - (M + 1)) + 1 := by omega
     have hpow_rhs : 2 ^ a0 * (2 ^ (AM - M) * 3 ^ M) =
         2 * (2 ^ (a0 + AM - (M + 1)) * 3 ^ M) := by
@@ -100,11 +103,6 @@ theorem affineOffset_upper_bound : ∀ (M x : Nat),
         _ = (2 ^ (a0 + AM - (M + 1)) * 2) * 3 ^ M := by rw [Nat.pow_succ]
         _ = (2 * 2 ^ (a0 + AM - (M + 1))) * 3 ^ M := by rw [Nat.mul_comm (2 ^ (a0 + AM - (M + 1))) 2]
         _ = 2 * (2 ^ (a0 + AM - (M + 1)) * 3 ^ M) := Nat.mul_assoc 2 (2 ^ (a0 + AM - (M + 1))) (3 ^ M)
-    have h3M_le : 3 ^ M ≤ 2 ^ (a0 + AM - (M + 1)) * 3 ^ M := by
-      have hp : 1 ≤ 2 ^ (a0 + AM - (M + 1)) := two_pow_pos _
-      calc
-        3 ^ M = 1 * 3 ^ M := (Nat.one_mul (3 ^ M)).symm
-        _ ≤ 2 ^ (a0 + AM - (M + 1)) * 3 ^ M := Nat.mul_le_mul_right (3 ^ M) hp
     have h3_succ : 2 ^ (a0 + AM - (M + 1)) * 3 ^ (M + 1) =
         3 * (2 ^ (a0 + AM - (M + 1)) * 3 ^ M) := by
       calc
