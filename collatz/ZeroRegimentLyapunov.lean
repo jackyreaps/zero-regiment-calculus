@@ -65,20 +65,22 @@ def syrNext (n : Nat) : Nat :=
   (3 * n + 1) / 2 ^ (val2 (3 * n + 1))
 
 /-- Helper: val2 (2 * m) = 1 + val2 m for m ≥ 1 -/
-theorem val2_two_mul (m : Nat) (hm : 1 ≤ m) : val2 (2 * m) = 1 + val2 m := by
+theorem val2_two_mul (m : Nat) (_hm : 1 ≤ m) : val2 (2 * m) = 1 + val2 m := by
   cases m with
   | zero => omega
   | succ k =>
-    unfold val2
-    have hMod : (2 * (k + 1)) % 2 == 0 := by omega
-    simp [hMod]
+    have hEq : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+    rw [hEq, val2]
+    have hMod : ((2 * k + 1) + 1) % 2 == 0 := by omega
+    have hDiv : ((2 * k + 1) + 1) / 2 = k + 1 := by omega
+    simp [hMod, hDiv]
 
 /-- Helper: val2 m = 0 when m is odd -/
 theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
   cases m with
   | zero => omega
   | succ k =>
-    unfold val2
+    rw [val2]
     have hNotEven : ¬((k + 1) % 2 == 0) := by omega
     simp [hNotEven]
 
@@ -93,8 +95,9 @@ theorem val2_three_mul (m : Nat) : val2 (3 * m) = val2 m := by
       have h3Eq : 3 * (k + 1) = 2 * (3 * ((k + 1) / 2)) := by omega
       have hPos : 1 ≤ (k + 1) / 2 := by omega
       have h3Pos : 1 ≤ 3 * ((k + 1) / 2) := by omega
-      rw [h3Eq, val2_two_mul _ h3Pos, ih ((k + 1) / 2) (by omega)]
-      conv_rhs => rw [h1Eq, val2_two_mul _ hPos]
+      have hRhs : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
+        rw [h1Eq, val2_two_mul _ hPos]
+      rw [h3Eq, val2_two_mul _ h3Pos, ih ((k + 1) / 2) (by omega), ← hRhs]
     · have h1Odd : (k + 1) % 2 = 1 := by omega
       have h3Odd : (3 * (k + 1)) % 2 = 1 := by omega
       rw [val2_of_odd _ h3Odd, val2_of_odd _ h1Odd]
@@ -201,6 +204,7 @@ theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
     have hEq2 : (m + 1) / 2 = 2 * ((m + 1) / 4) := by omega
     rw [hEq1, val2_two_mul _ (by omega), hEq2, val2_two_mul _ (by omega),
         val2_of_odd _ (by omega)]
+
 /-- Helper: Nat.repeat shifts one step inward -/
 theorem repeat_succ_apply (f : Nat → Nat) (k x : Nat) :
     Nat.repeat f (k + 1) x = Nat.repeat f k (f x) := by
