@@ -79,24 +79,33 @@ theorem syracuse_mul_pow_val2 (n : Nat) :
   obtain ⟨q, hq⟩ := pow_val2_dvd (3 * n + 1) (by omega)
   have hPos : 0 < 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
   have hDiv : (3 * n + 1) / 2 ^ (val2 (3 * n + 1)) = q := by
-    rw [hq]
-    exact Nat.mul_div_cancel_left q hPos
-  rw [hDiv, hq, Nat.mul_comm]
+    calc
+      (3 * n + 1) / 2 ^ (val2 (3 * n + 1))
+        = (2 ^ (val2 (3 * n + 1)) * q) / 2 ^ (val2 (3 * n + 1)) := by rw [hq]
+      _ = q := Nat.mul_div_cancel_left q hPos
+  calc
+    ((3 * n + 1) / 2 ^ (val2 (3 * n + 1))) * 2 ^ (val2 (3 * n + 1))
+      = q * 2 ^ (val2 (3 * n + 1)) := by rw [hDiv]
+    _ = 2 ^ (val2 (3 * n + 1)) * q := Nat.mul_comm _ _
+    _ = 3 * n + 1 := hq.symm
 
 theorem syracuse_pos (n : Nat) : 1 ≤ syracuse n := by
   have hEq := syracuse_mul_pow_val2 n
-  by_contra h0
-  have : syracuse n = 0 := by omega
-  rw [this, Nat.zero_mul] at hEq
-  omega
+  cases h : syracuse n with
+  | zero =>
+    rw [h, Nat.zero_mul] at hEq
+    omega
+  | succ _ => omega
 
 theorem syracuse_odd (n : Nat) : (syracuse n) % 2 = 1 := by
   obtain ⟨q, hq, hqOdd⟩ := pow_val2_exact_odd (3 * n + 1) (by omega)
   unfold syracuse syrNext
   have hPos : 0 < 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
   have hDiv : (3 * n + 1) / 2 ^ (val2 (3 * n + 1)) = q := by
-    rw [hq]
-    exact Nat.mul_div_cancel_left q hPos
+    calc
+      (3 * n + 1) / 2 ^ (val2 (3 * n + 1))
+        = (2 ^ (val2 (3 * n + 1)) * q) / 2 ^ (val2 (3 * n + 1)) := by rw [hq]
+      _ = q := Nat.mul_div_cancel_left q hPos
   rw [hDiv]
   exact hqOdd
 
@@ -159,7 +168,11 @@ def nibbleStep (v : Fin 16) (c : Fin 3) : (Fin 16) × (Fin 3) :=
 /-- Theorem 1: Tesseract carry invariance (c' ≤ 2 always) -/
 theorem tesseract_carry_invariant (v : Fin 16) (c : Fin 3) :
     (nibbleStep v c).2.val ≤ 2 := by
-  cases v <;> cases c <;> decide
+  have hv := v.isLt
+  have hc := c.isLt
+  unfold nibbleStep
+  dsimp only
+  omega
 
 /-- 4/3 cascade: 3^3 = 27 < 32 = 2^5 -/
 theorem cascade_4_3_numerator_bound :
@@ -182,12 +195,12 @@ theorem pin_reset_divisibility (n : Nat) (_hn : n > 0) (_hodd : n % 2 = 1) :
     syracuse_mul_pow_val2 n
   have hkey : 3 * n + 1 + 2 ^ (val2 (3 * n + 1)) =
       2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) := by
-    calc
-      3 * n + 1 + 2 ^ (val2 (3 * n + 1))
-        = syracuse n * 2 ^ (val2 (3 * n + 1)) + 2 ^ (val2 (3 * n + 1)) := by rw [← hy]
-      _ = 2 ^ (val2 (3 * n + 1)) * syracuse n + 2 ^ (val2 (3 * n + 1)) * 1 := by
-          rw [Nat.mul_comm (syracuse n), Nat.mul_one]
-      _ = 2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) := (Nat.mul_add _ _ _).symm
+    have hMulComm : syracuse n * 2 ^ (val2 (3 * n + 1)) =
+        2 ^ (val2 (3 * n + 1)) * syracuse n := Nat.mul_comm _ _
+    have hDist : 2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) =
+        2 ^ (val2 (3 * n + 1)) * syracuse n + 2 ^ (val2 (3 * n + 1)) := by
+      rw [Nat.mul_add, Nat.mul_one]
+    omega
   have hyPlusPos : 1 ≤ syracuse n + 1 := by omega
   have hrPos : 1 ≤ val2 (syracuse n + 1) := by
     have hOdd := syracuse_odd n
@@ -197,17 +210,10 @@ theorem pin_reset_divisibility (n : Nat) (_hn : n > 0) (_hodd : n % 2 = 1) :
   have hr : val2 (syracuse n + 1) - 1 + 1 = val2 (syracuse n + 1) := by omega
   obtain ⟨q, hq⟩ := pow_val2_dvd (syracuse n + 1) hyPlusPos
   refine ⟨q, ?_⟩
-  calc
-    3 * n + 1 + 2 ^ (val2 (3 * n + 1))
-      = 2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) := hkey
-    _ = 2 ^ (val2 (3 * n + 1)) * (2 ^ (val2 (syracuse n + 1)) * q) := by rw [hq]
-    _ = 2 ^ (val2 (3 * n + 1)) * (2 ^ (val2 (syracuse n + 1) - 1 + 1) * q) := by rw [hr]
-    _ = (2 ^ (val2 (3 * n + 1)) * 2 ^ (val2 (syracuse n + 1) - 1 + 1)) * q := by
-        rw [Nat.mul_assoc]
-    _ = 2 ^ (val2 (3 * n + 1) + (val2 (syracuse n + 1) - 1 + 1)) * q := by
-        rw [← Nat.pow_add]
-    _ = 2 ^ (val2 (3 * n + 1) + (val2 (syracuse n + 1) - 1) + 1) * q := by
-        rw [Nat.add_assoc]
+  have hPowEq : 2 ^ (val2 (3 * n + 1) + (val2 (syracuse n + 1) - 1) + 1) * q =
+      2 ^ (val2 (3 * n + 1)) * (2 ^ (val2 (syracuse n + 1)) * q) := by
+    rw [Nat.add_assoc, Nat.pow_add, Nat.mul_assoc, hr]
+  rw [hkey, hPowEq, ← hq]
 
 /--
   Lemma 2b: Width contraction at pin reset.
@@ -249,11 +255,9 @@ theorem pin_reset_width_drop (n : Nat) (_hn : n > 1) (_hodd : n % 2 = 1)
 theorem two_pow_activeWidth_eq (n : Nat) :
     2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
   have hPos : 1 ≤ activeWidth n := activeWidth_pos n
-  have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
-  calc
-    2 ^ (activeWidth n) = 2 ^ ((activeWidth n - 1) + 1) := by rw [hEq]
-    _ = 2 ^ (activeWidth n - 1) * 2 := Nat.pow_succ 2 _
-    _ = 2 * 2 ^ (activeWidth n - 1) := Nat.mul_comm _ 2
+  generalize hk : activeWidth n - 1 = k
+  have hEq : activeWidth n = k + 1 := by omega
+  rw [hEq, Nat.pow_succ, Nat.mul_comm]
 
 /-- Case 1: n ≡ 5 (mod 8), s ≥ 3, active bit-width drops by ≥ 1 in 1 step -/
 theorem case1_5mod8_width_drop (n : Nat) (_hn : n > 1) (_hodd : n % 2 = 1)
@@ -322,7 +326,8 @@ theorem case3a_3mod8_m_even (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   have h8Mul : syracuse (syracuse n) * 8 ≤
       syracuse (syracuse n) * 2 ^ (val2 (3 * syracuse n + 1)) :=
     Nat.mul_le_mul_left (syracuse (syracuse n)) h8Le
-  have hBound2 : syracuse (syracuse n) * 8 ≤ 3 * syracuse n + 1 := by omega
+  have hBound2 : syracuse (syracuse n) * 8 ≤ 3 * syracuse n + 1 :=
+    Nat.le_trans h8Mul (Nat.le_of_eq hy2)
   omega
 
 /-- Case 3b: n ≡ 3 (mod 8), m odd → T(n) ≡ 1 (mod 8), 2-step glide L(T²(n)) ≤ L(n) + 1 -/
@@ -354,9 +359,13 @@ theorem syracuse_activeWidth_le_succ (n : Nat) (_hn : 1 ≤ n) :
     rw [Nat.pow_succ, Nat.mul_comm]
   have hy := syracuse_mul_pow_val2 n
   have hPosPow : 1 ≤ 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
-  have hMul : syracuse n * 1 ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
-    Nat.mul_le_mul_left (syracuse n) hPosPow
-  have hBound : syracuse n ≤ 3 * n + 1 := by omega
+  have hLe : syracuse n ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
+    Nat.le_mul_of_pos_right (syracuse n) hPosPow
+  have hBound : syracuse n ≤ 3 * n + 1 :=
+    Nat.le_trans hLe (Nat.le_of_eq hy)
   omega
 
 end ZeroRegimentHypercube
+
+
+
