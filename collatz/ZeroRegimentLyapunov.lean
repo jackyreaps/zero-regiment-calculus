@@ -130,28 +130,52 @@ theorem val2_succ_ge3_iff_mod8_7 (m : Nat) :
     3 ≤ val2 (m + 1) ↔ m % 8 = 7 := by
   constructor
   · intro h
-    unfold val2 at h
-    split at h <;> try omega
-    rename_i h2
-    have hm2 : (m + 1) % 2 = 0 := decide_eq_true_iff.mp h2
-    have h2' : 2 ≤ val2 ((m + 1) / 2) := by omega
-    unfold val2 at h2'
-    split at h2' <;> try omega
-    rename_i h4
-    have hm4 : ((m + 1) / 2) % 2 = 0 := decide_eq_true_iff.mp h4
-    have h1' : 1 ≤ val2 ((m + 1) / 2 / 2) := by omega
-    unfold val2 at h1'
-    split at h1' <;> try omega
-    rename_i h8
-    have hm8 : ((m + 1) / 2 / 2) % 2 = 0 := decide_eq_true_iff.mp h8
-    omega
+    cases h0 : m % 8 with
+    | zero =>
+      have : val2 (m + 1) = 0 := val2_of_odd (m + 1) (by omega)
+      omega
+    | succ r1 =>
+      cases r1 with
+      | zero =>
+        have hEq : m + 1 = 2 * ((m + 1) / 2) := by omega
+        rw [hEq, val2_two_mul _ (by omega), val2_of_odd _ (by omega)] at h
+        omega
+      | succ r2 =>
+        cases r2 with
+        | zero =>
+          have : val2 (m + 1) = 0 := val2_of_odd (m + 1) (by omega)
+          omega
+        | succ r3 =>
+          cases r3 with
+          | zero =>
+            have hEq1 : m + 1 = 2 * ((m + 1) / 2) := by omega
+            have hEq2 : (m + 1) / 2 = 2 * ((m + 1) / 4) := by omega
+            rw [hEq1, val2_two_mul _ (by omega), hEq2, val2_two_mul _ (by omega),
+                val2_of_odd _ (by omega)] at h
+            omega
+          | succ r4 =>
+            cases r4 with
+            | zero =>
+              have : val2 (m + 1) = 0 := val2_of_odd (m + 1) (by omega)
+              omega
+            | succ r5 =>
+              cases r5 with
+              | zero =>
+                have hEq : m + 1 = 2 * ((m + 1) / 2) := by omega
+                rw [hEq, val2_two_mul _ (by omega), val2_of_odd _ (by omega)] at h
+                omega
+              | succ r6 =>
+                cases r6 with
+                | zero =>
+                  have : val2 (m + 1) = 0 := val2_of_odd (m + 1) (by omega)
+                  omega
+                | succ r7 => omega
   · intro h7
-    have step1 : val2 (m + 1) = 1 + val2 ((m + 1) / 2) := by
-      unfold val2; have : (m + 1) % 2 == 0 := by omega; simp [this]
-    have step2 : val2 ((m + 1) / 2) = 1 + val2 ((m + 1) / 2 / 2) := by
-      unfold val2; have : ((m + 1) / 2) % 2 == 0 := by omega; simp [this]
-    have step3 : val2 ((m + 1) / 2 / 2) = 1 + val2 ((m + 1) / 2 / 2 / 2) := by
-      unfold val2; have : ((m + 1) / 2 / 2) % 2 == 0 := by omega; simp [this]
+    have hEq1 : m + 1 = 2 * ((m + 1) / 2) := by omega
+    have hEq2 : (m + 1) / 2 = 2 * ((m + 1) / 4) := by omega
+    have hEq3 : (m + 1) / 4 = 2 * ((m + 1) / 8) := by omega
+    rw [hEq1, val2_two_mul _ (by omega), hEq2, val2_two_mul _ (by omega),
+        hEq3, val2_two_mul _ (by omega)]
     omega
 
 /-- Helper: for odd m, v₂(m + 1) = 2 ↔ m % 8 = 3 -/
@@ -159,48 +183,26 @@ theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
     val2 (m + 1) = 2 ↔ m % 8 = 3 := by
   constructor
   · intro h
-    have hNotGe3 : ¬(3 ≤ val2 (m + 1)) := by omega
-    have hNot7 : m % 8 ≠ 7 := fun h7 => hNotGe3 ((val2_succ_ge3_iff_mod8_7 m).mpr h7)
-    unfold val2 at h
-    have hm2 : (m + 1) % 2 == 0 := by omega
-    simp [hm2] at h
-    unfold val2 at h
-    split at h <;> try omega
-    rename_i hm4
-    have hDiv4 : ((m + 1) / 2) % 2 = 0 := decide_eq_true_iff.mp hm4
+    have hNot7 : m % 8 ≠ 7 := by
+      intro h7
+      have hGe3 := (val2_succ_ge3_iff_mod8_7 m).mpr h7
+      omega
+    have hNot1 : m % 8 ≠ 1 := by
+      intro h1
+      have hEq : m + 1 = 2 * ((m + 1) / 2) := by omega
+      rw [hEq, val2_two_mul _ (by omega), val2_of_odd _ (by omega)] at h
+      omega
+    have hNot5 : m % 8 ≠ 5 := by
+      intro h5
+      have hEq : m + 1 = 2 * ((m + 1) / 2) := by omega
+      rw [hEq, val2_two_mul _ (by omega), val2_of_odd _ (by omega)] at h
+      omega
     omega
   · intro h3
-    have step1 : val2 (m + 1) = 1 + val2 ((m + 1) / 2) := by
-      unfold val2; have : (m + 1) % 2 == 0 := by omega; simp [this]
-    have step2 : val2 ((m + 1) / 2) = 1 + val2 ((m + 1) / 2 / 2) := by
-      unfold val2; have : ((m + 1) / 2) % 2 == 0 := by omega; simp [this]
-    have step3 : val2 ((m + 1) / 2 / 2) = 0 := by
-      unfold val2; have : ¬(((m + 1) / 2 / 2) % 2 == 0) := by omega; simp [this]
-    omega
-/-- Helper: for odd m, v₂(m + 1) = 2 ↔ m % 8 = 3 -/
-theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
-    val2 (m + 1) = 2 ↔ m % 8 = 3 := by
-  constructor
-  · intro h
-    have hNotGe3 : ¬(3 ≤ val2 (m + 1)) := by omega
-    have hNot7 : m % 8 ≠ 7 := fun h7 => hNotGe3 ((val2_succ_ge3_iff_mod8_7 m).mpr h7)
-    unfold val2 at h
-    have hm2 : (m + 1) % 2 == 0 := by omega
-    simp [hm2] at h
-    unfold val2 at h
-    split at h <;> try omega
-    rename_i hm4
-    have hDiv4 : ((m + 1) / 2) % 2 = 0 := decide_eq_true_iff.mp hm4
-    omega
-  · intro h3
-    have step1 : val2 (m + 1) = 1 + val2 ((m + 1) / 2) := by
-      unfold val2; have : (m + 1) % 2 == 0 := by omega; simp [this]
-    have step2 : val2 ((m + 1) / 2) = 1 + val2 ((m + 1) / 2 / 2) := by
-      unfold val2; have : ((m + 1) / 2) % 2 == 0 := by omega; simp [this]
-    have step3 : val2 ((m + 1) / 2 / 2) = 0 :=
-      val2_of_odd ((m + 1) / 2 / 2) (by omega)
-    omega
-
+    have hEq1 : m + 1 = 2 * ((m + 1) / 2) := by omega
+    have hEq2 : (m + 1) / 2 = 2 * ((m + 1) / 4) := by omega
+    rw [hEq1, val2_two_mul _ (by omega), hEq2, val2_two_mul _ (by omega),
+        val2_of_odd _ (by omega)]
 /-- Helper: Nat.repeat shifts one step inward -/
 theorem repeat_succ_apply (f : Nat → Nat) (k x : Nat) :
     Nat.repeat f (k + 1) x = Nat.repeat f k (f x) := by
@@ -301,28 +303,34 @@ theorem three_pow_le_two_pow_eight_fifths (k : Nat) :
 
 /-- Core log2 lower bound: 2^(Nat.log2 n) ≤ n for n ≥ 1 -/
 theorem pow_log2_le_self (n : Nat) (hn : 1 ≤ n) : 2 ^ (Nat.log2 n) ≤ n := by
-  refine Nat.strongRecOn n fun n ih => ?_
-  unfold Nat.log2
-  split
-  · rename_i h2
-    have hIH := ih (n / 2) (by omega) (by omega)
-    rw [Nat.pow_succ]
-    omega
-  · rename_i h2
-    have : n = 1 := by omega
+  revert hn
+  refine Nat.strongRecOn n fun n ih hn => ?_
+  by_cases h2 : n < 2
+  · have : n = 1 := by omega
     subst this
     decide
+  · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
+      rw [Nat.log2]
+      simp [show 2 ≤ n by omega]
+    rw [hLog, Nat.pow_succ]
+    have hIH := ih (n / 2) (by omega) (by omega)
+    omega
 
 /-- Core log2 upper bound: n < 2^(Nat.log2 n + 1) -/
 theorem lt_pow_log2_succ_self (n : Nat) : n < 2 ^ (Nat.log2 n + 1) := by
   refine Nat.strongRecOn n fun n ih => ?_
-  unfold Nat.log2
-  split
-  · rename_i h2
+  by_cases h2 : n < 2
+  · cases n with
+    | zero => decide
+    | succ k =>
+      have : k = 0 := by omega
+      subst this
+      decide
+  · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
+      rw [Nat.log2]
+      simp [show 2 ≤ n by omega]
+    rw [hLog, Nat.pow_succ]
     have hIH := ih (n / 2) (by omega)
-    rw [Nat.pow_succ]
-    omega
-  · rename_i h2
     omega
 
 /-- Theorem 3.2: Φ₅(T^k(n)) ≤ Φ₅(n) + 5 across any 7 mod 8 spine -/
