@@ -259,41 +259,35 @@ theorem pin_reset_width_drop (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   have hT : syracuse n < 2 ^ (activeWidth n - 1 - r) :=
     Nat.lt_of_mul_lt_mul_right hMulLt
   exact activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n - 1 - r) (syracuse_pos n) hT
-/-! ### Section 4: Residue Class Descent -/
+/-! ### Section 4: Residue Class Bit-Width Contraction -/
 
-/-- Case 1: n ≡ 5 (mod 8), s ≥ 3, Ψ drops by ≥ 5 -/
-theorem case1_5mod8_descends (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
+/-- Case 1: n ≡ 5 (mod 8), s ≥ 3, active bit-width drops by ≥ 1 in 1 step -/
+theorem case1_5mod8_width_drop (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
     (hmod : n % 8 = 5) :
-    lyapunovPhi (syracuse n) ≤ lyapunovPhi n - 5 := by
+    activeWidth (syracuse n) ≤ activeWidth n - 1 := by
   have hs_ge3 : val2 (3 * n + 1) ≥ 3 := by
     have h8 : 3 * n + 1 = 8 * ((3 * n + 1) / 8) := by omega
     rw [h8, val2_eight_mul _ (by omega)]
     omega
   have hLPos : 1 ≤ activeWidth n := activeWidth_pos n
-  have hLdrop : activeWidth (syracuse n) ≤ activeWidth n - 1 := by
-    apply activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n - 1) (syracuse_pos n)
-    have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
-    have hPow2 : 2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
-      have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
-      rw [hEq, Nat.pow_succ, Nat.mul_comm]
-    have hy := syracuse_mul_pow_val2 n
-    have h8Le : 8 ≤ 2 ^ (val2 (3 * n + 1)) := by
-      have h23 : 8 = 2 ^ 3 := rfl
-      rw [h23]
-      exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hs_ge3
-    have h8Mul : syracuse n * 8 ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
-      Nat.mul_le_mul_left (syracuse n) h8Le
-    omega
-  have hFuel : val2 (syracuse n + 1) - 1 ≤ activeWidth n - 2 := by
-    have h := val2_succ_le_activeWidth (syracuse n) (syracuse_pos n)
-    omega
-  unfold lyapunovPhi
+  apply activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n - 1) (syracuse_pos n)
+  have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
+  have hPow2 : 2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
+    have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
+    rw [hEq, Nat.pow_succ, Nat.mul_comm]
+  have hy := syracuse_mul_pow_val2 n
+  have h8Le : 8 ≤ 2 ^ (val2 (3 * n + 1)) := by
+    have h23 : 8 = 2 ^ 3 := rfl
+    rw [h23]
+    exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hs_ge3
+  have h8Mul : syracuse n * 8 ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
+    Nat.mul_le_mul_left (syracuse n) h8Le
   omega
 
-/-- Case 2: n ≡ 1 (mod 8), s = 2, closes in k ≤ 2 -/
-theorem case2_1mod8_descends (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
+/-- Case 2: n ≡ 1 (mod 8), s = 2, active bit-width drops by ≥ 1 in k ≤ 2 steps -/
+theorem case2_1mod8_width_drop (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
     (hmod : n % 8 = 1) :
-    ∃ k, 1 ≤ k ∧ k ≤ 2 ∧ lyapunovPhi (syracuseIter k n) < lyapunovPhi n := by
+    ∃ k, 1 ≤ k ∧ k ≤ 2 ∧ activeWidth (syracuseIter k n) ≤ activeWidth n - 1 := by
   have hs2 : val2 (3 * n + 1) = 2 := by
     have h4 : 3 * n + 1 = 4 * ((3 * n + 1) / 4) := by omega
     rw [h4, val2_four_mul _ (by omega), val2_of_odd _ (by omega)]
@@ -301,19 +295,12 @@ theorem case2_1mod8_descends (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
     unfold syracuse syrNext
     rw [hs2]
     rfl
-  have hFuelN : val2 (n + 1) = 1 := by
-    have h : n + 1 = 2 * ((n + 1) / 2) := by omega
-    rw [h, val2_two_mul _ (by omega), val2_of_odd _ (by omega)]
-  have hFuelT : val2 (syracuse n + 1) = 1 := by
-    have hPlus : syracuse n + 1 = 2 * (3 * (n / 8) + 1) := by omega
-    rw [hPlus, val2_two_mul _ (by omega), val2_of_odd _ (by omega)]
-  by_cases hDrop : activeWidth (syracuse n) < activeWidth n
+  by_cases hDrop : activeWidth (syracuse n) ≤ activeWidth n - 1
   · refine ⟨1, by omega, by omega, ?_⟩
-    simp only [syracuseIter, Nat.repeat]
-    unfold lyapunovPhi
-    rw [hFuelT, hFuelN]
-    omega
+    rw [syracuseIter_succ, syracuseIter_zero]
+    exact hDrop
   · refine ⟨2, by omega, by omega, ?_⟩
+    have hLPos : 1 ≤ activeWidth n := activeWidth_pos n
     have hLGe : activeWidth n ≤ activeWidth (syracuse n) := by omega
     have hNoDrop : 2 ^ (activeWidth n - 1) ≤ syracuse n := by
       have hLow := pow_log2_le_self (syracuse n) (syracuse_pos n)
@@ -322,122 +309,126 @@ theorem case2_1mod8_descends (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
       have hPow := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hSub
       omega
     have hPow2 : 2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
-      have hEq : activeWidth n = (activeWidth n - 1) + 1 := by
-        have := activeWidth_pos n; omega
+      have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
       rw [hEq, Nat.pow_succ, Nat.mul_comm]
     have hNGe : 8 ≤ n := by omega
-    have hT15 : syracuse n % 8 = 1 ∨ syracuse n % 8 = 5 := by omega
-    have hT2Lt : syracuseIter 2 n < 2 ^ (activeWidth n - 1) := by
-      simp only [syracuseIter, Nat.repeat]
-      have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
-      rcases hT15 with (hT1 | hT5)
-      · have hsT : val2 (3 * syracuse n + 1) = 2 := by
-          have h4 : 3 * syracuse n + 1 = 4 * ((3 * syracuse n + 1) / 4) := by omega
-          rw [h4, val2_four_mul _ (by omega), val2_of_odd _ (by omega)]
-        have hT2val : syracuse (syracuse n) = (3 * syracuse n + 1) / 4 := by
-          unfold syracuse syrNext
-          rw [hsT]
-          rfl
+    have hT15 : syracuse n % 8 = 1 ∨ syracuse n % 8 = 5 := by
+      rw [hTval]
+      omega
+    apply activeWidth_lt_of_lt_pow (syracuseIter 2 n) (activeWidth n - 1)
+      (syracuseIter_pos 2 n (by omega))
+    rw [syracuseIter_succ, syracuseIter_succ, syracuseIter_zero]
+    have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
+    rcases hT15 with (hT1 | hT5)
+    · have hsT : val2 (3 * syracuse n + 1) = 2 := by
+        have h4 : 3 * syracuse n + 1 = 4 * ((3 * syracuse n + 1) / 4) := by omega
+        rw [h4, val2_four_mul _ (by omega), val2_of_odd _ (by omega)]
+      have hT2val : syracuse (syracuse n) = (3 * syracuse n + 1) / 4 := by
+        unfold syracuse syrNext
+        rw [hsT]
+        rfl
+      omega
+    · have hsT : val2 (3 * syracuse n + 1) ≥ 3 := by
+        have h8 : 3 * syracuse n + 1 = 8 * ((3 * syracuse n + 1) / 8) := by omega
+        rw [h8, val2_eight_mul _ (by omega)]
         omega
-      · have hsT : val2 (3 * syracuse n + 1) ≥ 3 := by
-          have h8 : 3 * syracuse n + 1 = 8 * ((3 * syracuse n + 1) / 8) := by omega
-          rw [h8, val2_eight_mul _ (by omega)]
-          omega
-        have hy2 := syracuse_mul_pow_val2 (syracuse n)
-        have h8Le : 8 ≤ 2 ^ (val2 (3 * syracuse n + 1)) := by
-          have h23 : 8 = 2 ^ 3 := rfl
-          rw [h23]
-          exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hsT
-        have h8Mul : syracuse (syracuse n) * 8 ≤
-            syracuse (syracuse n) * 2 ^ (val2 (3 * syracuse n + 1)) :=
-          Nat.mul_le_mul_left (syracuse (syracuse n)) h8Le
-        omega
-    have hW2 : activeWidth (syracuseIter 2 n) ≤ activeWidth n - 1 :=
-      activeWidth_lt_of_lt_pow (syracuseIter 2 n) (activeWidth n - 1)
-        (syracuseIter_pos 2 n (by omega)) hT2Lt
-    have hFuelT2 : val2 (syracuseIter 2 n + 1) = 1 := by
-      have hOdd2 := syracuseIter_odd 2 n (by omega)
-      have hEven : syracuseIter 2 n + 1 = 2 * ((syracuseIter 2 n + 1) / 2) := by omega
-      rw [hEven, val2_two_mul _ (by omega), val2_of_odd _ (by omega)]
-    unfold lyapunovPhi
-    rw [hFuelT2, hFuelN]
-    have := activeWidth_pos n
-    omega
+      have hy2 := syracuse_mul_pow_val2 (syracuse n)
+      have h8Le : 8 ≤ 2 ^ (val2 (3 * syracuse n + 1)) := by
+        have h23 : 8 = 2 ^ 3 := rfl
+        rw [h23]
+        exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hsT
+      have h8Mul : syracuse (syracuse n) * 8 ≤
+          syracuse (syracuse n) * 2 ^ (val2 (3 * syracuse n + 1)) :=
+        Nat.mul_le_mul_left (syracuse (syracuse n)) h8Le
+      omega
 
-/-- Helper: one step from n ≡ 3 (mod 8) gives T(n) = (3n + 1)/2 and Ψ(T(n)) ≤ Ψ(n) + 3 -/
-theorem step_3mod8_bound (n : Nat) (hn : n > 1) (hmod : n % 8 = 3) :
-    syracuse n = (3 * n + 1) / 2 ∧ lyapunovPhi (syracuse n) ≤ lyapunovPhi n + 3 := by
+/-- Helper: one step from n ≡ 3 (mod 8) gives T(n) = (3n + 1)/2 -/
+theorem step_3mod8_val (n : Nat) (_hn : n > 1) (hmod : n % 8 = 3) :
+    syracuse n = (3 * n + 1) / 2 := by
   have hs1 : val2 (3 * n + 1) = 1 := by
     have h2 : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
     rw [h2, val2_two_mul _ (by omega), val2_of_odd _ (by omega)]
-  have hTval : syracuse n = (3 * n + 1) / 2 := by
-    unfold syracuse syrNext
-    rw [hs1, Nat.pow_one]
-  refine ⟨hTval, ?_⟩
-  have hFuelN : val2 (n + 1) = 2 := by
-    have h : n + 1 = 4 * ((n + 1) / 4) := by omega
-    rw [h, val2_four_mul _ (by omega), val2_of_odd _ (by omega)]
-    omega
-  have hFuelT : val2 (syracuse n + 1) = 1 := by
-    have hPlus : syracuse n + 1 = 2 * ((syracuse n + 1) / 2) := by omega
-    rw [hPlus, val2_two_mul _ (by omega), val2_of_odd _ (by omega)]
-  have hW : activeWidth (syracuse n) ≤ activeWidth n + 1 := by
-    apply activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n + 1) (syracuse_pos n)
-    have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
-    have hPow2 : 2 ^ (activeWidth n + 1) = 2 * 2 ^ (activeWidth n) := by
-      rw [Nat.pow_succ, Nat.mul_comm]
-    omega
-  unfold lyapunovPhi
-  rw [hFuelN, hFuelT]
-  omega
+  unfold syracuse syrNext
+  rw [hs1, Nat.pow_one]
 
-/-- Case 3a: n ≡ 3 (mod 8), m even → T(n) ≡ 5, k = 2 -/
+/-- Case 3a: n ≡ 3 (mod 8), m even → T(n) ≡ 5, active width drops in k = 2 steps -/
 theorem case3a_3mod8_m_even (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
     (hmod : n % 8 = 3) (hEven : (n / 8) % 2 = 0) :
-    lyapunovPhi (syracuseIter 2 n) ≤ lyapunovPhi n - 2 := by
-  obtain ⟨hTval, hStep1⟩ := step_3mod8_bound n hn hmod
+    activeWidth (syracuseIter 2 n) ≤ activeWidth n - 1 := by
+  have hTval := step_3mod8_val n hn hmod
   have hT5 : syracuse n % 8 = 5 := by omega
-  have hStep2 : lyapunovPhi (syracuseIter 2 n) ≤ lyapunovPhi (syracuse n) - 5 := by
-    simp only [syracuseIter, Nat.repeat]
-    exact case1_5mod8_descends (syracuse n) (by omega) (syracuse_odd n) hT5
+  have hLPos : 1 ≤ activeWidth n := activeWidth_pos n
+  apply activeWidth_lt_of_lt_pow (syracuseIter 2 n) (activeWidth n - 1)
+    (syracuseIter_pos 2 n (by omega))
+  rw [syracuseIter_succ, syracuseIter_succ, syracuseIter_zero]
+  have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
+  have hPow2 : 2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
+    have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
+    rw [hEq, Nat.pow_succ, Nat.mul_comm]
+  have hsT : val2 (3 * syracuse n + 1) ≥ 3 := by
+    have h8 : 3 * syracuse n + 1 = 8 * ((3 * syracuse n + 1) / 8) := by omega
+    rw [h8, val2_eight_mul _ (by omega)]
+    omega
+  have hy2 := syracuse_mul_pow_val2 (syracuse n)
+  have h8Le : 8 ≤ 2 ^ (val2 (3 * syracuse n + 1)) := by
+    have h23 : 8 = 2 ^ 3 := rfl
+    rw [h23]
+    exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hsT
+  have h8Mul : syracuse (syracuse n) * 8 ≤
+      syracuse (syracuse n) * 2 ^ (val2 (3 * syracuse n + 1)) :=
+    Nat.mul_le_mul_left (syracuse (syracuse n)) h8Le
   omega
 
-/-- Case 3b: n ≡ 3 (mod 8), m odd → T(n) ≡ 1, k ≤ 3 -/
+/-- Case 3b: n ≡ 3 (mod 8), m odd → T(n) ≡ 1, T²(n) ≡ 5, active width drops in k = 3 steps -/
 theorem case3b_3mod8_m_odd (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
     (hmod : n % 8 = 3) (hOdd : (n / 8) % 2 = 1) :
-    ∃ k, 1 ≤ k ∧ k ≤ 3 ∧ lyapunovPhi (syracuseIter k n) < lyapunovPhi n := by
-  obtain ⟨hTval, hStep1⟩ := step_3mod8_bound n hn hmod
+    activeWidth (syracuseIter 3 n) ≤ activeWidth n - 1 := by
+  have hTval := step_3mod8_val n hn hmod
   have hT1 : syracuse n % 8 = 1 := by omega
-  obtain ⟨k2, hk21, hk22, hdrop⟩ :=
-    case2_1mod8_descends (syracuse n) (by omega) (syracuse_odd n) hT1
-  refine ⟨k2 + 1, by omega, by omega, ?_⟩
-  rw [syracuseIter_add, syracuseIter_succ, syracuseIter_zero]
+  have hsT : val2 (3 * syracuse n + 1) = 2 := by
+    have h4 : 3 * syracuse n + 1 = 4 * ((3 * syracuse n + 1) / 4) := by omega
+    rw [h4, val2_four_mul _ (by omega), val2_of_odd _ (by omega)]
+  have hT2val : syracuse (syracuse n) = (3 * syracuse n + 1) / 4 := by
+    unfold syracuse syrNext
+    rw [hsT]
+    rfl
+  have hT25 : syracuse (syracuse n) % 8 = 5 := by omega
+  have hLPos : 1 ≤ activeWidth n := activeWidth_pos n
+  apply activeWidth_lt_of_lt_pow (syracuseIter 3 n) (activeWidth n - 1)
+    (syracuseIter_pos 3 n (by omega))
+  rw [syracuseIter_succ, syracuseIter_succ, syracuseIter_succ, syracuseIter_zero]
+  have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
+  have hPow2 : 2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
+    have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
+    rw [hEq, Nat.pow_succ, Nat.mul_comm]
+  have hsT2 : val2 (3 * syracuse (syracuse n) + 1) ≥ 3 := by
+    have h8 : 3 * syracuse (syracuse n) + 1 =
+        8 * ((3 * syracuse (syracuse n) + 1) / 8) := by omega
+    rw [h8, val2_eight_mul _ (by omega)]
+    omega
+  have hy3 := syracuse_mul_pow_val2 (syracuse (syracuse n))
+  have h8Le : 8 ≤ 2 ^ (val2 (3 * syracuse (syracuse n) + 1)) := by
+    have h23 : 8 = 2 ^ 3 := rfl
+    rw [h23]
+    exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hsT2
+  have h8Mul : syracuse (syracuse (syracuse n)) * 8 ≤
+      syracuse (syracuse (syracuse n)) * 2 ^ (val2 (3 * syracuse (syracuse n) + 1)) :=
+    Nat.mul_le_mul_left (syracuse (syracuse (syracuse n))) h8Le
   omega
 
-/-- Combined local descent for all non-7 (mod 8) residue classes in k ≤ 3 steps -/
-theorem non_7mod8_local_descent (n : Nat) (hn : n > 1) (hodd : n % 2 = 1)
+/-- Combined local width contraction for all non-7 (mod 8) residue classes in k ≤ 3 steps -/
+theorem non_7mod8_local_width_drop (n : Nat) (hn : n > 1) (hodd : n % 2 = 1)
     (hNot7 : n % 8 ≠ 7) :
-    ∃ k, 1 ≤ k ∧ k ≤ 3 ∧ lyapunovPhi (syracuseIter k n) < lyapunovPhi n := by
+    ∃ k, 1 ≤ k ∧ k ≤ 3 ∧ activeWidth (syracuseIter k n) ≤ activeWidth n - 1 := by
   have hMod : n % 8 = 1 ∨ n % 8 = 3 ∨ n % 8 = 5 := by omega
   rcases hMod with (h1 | h3 | h5)
-  · obtain ⟨k, hk1, hk2, hdrop⟩ := case2_1mod8_descends n hn hodd h1
+  · obtain ⟨k, hk1, hk2, hdrop⟩ := case2_1mod8_width_drop n hn hodd h1
     exact ⟨k, hk1, by omega, hdrop⟩
   · by_cases hEven : (n / 8) % 2 = 0
-    · refine ⟨2, by omega, by omega, ?_⟩
-      have hD := case3a_3mod8_m_even n hn hodd h3 hEven
-      have hPhiGe : 5 ≤ lyapunovPhi n := by
-        unfold lyapunovPhi
-        have := activeWidth_pos n
-        omega
-      omega
-    · exact case3b_3mod8_m_odd n hn hodd h3 (by omega)
+    · exact ⟨2, by omega, by omega, case3a_3mod8_m_even n hn hodd h3 hEven⟩
+    · exact ⟨3, by omega, by omega, case3b_3mod8_m_odd n hn hodd h3 (by omega)⟩
   · refine ⟨1, by omega, by omega, ?_⟩
-    simp only [syracuseIter, Nat.repeat]
-    have hD := case1_5mod8_descends n hn hodd h5
-    have hPhiGe : 5 ≤ lyapunovPhi n := by
-      unfold lyapunovPhi
-      have := activeWidth_pos n
-      omega
-    omega
+    rw [syracuseIter_succ, syracuseIter_zero]
+    exact case1_5mod8_width_drop n hn hodd h5
 
 end ZeroRegimentHypercube
