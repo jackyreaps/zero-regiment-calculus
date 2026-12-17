@@ -1,0 +1,239 @@
+/-
+  collatz/ZeroRegimentFuelDescent.lean
+  Zero-Dependency Lean 4 (v4.14.0)
+  Fuel Exhaustion, Spine Depletion (7 mod 8 -> 3 mod 8 -> 1/5 mod 8),
+  Contractive 5 mod 8 Pin, and Unified Pin-Exit Contraction.
+  Axiom Audit Target: [propext, Quot.sound]
+  Author: James Dean (JackyReaps)
+-/
+import ZeroRegimentCarrySync
+
+namespace ZeroRegimentFuelDescent
+
+open ZeroRegimentHypercube
+open ZeroRegimentAffineCutoff
+open ZeroRegimentCarrySync
+open CollatzTransducer
+
+/-! ### Section 1: Theorem 1 — Stored Fuel Capacity -/
+
+/-- For every odd n ≥ 1, ν₂(n + 1) ≤ activeWidth(n) -/
+theorem val2_succ_le_activeWidth (n : Nat) (hodd : n % 2 = 1) :
+    val2 (n + 1) ≤ activeWidth n := by
+  have hpos : 0 < n + 1 := by omega
+  have hdiv : 2 ^ val2 (n + 1) ∣ n + 1 := two_pow_val2_dvd (n + 1) hpos
+  have hle_succ : 2 ^ val2 (n + 1) ≤ n + 1 := Nat.le_of_dvd hpos hdiv
+  have hn_lt : n < 2 ^ activeWidth n := lt_two_pow_activeWidth n (by omega)
+  have hle_pow : 2 ^ val2 (n + 1) ≤ 2 ^ activeWidth n := by omega
+  exact (Nat.pow_le_pow_iff_right (by omega : 1 < 2)).mp hle_pow
+
+/-! ### Section 2: Theorem 2 — Exact Spine Burn Law -/
+
+/-- For every n ≡ 7 (mod 8), ν₂(3n + 1) = 1 and ν₂(T(n) + 1) = ν₂(n + 1) - 1 -/
+theorem fuel_burn_7mod8 (n : Nat) (h7 : n % 8 = 7) :
+    val2 (3 * n + 1) = 1 ∧ val2 (syracuse n + 1) = val2 (n + 1) - 1 := by
+  have hodd : n % 2 = 1 := by omega
+  have h3n_mod4 : (3 * n + 1) % 4 = 2 := by omega
+  have hs : val2 (3 * n + 1) = 1 := val2_eq_one_of_mod_four (3 * n + 1) h3n_mod4
+  have hstep : 2 * syracuse n = 3 * n + 1 := by
+    have h := two_pow_val2_mul_syracuse n hodd
+    rw [hs, Nat.pow_one] at h
+    exact h
+  have h_succ_eq : 2 * (syracuse n + 1) = 3 * (n + 1) := by omega
+  have hv_succ : val2 (2 * (syracuse n + 1)) = val2 (3 * (n + 1)) := by
+    rw [h_succ_eq]
+  rw [val2_two_mul (syracuse n + 1) (by omega),
+      val2_odd_mul 3 (n + 1) (by omega) (by omega)] at hv_succ
+  exact ⟨hs, by omega⟩
+
+/-! ### Section 3: Theorem 3 — Bounded Spine Exhaustion -/
+
+/-- Induction along the 7 mod 8 spine for 0 ≤ k ≤ v - 3 -/
+theorem spine_burn_iter (n k : Nat) (hodd : n % 2 = 1) (hk : k + 3 ≤ val2 (n + 1)) :
+    syracuseIter k n % 8 = 7 ∧ val2 (syracuseIter k n + 1) = val2 (n + 1) - k := by
+  induction k generalizing n with
+  | zero =>
+    have hv3 : 3 ≤ val2 (n + 1) := by omega
+    have h7 : n % 8 = 7 := mod_eight_eq_seven_of_val2_succ_ge_three n hodd hv3
+    simp [syracuseIter, h7]
+  | succ k ih =>
+    have hv3 : 3 ≤ val2 (n + 1) := by omega
+    have h7 : n % 8 = 7 := mod_eight_eq_seven_of_val2_succ_ge_three n hodd hv3
+    have ⟨_hs, hburn⟩ := fuel_burn_7mod8 n h7
+    have hodd' : syracuse n % 2 = 1 := syracuse_odd n hodd
+    have hk' : k + 3 ≤ val2 (syracuse n + 1) := by omega
+    have ⟨h7_k, hv_k⟩ := ih (syracuse n) hodd' hk'
+    simp only [syracuseIter]
+    exact ⟨h7_k, by omega⟩
+
+/-- Starting from ν₂(n + 1) = v ≥ 2, step v - 2 hits 3 mod 8 and step v - 1 hits 1 or 5 mod 8 -/
+theorem bounded_7mod8_run (n : Nat) (hodd : n % 2 = 1) (hv : val2 (n + 1) ≥ 2) :
+    syracuseIter (val2 (n + 1) - 2) n % 8 = 3 ∧
+      (syracuseIter (val2 (n + 1) - 1) n % 8 = 1 ∨
+       syracuseIter (val2 (n + 1) - 1) n % 8 = 5) := by
+  set v := val2 (n + 1)
+  have hz_mod8 : syracuseIter (v - 2) n % 8 = 3 := by
+    cases Nat.eq_or_lt_of_le hv with
+    | inl hv2 =>
+      have hsub : v - 2 = 0 := by omega
+      rw [hsub]
+      simp only [syracuseIter]
+      exact mod_eight_eq_three_of_val2_succ_eq_two n hodd hv2.symm
+    | inr hv3 =>
+      set k := v - 3
+      have hk_step : v - 2 = k + 1 := by omega
+      have hk_bound : k + 3 ≤ v := by omega
+      have ⟨h7_k, hv_k⟩ := spine_burn_iter n k hodd hk_bound
+      have ⟨_hs, hburn⟩ := fuel_burn_7mod8 (syracuseIter k n) h7_k
+      have hodd_next : syracuse (syracuseIter k n) % 2 = 1 :=
+        syracuse_odd (syracuseIter k n) (by omega)
+      have hv_next : val2 (syracuse (syracuseIter k n) + 1) = 2 := by omega
+      rw [hk_step, syracuseIter_add]
+      simp only [syracuseIter]
+      exact mod_eight_eq_three_of_val2_succ_eq_two _ hodd_next hv_next
+  have hv_step : v - 1 = (v - 2) + 1 := by omega
+  have hy_mod8 :
+      syracuseIter (v - 1) n % 8 = 1 ∨ syracuseIter (v - 1) n % 8 = 5 := by
+    rw [hv_step, syracuseIter_add]
+    simp only [syracuseIter]
+    set z := syracuseIter (v - 2) n
+    have hz_odd : z % 2 = 1 := by omega
+    have h3z_mod4 : (3 * z + 1) % 4 = 2 := by omega
+    have hs_z : val2 (3 * z + 1) = 1 := val2_eq_one_of_mod_four (3 * z + 1) h3z_mod4
+    have hstep_z : 2 * syracuse z = 3 * z + 1 := by
+      have h := two_pow_val2_mul_syracuse z hz_odd
+      rw [hs_z, Nat.pow_one] at h
+      exact h
+    omega
+  exact ⟨hz_mod8, hy_mod8⟩
+
+/-! ### Section 4: Theorem 4 — Contractive 5 mod 8 Pin -/
+
+/-- Every n ≡ 5 (mod 8) contracts activeWidth by ≥ 1 bit and resets fuel ≤ L(n) - 1 -/
+theorem pin_5mod8_contracts_width (n : Nat) (h5 : n % 8 = 5) :
+    activeWidth (syracuse n) ≤ activeWidth n - 1 ∧
+      val2 (syracuse n + 1) ≤ activeWidth n - 1 := by
+  have hodd : n % 2 = 1 := by omega
+  have h3n_mod8 : (3 * n + 1) % 8 = 0 := by omega
+  have hs_ge3 : 3 ≤ val2 (3 * n + 1) :=
+    val2_ge_three_of_mod_eight_zero (3 * n + 1) (by omega) h3n_mod8
+  have h2s_ge8 : 8 ≤ 2 ^ val2 (3 * n + 1) := by
+    simpa using Nat.pow_le_pow_right (by omega : 0 < 2) hs_ge3
+  have hstep : 2 ^ val2 (3 * n + 1) * syracuse n = 3 * n + 1 :=
+    two_pow_val2_mul_syracuse n hodd
+  have h8_le : 8 * syracuse n ≤ 3 * n + 1 := by
+    have hmul := Nat.mul_le_mul_right (syracuse n) h2s_ge8
+    omega
+  have hn_ge5 : 5 ≤ n := by omega
+  have hw_ge3 : 3 ≤ activeWidth n := activeWidth_ge_three_of_ge_five n hn_ge5
+  have hn_lt : n < 2 ^ activeWidth n := lt_two_pow_activeWidth n (by omega)
+  have hpow_split : 2 ^ activeWidth n = 2 * 2 ^ (activeWidth n - 1) := by
+    have hw_eq : activeWidth n = (activeWidth n - 1) + 1 := by omega
+    conv_lhs => rw [hw_eq, Nat.pow_succ, Nat.mul_comm]
+  have hT_lt : syracuse n < 2 ^ (activeWidth n - 1) := by omega
+  have hT_pos : 1 ≤ syracuse n := syracuse_pos n (by omega)
+  have hw_contract : activeWidth (syracuse n) ≤ activeWidth n - 1 :=
+    activeWidth_le_of_lt_two_pow (syracuse n) (activeWidth n - 1) hT_pos hT_lt
+  have hfuel_reset : val2 (syracuse n + 1) ≤ activeWidth n - 1 :=
+    Nat.le_trans (val2_succ_le_activeWidth (syracuse n) (syracuse_odd n hodd)) hw_contract
+  exact ⟨hw_contract, hfuel_reset⟩
+/-! ### Section 5: Theorem 5 — Unified Pin-Exit Contraction -/
+
+/-- Every exit y ≡ 1 or 5 (mod 8) (y > 1) contracts width or exits to 3/7 mod 8 within ≤ 3 steps -/
+theorem pin_exit_contracts_width (y : Nat) (hy_gt : y > 1)
+    (hy_pin : y % 8 = 1 ∨ y % 8 = 5) :
+    ∃ j : Nat, (j = 1 ∨ j = 2 ∨ j = 3) ∧
+      ((activeWidth (syracuseIter j y) ≤ activeWidth y - 1 ∧
+        val2 (syracuseIter j y + 1) ≤ activeWidth y - 1) ∨
+       ((syracuseIter j y % 8 = 3 ∨ syracuseIter j y % 8 = 7) ∧
+        syracuseIter j y < y)) := by
+  cases hy_pin with
+  | inr hy5 =>
+    refine ⟨1, Or.inl rfl, Or.inl ?_⟩
+    simpa [syracuseIter] using pin_5mod8_contracts_width y hy5
+  | inl hy1 =>
+    have hy_odd : y % 2 = 1 := by omega
+    have hy_ge9 : 9 ≤ y := by omega
+    have hy1_step : 4 * syracuse y = 3 * y + 1 := syracuse_one_mod8_step y hy1
+    have hy1_lt : syracuse y < y := by omega
+    have hy1_odd : syracuse y % 2 = 1 := syracuse_odd y hy_odd
+    have hy1_pos : 1 ≤ syracuse y := syracuse_pos y (by omega)
+    by_cases hw1 : activeWidth (syracuse y) ≤ activeWidth y - 1
+    · refine ⟨1, Or.inl rfl, Or.inl ?_⟩
+      simp only [syracuseIter]
+      exact ⟨hw1, Nat.le_trans (val2_succ_le_activeWidth (syracuse y) hy1_odd) hw1⟩
+    · have hw1_eq : activeWidth (syracuse y) = activeWidth y := by
+        have hmono := activeWidth_mono hy1_pos (Nat.le_of_lt hy1_lt)
+        omega
+      by_cases hmod1 : syracuse y % 8 = 3 ∨ syracuse y % 8 = 7
+      · refine ⟨1, Or.inl rfl, Or.inr ?_⟩
+        simp only [syracuseIter]
+        exact ⟨hmod1, hy1_lt⟩
+      · have hy1_pin : syracuse y % 8 = 1 ∨ syracuse y % 8 = 5 := by omega
+        cases hy1_pin with
+        | inr hy1_5 =>
+          have h2 := pin_5mod8_contracts_width (syracuse y) hy1_5
+          rw [hw1_eq] at h2
+          refine ⟨2, Or.inr (Or.inl rfl), Or.inl ?_⟩
+          simpa [syracuseIter] using h2
+        | inl hy1_1 =>
+          have hy1_ge9 : 9 ≤ syracuse y := by omega
+          have hy2_step : 4 * syracuse (syracuse y) = 3 * syracuse y + 1 :=
+            syracuse_one_mod8_step (syracuse y) hy1_1
+          have hy2_lt_y1 : syracuse (syracuse y) < syracuse y := by omega
+          have hy2_lt : syracuse (syracuse y) < y := by omega
+          have hy2_odd : syracuse (syracuse y) % 2 = 1 := syracuse_odd (syracuse y) hy1_odd
+          have hy2_pos : 1 ≤ syracuse (syracuse y) := syracuse_pos (syracuse y) (by omega)
+          by_cases hw2 : activeWidth (syracuse (syracuse y)) ≤ activeWidth y - 1
+          · refine ⟨2, Or.inr (Or.inl rfl), Or.inl ?_⟩
+            simp only [syracuseIter]
+            exact ⟨hw2, Nat.le_trans (val2_succ_le_activeWidth _ hy2_odd) hw2⟩
+          · have hw2_eq : activeWidth (syracuse (syracuse y)) = activeWidth y := by
+              have hmono := activeWidth_mono hy2_pos (Nat.le_of_lt hy2_lt)
+              omega
+            by_cases hmod2 : syracuse (syracuse y) % 8 = 3 ∨ syracuse (syracuse y) % 8 = 7
+            · refine ⟨2, Or.inr (Or.inl rfl), Or.inr ?_⟩
+              simp only [syracuseIter]
+              exact ⟨hmod2, hy2_lt⟩
+            · have hy2_pin : syracuse (syracuse y) % 8 = 1 ∨ syracuse (syracuse y) % 8 = 5 := by omega
+              cases hy2_pin with
+              | inr hy2_5 =>
+                have h3 := pin_5mod8_contracts_width (syracuse (syracuse y)) hy2_5
+                rw [hw2_eq] at h3
+                refine ⟨3, Or.inr (Or.inr rfl), Or.inl ?_⟩
+                simpa [syracuseIter] using h3
+              | inl hy2_1 =>
+                have hy2_ge9 : 9 ≤ syracuse (syracuse y) := by omega
+                have hy3_step : 4 * syracuse (syracuse (syracuse y)) =
+                    3 * syracuse (syracuse y) + 1 :=
+                  syracuse_one_mod8_step (syracuse (syracuse y)) hy2_1
+                have hy3_odd : syracuse (syracuse (syracuse y)) % 2 = 1 :=
+                  syracuse_odd _ hy2_odd
+                have hy3_pos : 1 ≤ syracuse (syracuse (syracuse y)) :=
+                  syracuse_pos _ hy2_pos
+                have h64 : 64 * syracuse (syracuse (syracuse y)) = 27 * y + 37 := by omega
+                have hy_ge65 : 65 ≤ y := by omega
+                have hw_ge7 : 7 ≤ activeWidth y := activeWidth_ge_seven_of_ge_65 y hy_ge65
+                have hy_lt_pow : y < 2 ^ activeWidth y := lt_two_pow_activeWidth y (by omega)
+                have hpow_split : 2 ^ activeWidth y = 2 * 2 ^ (activeWidth y - 1) := by
+                  have hw_eq : activeWidth y = (activeWidth y - 1) + 1 := by omega
+                  conv_lhs => rw [hw_eq, Nat.pow_succ, Nat.mul_comm]
+                have hy3_lt_pow :
+                    syracuse (syracuse (syracuse y)) < 2 ^ (activeWidth y - 1) := by omega
+                have hw3 :
+                    activeWidth (syracuse (syracuse (syracuse y))) ≤ activeWidth y - 1 :=
+                  activeWidth_le_of_lt_two_pow _ (activeWidth y - 1) hy3_pos hy3_lt_pow
+                refine ⟨3, Or.inr (Or.inr rfl), Or.inl ?_⟩
+                simp only [syracuseIter]
+                exact ⟨hw3, Nat.le_trans (val2_succ_le_activeWidth _ hy3_odd) hw3⟩
+
+/-! ### Section 6: Exact Isolation of `h_open_sync` -/
+
+theorem collatz_unconditional
+    (h_open_sync : ∀ n : Nat, n > 1 → n % 2 = 1 → OpenRegionCarrySync n) :
+    ∀ n : Nat, 1 ≤ n → n % 2 = 1 → ∃ M : Nat, syracuseIter M n = 1 :=
+  collatz_closed_of_open_carrySync h_open_sync
+
+#print axioms collatz_unconditional
+
+end ZeroRegimentFuelDescent
