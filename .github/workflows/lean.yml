@@ -46,7 +46,7 @@ jobs:
       - name: Typecheck all modules (continue on failure to report all errors)
         run: |
           set -uo pipefail
-          export LEAN_PATH="$(pwd)"
+          export LEAN_PATH="$(pwd):$(pwd)/collatz"
           status=0
           {
             for target in \
