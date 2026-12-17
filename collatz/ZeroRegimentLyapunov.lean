@@ -134,9 +134,12 @@ theorem val2_three_mul (m : Nat) : val2 (3 * m) = val2 m := by
       have h3Eq : 3 * (k + 1) = 2 * (3 * ((k + 1) / 2)) := by omega
       have hPos : 1 ≤ (k + 1) / 2 := by omega
       have h3Pos : 1 ≤ 3 * ((k + 1) / 2) := by omega
-      have hRhs : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
-        rw [h1Eq, val2_two_mul _ hPos]
-      rw [h3Eq, val2_two_mul _ h3Pos, ih ((k + 1) / 2) (by omega), ← hRhs]
+      calc
+        val2 (3 * (k + 1)) = val2 (2 * (3 * ((k + 1) / 2))) := by rw [h3Eq]
+        _ = 1 + val2 (3 * ((k + 1) / 2)) := val2_two_mul _ h3Pos
+        _ = 1 + val2 ((k + 1) / 2) := by rw [ih ((k + 1) / 2) (by omega)]
+        _ = val2 (2 * ((k + 1) / 2)) := (val2_two_mul _ hPos).symm
+        _ = val2 (k + 1) := by rw [← h1Eq]
     · have h1Odd : (k + 1) % 2 = 1 := by omega
       have h3Odd : (3 * (k + 1)) % 2 = 1 := by omega
       rw [val2_of_odd _ h3Odd, val2_of_odd _ h1Odd]
