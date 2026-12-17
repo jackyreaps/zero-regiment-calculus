@@ -89,20 +89,18 @@ theorem val2_three_mul (m : Nat) : val2 (3 * m) = val2 m := by
   | zero => rfl
   | succ k =>
     by_cases hEven : (k + 1) % 2 = 0
-    · have h3Even : (3 * (k + 1)) % 2 == 0 := by omega
-      have h1Even : (k + 1) % 2 == 0 := by omega
-      have hDiv : (3 * (k + 1)) / 2 = 3 * ((k + 1) / 2) := by omega
-      have hStep1 : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
-        unfold val2; simp [h1Even]
-      have hStep3 : val2 (3 * (k + 1)) = 1 + val2 ((3 * (k + 1)) / 2) := by
-        unfold val2; simp [h3Even]
-      rw [hStep3, hDiv, ih ((k + 1) / 2) (by omega), hStep1]
-    · have h3Odd : ¬((3 * (k + 1)) % 2 == 0) := by omega
-      have h1Odd : ¬((k + 1) % 2 == 0) := by omega
-      unfold val2; simp [h3Odd, h1Odd]
+    · have h1Eq : k + 1 = 2 * ((k + 1) / 2) := by omega
+      have h3Eq : 3 * (k + 1) = 2 * (3 * ((k + 1) / 2)) := by omega
+      have hPos : 1 ≤ (k + 1) / 2 := by omega
+      have h3Pos : 1 ≤ 3 * ((k + 1) / 2) := by omega
+      rw [h3Eq, val2_two_mul _ h3Pos, ih ((k + 1) / 2) (by omega)]
+      conv_rhs => rw [h1Eq, val2_two_mul _ hPos]
+    · have h1Odd : (k + 1) % 2 = 1 := by omega
+      have h3Odd : (3 * (k + 1)) % 2 = 1 := by omega
+      rw [val2_of_odd _ h3Odd, val2_of_odd _ h1Odd]
 
 /-- Section I step: n ≡ 7 (mod 8) implies v₂(3n + 1) = 1 and T(n) = (3n + 1) / 2 -/
-theorem syrNext_7mod8 (n : Nat) (hn : 1 ≤ n) (h7 : n % 8 = 7) :
+theorem syrNext_7mod8 (n : Nat) (_hn : 1 ≤ n) (h7 : n % 8 = 7) :
     val2 (3 * n + 1) = 1 ∧ syrNext n = (3 * n + 1) / 2 := by
   have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
   have hPos : 1 ≤ (3 * n + 1) / 2 := by omega
