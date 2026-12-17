@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify all eight Lean modules
+    name: Verify all thirteen Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -57,7 +57,12 @@ jobs:
               "collatz/ZeroRegimentCollatz.lean:collatz/ZeroRegimentCollatz.olean" \
               "collatz/ZeroRegimentCylinder.lean:collatz/ZeroRegimentCylinder.olean" \
               "collatz/ZeroRegimentBitLock.lean:collatz/ZeroRegimentBitLock.olean" \
-              "collatz/ZeroRegimentCarry.lean:collatz/ZeroRegimentCarry.olean"; do
+              "collatz/ZeroRegimentCarry.lean:collatz/ZeroRegimentCarry.olean" \
+              "collatz/ZeroRegimentLyapunov.lean:collatz/ZeroRegimentLyapunov.olean" \
+              "collatz/ZeroRegimentHypercube.lean:collatz/ZeroRegimentHypercube.olean" \
+              "collatz/ZeroRegimentAffineCutoff.lean:collatz/ZeroRegimentAffineCutoff.olean" \
+              "collatz/ZeroRegimentCarrySync.lean:collatz/ZeroRegimentCarrySync.olean" \
+              "collatz/ZeroRegimentFuelDescent.lean:collatz/ZeroRegimentFuelDescent.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
@@ -82,6 +87,7 @@ jobs:
             echo "=== Axiom audit ==="
             grep "depends on axioms" lean_output.txt
             BAD=$(grep "depends on axioms" lean_output.txt \
+
                   | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" \
                   || true)
             if [ -n "$BAD" ]; then
