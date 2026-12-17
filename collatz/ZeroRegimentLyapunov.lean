@@ -68,7 +68,7 @@ theorem activeCarryDebt_lt_three (n : Nat) :
   exact Nat.lt_succ_iff.mp (Nat.div_lt_of_lt_mul hMul)
 
 /-- Theorem 1.1c: Active bit-width evolution under one Syracuse pass -/
-theorem activeWidth_step_bound (n n' s : Nat) (hn : 1 ≤ n) (hn' : 1 ≤ n')
+theorem activeWidth_step_bound (n n' s : Nat) (_hn : 1 ≤ n) (hn' : 1 ≤ n')
     (hStep : n' * 2 ^ s = 3 * n + 1) :
     activeWidth n' + s ≤ activeWidth n + 2 := by
   have hLow : 2 ^ (Nat.log2 n') ≤ n' := pow_log2_le_self n' hn'
@@ -137,7 +137,6 @@ theorem val2_three_mul (m : Nat) : val2 (3 * m) = val2 m := by
       have hRhs : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
         rw [h1Eq, val2_two_mul _ hPos]
       rw [h3Eq, val2_two_mul _ h3Pos, ih ((k + 1) / 2) (by omega), ← hRhs]
-      simp [Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
     · have h1Odd : (k + 1) % 2 = 1 := by omega
       have h3Odd : (3 * (k + 1)) % 2 = 1 := by omega
       rw [val2_of_odd _ h3Odd, val2_of_odd _ h1Odd]
