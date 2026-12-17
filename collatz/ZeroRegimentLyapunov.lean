@@ -60,31 +60,9 @@ def val2 : Nat → Nat
   | 0 => 0
   | m + 1 => if (m + 1) % 2 == 0 then 1 + val2 ((m + 1) / 2) else 0
 
-/-- Single-step Syracuse map T(n) = (3n + 1) / 2^s -/
-def syrNext (n : Nat) : Nat := (syracusePass n).2
-
-/-- Section I step: n ≡ 7 (mod 8) implies s = 1 and T(n) = (3n + 1) / 2 -/
-theorem syrNext_7mod8 (n : Nat) (hn : 1 ≤ n) (h7 : n % 8 = 7) :
-    (syracusePass n).1 = 1 ∧ syrNext n = (3 * n + 1) / 2 := by
-  have hFaith := syracusePass_faithful n hn
-  unfold syrNext
-  set s := (syracusePass n).1
-  have hs_pos : s ≥ 1 := by
-    by_contra h0
-    have hs0 : s = 0 := by omega
-    rw [hs0, Nat.pow_zero, Nat.mul_one] at hFaith
-    omega
-  have hs_lt2 : s < 2 := by
-    by_contra h2
-    have hDiv4 : 4 ∣ 2 ^ s := ⟨2 ^ (s - 2), by
-      have hp : s = 2 + (s - 2) := by omega
-      rw [hp, Nat.pow_add]; rfl⟩
-    rcases hDiv4 with ⟨c, hc⟩
-    rw [hc] at hFaith
-    omega
-  have hs1 : s = 1 := by omega
-  rw [hs1, Nat.pow_one] at hFaith
-  exact ⟨hs1, by omega⟩
+/-- Single-step Syracuse map T(n) = (3n + 1) / 2^{v₂(3n + 1)} -/
+def syrNext (n : Nat) : Nat :=
+  (3 * n + 1) / 2 ^ (val2 (3 * n + 1))
 
 /-- Helper: val2 (2 * m) = 1 + val2 m for m ≥ 1 -/
 theorem val2_two_mul (m : Nat) (hm : 1 ≤ m) : val2 (2 * m) = 1 + val2 m := by
@@ -95,24 +73,45 @@ theorem val2_two_mul (m : Nat) (hm : 1 ≤ m) : val2 (2 * m) = 1 + val2 m := by
     have hMod : (2 * (k + 1)) % 2 == 0 := by omega
     simp [hMod]
 
+/-- Helper: val2 m = 0 when m is odd -/
+theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
+  cases m with
+  | zero => omega
+  | succ k =>
+    unfold val2
+    have hNotEven : ¬((k + 1) % 2 == 0) := by omega
+    simp [hNotEven]
+
 /-- Helper: multiplying by 3 preserves val2 since 3 is odd -/
 theorem val2_three_mul (m : Nat) : val2 (3 * m) = val2 m := by
-  induction m using Nat.strong_induction_on with
-  | h m ih =>
-    cases m with
-    | zero => rfl
-    | succ k =>
-      by_cases hEven : (k + 1) % 2 = 0
-      · have h3Even : (3 * (k + 1)) % 2 = 0 := by omega
-        have hDiv : (3 * (k + 1)) / 2 = 3 * ((k + 1) / 2) := by omega
-        have hStep1 : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
-          unfold val2; simp [hEven]
-        have hStep3 : val2 (3 * (k + 1)) = 1 + val2 ((3 * (k + 1)) / 2) := by
-          unfold val2; simp [h3Even]
-        rw [hStep3, hDiv, ih ((k + 1) / 2) (by omega), hStep1]
-      · have h3Odd : ¬((3 * (k + 1)) % 2 == 0) := by omega
-        have h1Odd : ¬((k + 1) % 2 == 0) := by omega
-        unfold val2; simp [h3Odd, h1Odd]
+  refine Nat.strongRecOn m fun m ih => ?_
+  cases m with
+  | zero => rfl
+  | succ k =>
+    by_cases hEven : (k + 1) % 2 = 0
+    · have h3Even : (3 * (k + 1)) % 2 == 0 := by omega
+      have h1Even : (k + 1) % 2 == 0 := by omega
+      have hDiv : (3 * (k + 1)) / 2 = 3 * ((k + 1) / 2) := by omega
+      have hStep1 : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
+        unfold val2; simp [h1Even]
+      have hStep3 : val2 (3 * (k + 1)) = 1 + val2 ((3 * (k + 1)) / 2) := by
+        unfold val2; simp [h3Even]
+      rw [hStep3, hDiv, ih ((k + 1) / 2) (by omega), hStep1]
+    · have h3Odd : ¬((3 * (k + 1)) % 2 == 0) := by omega
+      have h1Odd : ¬((k + 1) % 2 == 0) := by omega
+      unfold val2; simp [h3Odd, h1Odd]
+
+/-- Section I step: n ≡ 7 (mod 8) implies v₂(3n + 1) = 1 and T(n) = (3n + 1) / 2 -/
+theorem syrNext_7mod8 (n : Nat) (hn : 1 ≤ n) (h7 : n % 8 = 7) :
+    val2 (3 * n + 1) = 1 ∧ syrNext n = (3 * n + 1) / 2 := by
+  have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
+  have hPos : 1 ≤ (3 * n + 1) / 2 := by omega
+  have hOdd : ((3 * n + 1) / 2) % 2 = 1 := by omega
+  have hv : val2 (3 * n + 1) = 1 := by
+    rw [hEven, val2_two_mul _ hPos, val2_of_odd _ hOdd]
+  refine ⟨hv, ?_⟩
+  unfold syrNext
+  rw [hv, Nat.pow_one]
 
 /-- Theorem 2.1: n ≡ 7 (mod 8) implies v₂(T(n) + 1) = v₂(n + 1) - 1 -/
 theorem alpha_deplete (n : Nat) (hn : 1 ≤ n) (h7 : n % 8 = 7) :
@@ -178,7 +177,6 @@ theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
     have step3 : val2 ((m + 1) / 2 / 2) = 0 := by
       unfold val2; have : ¬(((m + 1) / 2 / 2) % 2 == 0) := by omega; simp [this]
     omega
-
 /-- Theorem 2.2: Iterating syrNext k times from α(n) = k + 2 lands on 3 (mod 8) -/
 theorem bounded_7mod8_run (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     (hα : val2 (n + 1) = k + 2) :
@@ -203,28 +201,16 @@ theorem bounded_7mod8_run (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
 /-- Theorem 2.3: From 3 (mod 8), one step lands on 1 or 5 (mod 8) -/
 theorem exit_3mod8_to_pin (n : Nat) (hn : 1 ≤ n) (h3 : n % 8 = 3) :
     syrNext n = (3 * n + 1) / 2 ∧ (syrNext n % 8 = 1 ∨ syrNext n % 8 = 5) := by
-  have hFaith := syracusePass_faithful n hn
-  unfold syrNext at *
-  set s := (syracusePass n).1
-  set n' := (syracusePass n).2
-  have hs1 : s = 1 := by
-    have hs_pos : s ≥ 1 := by
-      by_contra h0; have : s = 0 := by omega
-      rw [this, Nat.pow_zero, Nat.mul_one] at hFaith; omega
-    have hs_lt2 : s < 2 := by
-      by_contra h2; have hDiv4 : 4 ∣ 2 ^ s :=
-        ⟨2 ^ (s - 2), by
-          have hp : s = 2 + (s - 2) := by omega
-          rw [hp, Nat.pow_add]; rfl⟩
-      rcases hDiv4 with ⟨c, hc⟩; rw [hc] at hFaith; omega
-    omega
-  rw [hs1, Nat.pow_one] at hFaith
-  have hDecomp : n = 8 * (n / 8) + 3 := by
-    have hm := Nat.div_add_mod n 8
-    omega
-  have hVal : n' = 12 * (n / 8) + 5 := by omega
-  refine ⟨by omega, ?_⟩
-  rw [hVal]
+  have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
+  have hPos : 1 ≤ (3 * n + 1) / 2 := by omega
+  have hOdd : ((3 * n + 1) / 2) % 2 = 1 := by omega
+  have hv : val2 (3 * n + 1) = 1 := by
+    rw [hEven, val2_two_mul _ hPos, val2_of_odd _ hOdd]
+  have hStep : syrNext n = (3 * n + 1) / 2 := by
+    unfold syrNext
+    rw [hv, Nat.pow_one]
+  refine ⟨hStep, ?_⟩
+  rw [hStep]
   omega
 
 /-! ### Section 3: Exact Spine Identity & Lyapunov Glide -/
@@ -265,21 +251,20 @@ def lyapunovPhi (n : Nat) : Nat :=
 /-- Power bound: 3^k ≤ 2^((8k + 4) / 5) -/
 theorem three_pow_le_two_pow_eight_fifths (k : Nat) :
     3 ^ k ≤ 2 ^ ((8 * k + 4) / 5) := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
-    rcases k with _ | _ | _ | _ | _ | k
-    · decide
-    · decide
-    · decide
-    · decide
-    · decide
-    · have hStep : 3 ^ (k + 5) = 3 ^ k * 243 := by
-        rw [Nat.pow_add]; rfl
-      have hExp : (8 * (k + 5) + 4) / 5 = (8 * k + 4) / 5 + 8 := by omega
-      rw [hStep, hExp, Nat.pow_add]
-      have hIH := ih k (by omega)
-      have h243 : 243 ≤ 2 ^ 8 := by decide
-      exact Nat.mul_le_mul hIH h243
+  refine Nat.strongRecOn k fun k ih => ?_
+  rcases k with _ | _ | _ | _ | _ | k
+  · decide
+  · decide
+  · decide
+  · decide
+  · decide
+  · have hStep : 3 ^ (k + 5) = 3 ^ k * 243 := by
+      rw [Nat.pow_add]; rfl
+    have hExp : (8 * (k + 5) + 4) / 5 = (8 * k + 4) / 5 + 8 := by omega
+    rw [hStep, hExp, Nat.pow_add]
+    have hIH := ih k (by omega)
+    have h243 : 243 ≤ 2 ^ 8 := by decide
+    exact Nat.mul_le_mul hIH h243
 
 /-- Theorem 3.2: Φ₅(T^k(n)) ≤ Φ₅(n) + 5 across any 7 mod 8 spine -/
 theorem spine_glide_bound (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
@@ -327,4 +312,4 @@ def ThreeBlockLyapunovDescent : Prop :=
     ∃ M : Nat, 1 ≤ M ∧ M ≤ 3 * (activeWidth n + 2) ∧
       lyapunovPhi (Nat.repeat syrNext M n) < lyapunovPhi n
 
-end CollatzTransducer   
+end CollatzTransducer
