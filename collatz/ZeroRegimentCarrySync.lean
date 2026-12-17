@@ -159,20 +159,67 @@ private theorem val2_of_two_mul (m : Nat) (hm : m > 0) : val2 (2 * m) = 1 + val2
   | zero => omega
   | succ k =>
     have hsucc : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-    rw [hsucc]
-    conv_lhs => unfold val2
     have heven : ((2 * k + 1) + 1) % 2 = 0 := by omega
     have hdiv : ((2 * k + 1) + 1) / 2 = k + 1 := by omega
-    simp [heven, hdiv]
+    have hLHS : val2 ((2 * k + 1) + 1) = 1 + val2 (k + 1) := by
+      unfold val2
+      simp [heven, hdiv]
+    rw [hsucc, hLHS]
 
-private theorem log2_three_eq : Nat.log2 3 = 1 :=
-  (Nat.log2_eq_iff (by decide : 3 ≠ 0)).2 ⟨by decide, by decide⟩
+private theorem log2_three_eq : Nat.log2 3 = 1 := by
+  have hlo : 2 ^ (Nat.log2 3) ≤ 3 := Nat.log2_self_le (by decide)
+  have hhi : 3 < 2 ^ (Nat.log2 3 + 1) := Nat.lt_log2_self
+  cases h : Nat.log2 3 with
+  | zero =>
+    rw [h] at hhi
+    simp at hhi
+  | succ d =>
+    cases d with
+    | zero => rfl
+    | succ d' =>
+      rw [h] at hlo
+      have hge4 : 2 ^ 2 ≤ 2 ^ (d' + 2) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+      omega
 
-private theorem log2_five_eq : Nat.log2 5 = 2 :=
-  (Nat.log2_eq_iff (by decide : 5 ≠ 0)).2 ⟨by decide, by decide⟩
+private theorem log2_five_eq : Nat.log2 5 = 2 := by
+  have hlo : 2 ^ (Nat.log2 5) ≤ 5 := Nat.log2_self_le (by decide)
+  have hhi : 5 < 2 ^ (Nat.log2 5 + 1) := Nat.lt_log2_self
+  cases h : Nat.log2 5 with
+  | zero =>
+    rw [h] at hhi
+    simp at hhi
+  | succ d =>
+    cases d with
+    | zero =>
+      rw [h] at hhi
+      simp at hhi
+    | succ d' =>
+      cases d' with
+      | zero => rfl
+      | succ d'' =>
+        rw [h] at hlo
+        have hge8 : 2 ^ 3 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+        omega
 
-private theorem log2_seven_eq : Nat.log2 7 = 2 :=
-  (Nat.log2_eq_iff (by decide : 7 ≠ 0)).2 ⟨by decide, by decide⟩
+private theorem log2_seven_eq : Nat.log2 7 = 2 := by
+  have hlo : 2 ^ (Nat.log2 7) ≤ 7 := Nat.log2_self_le (by decide)
+  have hhi : 7 < 2 ^ (Nat.log2 7 + 1) := Nat.lt_log2_self
+  cases h : Nat.log2 7 with
+  | zero =>
+    rw [h] at hhi
+    simp at hhi
+  | succ d =>
+    cases d with
+    | zero =>
+      rw [h] at hhi
+      simp at hhi
+    | succ d' =>
+      cases d' with
+      | zero => rfl
+      | succ d'' =>
+        rw [h] at hlo
+        have hge8 : 2 ^ 3 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+        omega
 
 /-- Every odd n > 1 with activeWidth n ≤ 3 satisfies ThreeBlockCarrySync n -/
 theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
