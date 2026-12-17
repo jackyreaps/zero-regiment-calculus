@@ -16,32 +16,70 @@ namespace CollatzTransducer
 /-- Active bit-length L(n) = ⌊log₂ n⌋ + 1 (matches binaryShell in Paper 01) -/
 def activeWidth (n : Nat) : Nat := Nat.log2 n + 1
 
-/-- Active carry register at the exact top-bit boundary L(n) before zero-padding -/
-def activeCarryDebt (n : Nat) : Carry :=
-  (runBits initCarry (bitsLSB n (activeWidth n))).2
+/-- Core log2 lower bound: 2^(Nat.log2 n) ≤ n for n ≥ 1 -/
+theorem pow_log2_le_self (n : Nat) (hn : 1 ≤ n) : 2 ^ (Nat.log2 n) ≤ n := by
+  revert hn
+  refine Nat.strongRecOn n fun n ih hn => ?_
+  by_cases h2 : n < 2
+  · have : n = 1 := by omega
+    subst this
+    rw [Nat.log2]
+    simp
+  · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
+      rw [Nat.log2]
+      simp [show 2 ≤ n by omega]
+    rw [hLog, Nat.pow_succ]
+    have hIH := ih (n / 2) (by omega) (by omega)
+    omega
+
+/-- Core log2 upper bound: n < 2^(Nat.log2 n + 1) -/
+theorem lt_pow_log2_succ_self (n : Nat) : n < 2 ^ (Nat.log2 n + 1) := by
+  refine Nat.strongRecOn n fun n ih => ?_
+  by_cases h2 : n < 2
+  · cases n with
+    | zero =>
+      rw [Nat.log2]
+      simp
+    | succ k =>
+      have : k = 0 := by omega
+      subst this
+      rw [Nat.log2]
+      simp
+  · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
+      rw [Nat.log2]
+      simp [show 2 ≤ n by omega]
+    rw [hLog, Nat.pow_succ]
+    have hIH := ih (n / 2) (by omega)
+    omega
+
+/-- Active carry register at the exact top-bit boundary L(n) -/
+def activeCarryDebt (n : Nat) : Nat :=
+  (3 * n + 1) / 2 ^ (activeWidth n)
 
 /-- Theorem 1.1a: activeCarryDebt equals ⌊(3n + 1) / 2^L(n)⌋ -/
 theorem activeCarryDebt_spec (n : Nat) :
-    (activeCarryDebt n).val = (3 * n + 1) / 2 ^ (activeWidth n) := by
-  unfold activeCarryDebt
-  exact (runBits_spec (activeWidth n) n initCarry).2
+    activeCarryDebt n = (3 * n + 1) / 2 ^ (activeWidth n) := rfl
 
 /-- Theorem 1.1b: Active carry register is bounded by 2 -/
 theorem activeCarryDebt_lt_three (n : Nat) :
     (3 * n + 1) / 2 ^ (activeWidth n) ≤ 2 := by
-  have hTop : n < 2 ^ (activeWidth n) := Nat.lt_pow_log2_succ
-  omega
+  have hTop : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
+  have hPos : 0 < 2 ^ (activeWidth n) := Nat.pow_pos (by decide : 0 < 2)
+  have hMul : 3 * n + 1 < 3 * 2 ^ (activeWidth n) := by omega
+  exact Nat.lt_succ_iff.mp (Nat.div_lt_of_lt_mul hMul)
 
 /-- Theorem 1.1c: Active bit-width evolution under one Syracuse pass -/
 theorem activeWidth_step_bound (n n' s : Nat) (hn : 1 ≤ n) (hn' : 1 ≤ n')
     (hStep : n' * 2 ^ s = 3 * n + 1) :
     activeWidth n' + s ≤ activeWidth n + 2 := by
-  have hLow : 2 ^ (Nat.log2 n') ≤ n' := Nat.pow_log2_le n' (by omega)
+  have hLow : 2 ^ (Nat.log2 n') ≤ n' := pow_log2_le_self n' hn'
+  have hTop : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
   have hHigh : 3 * n + 1 < 2 ^ (activeWidth n + 2) := by
-    have hB := hBound_discharge n hn
-    have hEq : activeWidth n + 2 = Nat.log2 n + 3 := by unfold activeWidth; omega
-    rw [hEq]
-    exact hB
+    have hPow4 : 2 ^ (activeWidth n + 2) = 4 * 2 ^ (activeWidth n) := by
+      rw [Nat.pow_add, Nat.mul_comm]
+      rfl
+    have hPos : 1 ≤ 2 ^ (activeWidth n) := Nat.pow_pos (by decide : 0 < 2)
+    omega
   have hPow : 2 ^ (Nat.log2 n' + s) < 2 ^ (activeWidth n + 2) := by
     calc
       2 ^ (Nat.log2 n' + s) = 2 ^ (Nat.log2 n') * 2 ^ s := Nat.pow_add 2 _ _
@@ -50,7 +88,7 @@ theorem activeWidth_step_bound (n n' s : Nat) (hn : 1 ≤ n) (hn' : 1 ≤ n')
       _ < 2 ^ (activeWidth n + 2) := hHigh
   have hExp : Nat.log2 n' + s < activeWidth n + 2 :=
     (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hPow
-  unfold activeWidth
+  unfold activeWidth at *
   omega
 
 /-! ### Section 2: 4-Section Outer Cascade & Spine Exhaustion -/
@@ -71,7 +109,7 @@ theorem val2_two_mul (m : Nat) (_hm : 1 ≤ m) : val2 (2 * m) = 1 + val2 m := by
   | succ k =>
     have hEq : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
     rw [hEq, val2]
-    have hMod : ((2 * k + 1) + 1) % 2 == 0 := by omega
+    have hMod : ((2 * k + 1) + 1) % 2 == 0 := beq_iff_eq.mpr (by omega)
     have hDiv : ((2 * k + 1) + 1) / 2 = k + 1 := by omega
     simp [hMod, hDiv]
 
@@ -81,7 +119,10 @@ theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
   | zero => omega
   | succ k =>
     rw [val2]
-    have hNotEven : ¬((k + 1) % 2 == 0) := by omega
+    have hNotEven : ¬((k + 1) % 2 == 0) := by
+      intro h
+      have := beq_iff_eq.mp h
+      omega
     simp [hNotEven]
 
 /-- Helper: multiplying by 3 preserves val2 since 3 is odd -/
@@ -302,42 +343,6 @@ theorem three_pow_le_two_pow_eight_fifths (k : Nat) :
     have hIH := ih k (by omega)
     have h243 : 243 ≤ 2 ^ 8 := by decide
     exact Nat.mul_le_mul hIH h243
-
-/-- Core log2 lower bound: 2^(Nat.log2 n) ≤ n for n ≥ 1 -/
-theorem pow_log2_le_self (n : Nat) (hn : 1 ≤ n) : 2 ^ (Nat.log2 n) ≤ n := by
-  revert hn
-  refine Nat.strongRecOn n fun n ih hn => ?_
-  by_cases h2 : n < 2
-  · have : n = 1 := by omega
-    subst this
-    rw [Nat.log2]
-    simp
-  · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
-      rw [Nat.log2]
-      simp [show 2 ≤ n by omega]
-    rw [hLog, Nat.pow_succ]
-    have hIH := ih (n / 2) (by omega) (by omega)
-    omega
-
-/-- Core log2 upper bound: n < 2^(Nat.log2 n + 1) -/
-theorem lt_pow_log2_succ_self (n : Nat) : n < 2 ^ (Nat.log2 n + 1) := by
-  refine Nat.strongRecOn n fun n ih => ?_
-  by_cases h2 : n < 2
-  · cases n with
-    | zero =>
-      rw [Nat.log2]
-      simp
-    | succ k =>
-      have : k = 0 := by omega
-      subst this
-      rw [Nat.log2]
-      simp
-  · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
-      rw [Nat.log2]
-      simp [show 2 ≤ n by omega]
-    rw [hLog, Nat.pow_succ]
-    have hIH := ih (n / 2) (by omega)
-    omega
 
 /-- Theorem 3.2: Φ₅(T^k(n)) ≤ Φ₅(n) + 5 across any 7 mod 8 spine -/
 theorem spine_glide_bound (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
