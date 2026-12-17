@@ -126,50 +126,43 @@ theorem odd_decomp_handoff (n : Nat) (hodd : n % 2 = 1) :
     1 ≤ handoffLen n ∧
     handoffReservoir n % 2 = 1 ∧
     n = 2 ^ handoffLen n * handoffReservoir n - 1 := by
-  unfold handoffLen handoffReservoir
-  have hm1 : 1 ≤ val2 (n + 1) := by
+  have hm1 : 1 ≤ handoffLen n := by
+    unfold handoffLen
     have heven : n + 1 = 2 * ((n + 1) / 2) := by omega
     rw [heven, val2_two_mul _ (by omega)]
     omega
-  have hdvd : 2 ^ val2 (n + 1) ∣ n + 1 := two_pow_val2_dvd_nat (n + 1) (by omega)
+  have hdvd : 2 ^ handoffLen n ∣ n + 1 := two_pow_val2_dvd_nat (n + 1) (by omega)
   obtain ⟨q, hq_eq⟩ := hdvd
-  have h2pow_pos : 0 < 2 ^ val2 (n + 1) := Nat.pow_pos (by decide : 0 < 2)
-  have hdiv_eq : (n + 1) / 2 ^ val2 (n + 1) = q := by
-    rw [hq_eq, Nat.mul_comm, Nat.mul_div_cancel q h2pow_pos]
+  have h2pow_pos : 0 < 2 ^ handoffLen n := Nat.pow_pos (by decide : 0 < 2)
+  have hdiv_eq : handoffReservoir n = q := by
+    unfold handoffReservoir
+    calc (n + 1) / 2 ^ handoffLen n
+        = (2 ^ handoffLen n * q) / 2 ^ handoffLen n := by rw [hq_eq]
+      _ = q := Nat.mul_div_cancel_left q h2pow_pos
   rw [hdiv_eq]
   have hq_odd : q % 2 = 1 := by
     by_cases hq_even : q % 2 = 0
     · have h2dvd_q : 2 ∣ q := ⟨q / 2, by omega⟩
-      have hdvd_next : 2 ^ (val2 (n + 1) + 1) ∣ n + 1 := by
+      have hdvd_next : 2 ^ (handoffLen n + 1) ∣ n + 1 := by
         rw [Nat.pow_succ, hq_eq]
         exact Nat.mul_dvd_mul_left _ h2dvd_q
-      have hle : 2 ^ (val2 (n + 1) + 1) ≤ n + 1 := Nat.le_of_dvd (by omega) hdvd_next
-      have hval_ge : val2 (n + 1) + 1 ≤ val2 (n + 1) := by
-        have h1 : n + 1 = 2 * (2 ^ val2 (n + 1) * (q / 2)) := by
-          rw [hq_eq]
+      have hval_ge : 1 + handoffLen n ≤ handoffLen n := by
+        unfold handoffLen at hdvd_next ⊢
+        induction val2 (n + 1) generalizing n q with
+        | zero => omega
+        | succ a iha =>
+          have hdiv2 : 2 ^ (a + 1) ∣ (n + 1) / 2 := by
+            rw [Nat.pow_succ'] at hdvd_next
+            obtain ⟨r, hr⟩ := hdvd_next
+            exact ⟨r, by omega⟩
+          have heven_n : n + 1 = 2 * ((n + 1) / 2) := by omega
+          have hhalf_pos : 0 < (n + 1) / 2 := by omega
+          have hv_step : val2 (n + 1) = 1 + val2 ((n + 1) / 2) := by
+            rw [heven_n, val2_two_mul _ hhalf_pos]
           omega
-        have hpos_inner : 0 < 2 ^ val2 (n + 1) * (q / 2) := by
-          have : 1 ≤ q / 2 := by omega
-          exact Nat.mul_pos h2pow_pos (by omega)
-        have hge : 1 + val2 (n + 1) ≤ val2 (n + 1) := by
-          clear h1 hpos_inner
-          induction val2 (n + 1) generalizing n q with
-          | zero => omega
-          | succ a iha =>
-            have hdiv2 : 2 ^ (a + 1) ∣ (n + 1) / 2 := by
-              rw [Nat.pow_succ'] at hdvd_next
-              have hq2 : (n + 1) / 2 = 2 ^ (a + 1) * q := by omega
-              exact ⟨q, hq2⟩
-            have heven_n : n + 1 = 2 * ((n + 1) / 2) := by omega
-            have hhalf_pos : 0 < (n + 1) / 2 := by omega
-            have hv_step : val2 (n + 1) = 1 + val2 ((n + 1) / 2) := by
-              rw [heven_n, val2_two_mul _ hhalf_pos]
-            omega
-        omega
       omega
     · omega
   exact ⟨hm1, hq_odd, by omega⟩
-
 /-- Single boundary handoff preserves oddness and yields exact cumulative valuation m + w -/
 theorem handoffNext_step_props (n : Nat) (hodd : n % 2 = 1) :
     handoffNext n % 2 = 1 ∧
@@ -210,7 +203,7 @@ theorem iterated_handoff_cumVal2 (r n : Nat) (hodd : n % 2 = 1) :
         cumVal2 (handoffLen n) n + cumVal2 (handoffSteps r (handoffNext n)) (handoffNext n) :=
       cumVal2_add (handoffLen n) (handoffSteps r (handoffNext n)) n
     rw [hIterCat, hCumCat, hcum1, hcumr, hiterr]
-    exact ⟨hoddr, trivial, by omega, by omega, by omega⟩
+    exact ⟨hoddr, rfl, by omega, by omega, by omega⟩
 
 /-! ### Section 3: Mod-4 Reservoir Transition & Spine-Length Coupling -/
 
@@ -220,6 +213,7 @@ theorem handoffReservoir_succ_eq (n : Nat) (hodd : n % 2 = 1) :
       3 ^ handoffLen n * handoffReservoir n + 2 ^ handoffDrop n - 1 := by
   have ⟨_, _, _, hstep, _⟩ := handoffNext_step_props n hodd
   have h2w : 1 ≤ 2 ^ handoffDrop n := Nat.pow_pos (by decide : 0 < 2)
+  have hprod1 : 1 ≤ 3 ^ handoffLen n * handoffReservoir n := by omega
   rw [Nat.mul_add, Nat.mul_one, hstep]
   omega
 
@@ -293,7 +287,7 @@ theorem handoffLen_succ_of_drop_one (n : Nat) (hodd : n % 2 = 1)
   rw [hw1, Nat.pow_one] at hstep
   have h2next : 2 * (handoffNext n + 1) = 3 ^ handoffLen n * handoffReservoir n + 1 := by
     omega
-  conv_lhs => unfold handoffLen
+  change val2 (handoffNext n + 1) + 1 = val2 (3 ^ handoffLen n * handoffReservoir n + 1)
   have hv := val2_two_mul (handoffNext n + 1) (by omega)
   rw [← h2next] at hv
   omega
