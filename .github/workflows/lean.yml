@@ -32,7 +32,7 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://githubusercontent.com \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
@@ -89,10 +89,11 @@ jobs:
             echo "::error::'sorry' detected in Lean output"
             exit 1
           fi
-          if grep -q "depends on axioms" lean_output.txt; then
+          NORMALIZED=$(perl -0777 -pe 's/,\n\s+/, /g' lean_output.txt)
+          if echo "$NORMALIZED" | grep -q "depends on axioms"; then
             echo "=== Axiom audit ==="
-            grep "depends on axioms" lean_output.txt
-            BAD=$(grep "depends on axioms" lean_output.txt | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" || true)
+            echo "$NORMALIZED" | grep "depends on axioms"
+            BAD=$(echo "$NORMALIZED" | grep "depends on axioms" | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" || true)
             if [ -n "$BAD" ]; then
               echo "::error::Non-standard axioms detected:"
               echo "$BAD"
