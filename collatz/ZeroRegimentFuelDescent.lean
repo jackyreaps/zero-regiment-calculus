@@ -30,7 +30,7 @@ private theorem two_pow_val2_dvd_self (m : Nat) (hm : 0 < m) :
         have h := val2_two_mul (m / 2) hdiv_pos
         rw [← hm_eq] at h
         exact h
-      rw [hval, Nat.pow_succ']
+      rw [hval, Nat.pow_add, Nat.pow_one]
       have hmul : 2 * 2 ^ val2 (m / 2) ∣ 2 * (m / 2) :=
         Nat.mul_dvd_mul_left 2 h_ih
       rw [← hm_eq] at hmul
@@ -286,10 +286,9 @@ theorem pin_5mod8_contracts_width (n : Nat) (h5 : n % 8 = 5) :
   have hn_lt : n < 2 ^ activeWidth n := activeWidth_upper_bound n
   generalize hw_def : activeWidth n = L at hw_ge3 hn_lt ⊢
   have hpow_split : 2 ^ L = 2 ^ (L - 1) * 2 := by
-    have hw_eq : L = (L - 1) + 1 := by omega
-    calc
-      2 ^ L = 2 ^ ((L - 1) + 1) := by rw [hw_eq]
-      _ = 2 ^ (L - 1) * 2 := Nat.pow_succ _ _
+    cases hL : L with
+    | zero => omega
+    | succ k => simp [Nat.pow_succ]
   have hT_lt : syracuse n < 2 ^ (L - 1) := by omega
   have hT_pos : 1 ≤ syracuse n := syracuse_pos n
   have hw_contract : activeWidth (syracuse n) ≤ L - 1 :=
@@ -383,10 +382,9 @@ theorem pin_exit_contracts_width (y : Nat) (hy_gt : y > 1)
                 have hy_lt_pow : y < 2 ^ activeWidth y := activeWidth_upper_bound y
                 generalize hw_def : activeWidth y = L at hw_ge7 hy_lt_pow ⊢
                 have hpow_split : 2 ^ L = 2 ^ (L - 1) * 2 := by
-                  have hw_eq : L = (L - 1) + 1 := by omega
-                  calc
-                    2 ^ L = 2 ^ ((L - 1) + 1) := by rw [hw_eq]
-                    _ = 2 ^ (L - 1) * 2 := Nat.pow_succ _ _
+                  cases hL : L with
+                  | zero => omega
+                  | succ k => simp [Nat.pow_succ]
                 have hy3_lt_pow :
                     syracuse (syracuse (syracuse y)) < 2 ^ (L - 1) := by omega
                 have hw3 :
