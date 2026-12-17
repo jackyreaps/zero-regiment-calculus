@@ -15,7 +15,7 @@ open CollatzTransducer
 
 /-! ### Section 0: Core Valuation & Step Helpers -/
 
-theorem val2_three_mul_add_one_ge_one (n : Nat) (hodd : n % 2 = 1) :
+theorem val2_three_mul_add_one_ge_one (n : Nat) (_hodd : n % 2 = 1) :
     1 ≤ val2 (3 * n + 1) := by
   have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
   rw [hEven, val2_two_mul _ (by omega)]
@@ -64,14 +64,12 @@ theorem syracuseIter_affine_identity (k n : Nat) (hodd : n % 2 = 1) :
     rw [syracuseIter_zero, cumVal2, affineOffset, Nat.pow_zero, Nat.one_mul,
         Nat.pow_zero, Nat.one_mul, Nat.add_zero]
   | succ k ih =>
-    rw [syracuseIter_succ, cumVal2, affineOffset]
+    have hShift : syracuseIter (k + 1) n = syracuseIter k (syracuse n) :=
+      repeat_succ_apply syrNext k n
+    rw [hShift, cumVal2, affineOffset]
     have hStep : 2 ^ val2 (3 * n + 1) * syracuse n = 3 * n + 1 :=
       two_pow_val2_mul_syracuse n hodd
     have hIH := ih (syracuse n) (syracuse_odd n)
-    have hComm : syracuse (syracuseIter k n) = syracuseIter k (syracuse n) := by
-      rw [← syracuseIter_succ, ← syracuseIter_add_comm k 1 n, Nat.add_comm k 1,
-          syracuseIter_succ, syracuseIter_zero]
-    rw [hComm]
     calc
       2 ^ (val2 (3 * n + 1) + cumVal2 k (syracuse n)) * syracuseIter k (syracuse n)
         = (2 ^ val2 (3 * n + 1) * 2 ^ cumVal2 k (syracuse n)) * syracuseIter k (syracuse n) := by
@@ -91,7 +89,7 @@ theorem syracuseIter_affine_identity (k n : Nat) (hodd : n % 2 = 1) :
       _ = (3 ^ k * (3 * n) + 3 ^ k * 1) + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n) := by
             rw [Nat.mul_add]
       _ = (3 ^ (k + 1) * n + 3 ^ k) + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n) := by
-            rw [Nat.mul_one, ← Nat.mul_assoc, ← Nat.pow_succ, Nat.mul_comm (3 ^ k) 3]
+            rw [Nat.mul_one, ← Nat.mul_assoc, ← Nat.pow_succ]
       _ = 3 ^ (k + 1) * n + (3 ^ k + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n)) := by
             rw [Nat.add_assoc]
 
@@ -143,48 +141,57 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
                 rw [Nat.pow_succ, Nat.mul_comm (2 ^ m) 2, Nat.mul_comm]
           _ ≤ 3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) :=
                 Nat.mul_le_mul_left _ (Nat.mul_le_mul h2s h2m_le_2S)
+      have hExp :
+          val2 (3 * n + 1) + (cumVal2 m (syracuse n) + m - 1) =
+            val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1 := by
+        have hv1 : 1 ≤ val2 (3 * n + 1) := hs1
+        have hSm : 1 ≤ cumVal2 m (syracuse n) + m := by omega
+        omega
+      have hSwap :
+          2 ^ (m + 1) * (2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) =
+          2 * (2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n))) := by
+        calc
+          2 ^ (m + 1) * (2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n))
+            = (2 * 2 ^ m) * (2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) := by
+                rw [Nat.pow_succ']
+          _ = 2 * (2 ^ m * (2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n))) := by
+                rw [Nat.mul_assoc]
+          _ = 2 * ((2 ^ m * 2 ^ val2 (3 * n + 1)) * affineOffset m (syracuse n)) := by
+                rw [← Nat.mul_assoc (2 ^ m)]
+          _ = 2 * ((2 ^ val2 (3 * n + 1) * 2 ^ m) * affineOffset m (syracuse n)) := by
+                rw [Nat.mul_comm (2 ^ m) (2 ^ val2 (3 * n + 1))]
+          _ = 2 * (2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n))) := by
+                rw [Nat.mul_assoc (2 ^ val2 (3 * n + 1))]
+      have hLHS :
+          2 ^ (m + 1) * (3 ^ m + 2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) +
+            2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1) =
+          2 ^ (m + 1) * 3 ^ m +
+            2 * (2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n))) +
+            2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) := by
+        rw [Nat.mul_add, hSwap, ← hExp, Nat.pow_add, Nat.add_assoc]
+      have hAlign :
+          2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) =
+          3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) := by
+        rw [← Nat.mul_assoc, Nat.mul_comm (2 ^ val2 (3 * n + 1)) (3 ^ m), Nat.mul_assoc]
+      have hRHS :
+          3 ^ (m + 1) * 2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n)) =
+          3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) +
+            2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
+        rw [Nat.pow_succ, Nat.pow_add, hAlign]
+        omega
       have hScale :
           2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n) +
             2 ^ (cumVal2 m (syracuse n) + m - 1)) ≤
           2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) :=
         Nat.mul_le_mul_left _ h_ih
-      have hExp :
-          val2 (3 * n + 1) + (cumVal2 m (syracuse n) + m - 1) =
-            val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1 := by
-        omega
-      have hLHS :
-          2 ^ (m + 1) * (3 ^ m + 2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) +
-            2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1) =
-          2 ^ (m + 1) * 3 ^ m +
-            2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n) +
-              2 ^ (cumVal2 m (syracuse n) + m - 1)) := by
-        rw [Nat.mul_add, Nat.mul_add, ← hExp, Nat.pow_add]
-        have hSwap :
-            2 ^ (m + 1) * (2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) =
-            2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n)) * 2 := by
-          rw [Nat.pow_succ, Nat.mul_comm (2 ^ m) 2]
-          rw [← Nat.mul_assoc, ← Nat.mul_assoc, Nat.mul_comm 2 (2 ^ val2 (3 * n + 1))]
-          rw [Nat.mul_assoc, Nat.mul_comm (2 ^ m * affineOffset m (syracuse n)) 2]
-          rw [← Nat.mul_assoc]
-        omega
-      have hRHS :
-          3 ^ (m + 1) * 2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n)) =
-          3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) +
-            2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
-        rw [Nat.pow_succ, Nat.mul_comm (3 ^ m) 3, Nat.pow_add]
-        have hAlign :
-            2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) =
-            3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) := by
-          rw [← Nat.mul_assoc, Nat.mul_comm (2 ^ val2 (3 * n + 1)) (3 ^ m), Nat.mul_assoc]
-        rw [hAlign]
-        omega
+      have hScaleDist :
+          2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n)) +
+            2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) ≤
+          2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) := by
+        rw [← Nat.mul_add]
+        exact hScale
       rw [hLHS, hRHS]
-      have hTwoScale :
-          2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n) +
-            2 ^ (cumVal2 m (syracuse n) + m - 1)) ≤
-          2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
-        omega
-      exact Nat.add_le_add hAbsorb hTwoScale
+      omega
 
 /-- Corollary: strict offset bound 2^k * C_k < 3^k * 2^S_k -/
 theorem two_pow_mul_affineOffset_lt (k n : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1) :
@@ -197,7 +204,9 @@ theorem two_pow_mul_affineOffset_lt (k n : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1
 
 theorem shell_cutoff_descent (n k : Nat) (hodd : n % 2 = 1)
     (hgap : (2 ^ (cumVal2 k n) - 3 ^ k) * n > affineOffset k n) :
-    syracuseIter k n  3 ^ k := by
+    n > syracuseIter k n := by
+  have hId := syracuseIter_affine_identity k n hodd
+  have hPos : 2 ^ (cumVal2 k n) > 3 ^ k := by
     cases Nat.lt_or_ge (3 ^ k) (2 ^ (cumVal2 k n)) with
     | inl hlt => exact hlt
     | inr hle =>
