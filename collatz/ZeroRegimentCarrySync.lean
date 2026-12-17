@@ -192,3 +192,122 @@ private theorem log2_seven_eq : Nat.log2 7 = 2 := by
         have hge8 : 2 ^ 3 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 3 ≤ d'' + 3)
         have h8 : 2 ^ 3 = 8 := rfl
         omega
+/-! ### Section 3: Explicit Base-Shell Closure (d ≤ 3) -/
+
+/-- Helper: every odd n > 1 with activeWidth n ≤ 3 lies in {3, 5, 7} -/
+theorem odd_of_activeWidth_le_three (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
+    (hw : activeWidth n ≤ 3) :
+    n = 3 ∨ n = 5 ∨ n = 7 := by
+  have hn_lt : n < 2 ^ activeWidth n := activeWidth_upper_bound n
+  have hpow_le : 2 ^ activeWidth n ≤ 2 ^ 3 :=
+    Nat.pow_le_pow_right (by decide : 1 ≤ 2) hw
+  have h8 : 2 ^ 3 = 8 := rfl
+  omega
+
+private theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
+  cases m with
+  | zero => omega
+  | succ k =>
+    unfold val2
+    simp [hodd]
+
+private theorem val2_of_two_mul (m : Nat) (hm : m > 0) : val2 (2 * m) = 1 + val2 m := by
+  have h := val2_two_mul m (by omega)
+  omega
+
+/-- Every odd n > 1 with activeWidth n ≤ 3 satisfies ThreeBlockCarrySync n -/
+theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
+    (hw : activeWidth n ≤ 3) :
+    ThreeBlockCarrySync n := by
+  rcases odd_of_activeWidth_le_three n hgt hodd hw with rfl | rfl | rfl
+  · -- Case n = 3: witness k = 2
+    refine ⟨2, by omega, ?_, ?_⟩
+    · have hw3 : activeWidth 3 = 2 := by
+        unfold activeWidth
+        rw [log2_three_eq]
+      omega
+    · have hv10 : val2 10 = 1 := by
+        rw [show (10 : Nat) = 2 * 5 from rfl, val2_of_two_mul 5 (by decide), val2_of_odd 5 (by decide)]
+      have hv16 : val2 16 = 4 := by
+        rw [show (16 : Nat) = 2 * 8 from rfl, val2_of_two_mul 8 (by decide),
+            show (8 : Nat) = 2 * 4 from rfl, val2_of_two_mul 4 (by decide),
+            show (4 : Nat) = 2 * 2 from rfl, val2_of_two_mul 2 (by decide),
+            show (2 : Nat) = 2 * 1 from rfl, val2_of_two_mul 1 (by decide),
+            val2_of_odd 1 (by decide)]
+      simp only [cumVal2, affineOffset, syracuse, syrNext, hv10, hv16]
+      decide
+  · -- Case n = 5: witness k = 1
+    refine ⟨1, by omega, ?_, ?_⟩
+    · have hw5 : activeWidth 5 = 3 := by
+        unfold activeWidth
+        rw [log2_five_eq]
+      omega
+    · have hv16 : val2 16 = 4 := by
+        rw [show (16 : Nat) = 2 * 8 from rfl, val2_of_two_mul 8 (by decide),
+            show (8 : Nat) = 2 * 4 from rfl, val2_of_two_mul 4 (by decide),
+            show (4 : Nat) = 2 * 2 from rfl, val2_of_two_mul 2 (by decide),
+            show (2 : Nat) = 2 * 1 from rfl, val2_of_two_mul 1 (by decide),
+            val2_of_odd 1 (by decide)]
+      simp only [cumVal2, affineOffset, syracuse, syrNext, hv16]
+      decide
+  · -- Case n = 7: witness k = 4 (7 -> 11 -> 17 -> 13 -> 5)
+    refine ⟨4, by omega, ?_, ?_⟩
+    · have hw7 : activeWidth 7 = 3 := by
+        unfold activeWidth
+        rw [log2_seven_eq]
+      omega
+    · have hv22 : val2 22 = 1 := by
+        rw [show (22 : Nat) = 2 * 11 from rfl, val2_of_two_mul 11 (by decide), val2_of_odd 11 (by decide)]
+      have hv34 : val2 34 = 1 := by
+        rw [show (34 : Nat) = 2 * 17 from rfl, val2_of_two_mul 17 (by decide), val2_of_odd 17 (by decide)]
+      have hv52 : val2 52 = 2 := by
+        rw [show (52 : Nat) = 2 * 26 from rfl, val2_of_two_mul 26 (by decide),
+            show (26 : Nat) = 2 * 13 from rfl, val2_of_two_mul 13 (by decide),
+            val2_of_odd 13 (by decide)]
+      have hv40 : val2 40 = 3 := by
+        rw [show (40 : Nat) = 2 * 20 from rfl, val2_of_two_mul 20 (by decide),
+            show (20 : Nat) = 2 * 10 from rfl, val2_of_two_mul 10 (by decide),
+            show (10 : Nat) = 2 * 5 from rfl, val2_of_two_mul 5 (by decide),
+            val2_of_odd 5 (by decide)]
+      simp only [cumVal2, affineOffset, syracuse, syrNext, hv22, hv34, hv52, hv40]
+      decide
+
+/-! ### Section 4: Reduction to Open-Region Carry Synchronization (d ≥ 4) -/
+
+/-- Bounded-horizon synchronization restricted to higher shells d = activeWidth n ≥ 4 -/
+def OpenRegionCarrySync (n : Nat) : Prop :=
+  activeWidth n ≤ 3 ∨
+    ∃ k : Nat,
+      activeWidth n ≤ k ∧
+      k ≤ 3 * (activeWidth n + 2) ∧
+      (2 ^ (cumVal2 k n) - 3 ^ k) * n > affineOffset k n
+
+/-- OpenRegionCarrySync implies ThreeBlockCarrySync for every odd n > 1 -/
+theorem carrySync_of_open_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
+    (hOpen : OpenRegionCarrySync n) :
+    ThreeBlockCarrySync n := by
+  cases hOpen with
+  | inl hw_le3 =>
+    exact base_shells_carrySync n hgt hodd hw_le3
+  | inr hex =>
+    obtain ⟨k, hk_ge_w, hk_le_bound, hgap⟩ := hex
+    have hw_ge1 : 1 ≤ activeWidth n := by
+      cases hw_zero : activeWidth n with
+      | zero =>
+        have hn_lt : n < 2 ^ activeWidth n := activeWidth_upper_bound n
+        rw [hw_zero] at hn_lt
+        omega
+      | succ _ => omega
+    exact ⟨k, Nat.le_trans hw_ge1 hk_ge_w, hk_le_bound, hgap⟩
+
+/-- Conditional well-founded closure reduced to OpenRegionCarrySync (d ≥ 4) -/
+theorem collatz_closed_of_open_carrySync
+    (hOpen : ∀ n : Nat, n > 1 → n % 2 = 1 → OpenRegionCarrySync n) :
+    ∀ n : Nat, 1 ≤ n → n % 2 = 1 → ∃ M : Nat, syracuseIter M n = 1 := by
+  apply collatz_closed_of_carrySync
+  intro n hgt hodd
+  exact carrySync_of_open_carrySync n hgt hodd (hOpen n hgt hodd)
+
+#print axioms collatz_closed_of_open_carrySync
+
+end ZeroRegimentCarrySync
