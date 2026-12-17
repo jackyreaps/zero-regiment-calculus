@@ -13,6 +13,19 @@ namespace ZeroRegimentAffineCutoff
 open ZeroRegimentHypercube
 open CollatzTransducer
 
+/-! ### Section 0: Core Valuation & Step Helpers -/
+
+theorem val2_three_mul_add_one_ge_one (n : Nat) (hodd : n % 2 = 1) :
+    1 ≤ val2 (3 * n + 1) := by
+  have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
+  rw [hEven, val2_two_mul _ (by omega)]
+  omega
+
+theorem two_pow_val2_mul_syracuse (n : Nat) (_hodd : n % 2 = 1) :
+    2 ^ val2 (3 * n + 1) * syracuse n = 3 * n + 1 := by
+  rw [Nat.mul_comm]
+  exact syracuse_mul_pow_val2 n
+
 /-! ### Section 1: Iterated Affine Definitions -/
 
 /-- Cumulative 2-adic valuation S_k(n) over k Syracuse steps -/
@@ -25,16 +38,22 @@ def affineOffset : Nat → Nat → Nat
   | 0, _ => 0
   | k + 1, n => 3 ^ k + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n)
 
-/-- Iteration composition lemma: T^{k + m}(n) = T^m(T^k(n)) -/
-theorem syracuseIter_add (k m n : Nat) :
-    syracuseIter (k + m) n = syracuseIter m (syracuseIter k n) := by
+/-- Lower bound: S_k(n) ≥ k for all odd n -/
+theorem cumVal2_ge_steps (k n : Nat) (hodd : n % 2 = 1) :
+    k ≤ cumVal2 k n := by
   induction k generalizing n with
-  | zero =>
-    simp [syracuseIter]
+  | zero => exact Nat.zero_le 0
   | succ k ih =>
-    rw [Nat.succ_add]
-    simp only [syracuseIter]
-    exact ih (syracuse n)
+    unfold cumVal2
+    have hs1 : 1 ≤ val2 (3 * n + 1) := val2_three_mul_add_one_ge_one n hodd
+    have hIH := ih (syracuse n) (syracuse_odd n)
+    omega
+
+/-- Iteration composition lemma: T^{k + m}(n) = T^m(T^k(n)) -/
+theorem syracuseIter_add_comm (k m n : Nat) :
+    syracuseIter (k + m) n = syracuseIter m (syracuseIter k n) := by
+  rw [Nat.add_comm]
+  exact ZeroRegimentHypercube.syracuseIter_add m k n
 
 /-! ### Section 2: Theorem 1 — Iterated Syracuse Affine Identity -/
 
@@ -42,12 +61,17 @@ theorem syracuseIter_affine_identity (k n : Nat) (hodd : n % 2 = 1) :
     2 ^ (cumVal2 k n) * syracuseIter k n = 3 ^ k * n + affineOffset k n := by
   induction k generalizing n with
   | zero =>
-    simp [syracuseIter, cumVal2, affineOffset]
+    rw [syracuseIter_zero, cumVal2, affineOffset, Nat.pow_zero, Nat.one_mul,
+        Nat.pow_zero, Nat.one_mul, Nat.add_zero]
   | succ k ih =>
-    simp only [syracuseIter, cumVal2, affineOffset]
+    rw [syracuseIter_succ, cumVal2, affineOffset]
     have hStep : 2 ^ val2 (3 * n + 1) * syracuse n = 3 * n + 1 :=
       two_pow_val2_mul_syracuse n hodd
-    have hIH := ih (syracuse n) (syracuse_odd n hodd)
+    have hIH := ih (syracuse n) (syracuse_odd n)
+    have hComm : syracuse (syracuseIter k n) = syracuseIter k (syracuse n) := by
+      rw [← syracuseIter_succ, ← syracuseIter_add_comm k 1 n, Nat.add_comm k 1,
+          syracuseIter_succ, syracuseIter_zero]
+    rw [hComm]
     calc
       2 ^ (val2 (3 * n + 1) + cumVal2 k (syracuse n)) * syracuseIter k (syracuse n)
         = (2 ^ val2 (3 * n + 1) * 2 ^ cumVal2 k (syracuse n)) * syracuseIter k (syracuse n) := by
@@ -67,7 +91,7 @@ theorem syracuseIter_affine_identity (k n : Nat) (hodd : n % 2 = 1) :
       _ = (3 ^ k * (3 * n) + 3 ^ k * 1) + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n) := by
             rw [Nat.mul_add]
       _ = (3 ^ (k + 1) * n + 3 ^ k) + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n) := by
-            rw [Nat.mul_one, ← Nat.mul_assoc, ← Nat.pow_succ]
+            rw [Nat.mul_one, ← Nat.mul_assoc, ← Nat.pow_succ, Nat.mul_comm (3 ^ k) 3]
       _ = 3 ^ (k + 1) * n + (3 ^ k + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n)) := by
             rw [Nat.add_assoc]
 
@@ -77,7 +101,6 @@ theorem affine_congruence_lock (k n : Nat) (hodd : n % 2 = 1) :
     (3 ^ k * n + affineOffset k n) % 2 ^ (cumVal2 k n) = 0 := by
   rw [← syracuseIter_affine_identity k n hodd]
   exact Nat.mul_mod_right (2 ^ cumVal2 k n) (syracuseIter k n)
-
 /-! ### Section 4: Lemma 3 — Strengthened Universal Offset Bound -/
 
 theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1) :
@@ -91,28 +114,33 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
         Nat.mul_one, Nat.mul_zero, Nat.add_zero]
       have hs1 : 1 ≤ val2 (3 * n + 1) := val2_three_mul_add_one_ge_one n hodd
       have h2s : 2 ≤ 2 ^ val2 (3 * n + 1) := by
-        simpa using Nat.pow_le_pow_right (by omega : 0 < 2) hs1
+        have h21 : 2 = 2 ^ 1 := rfl
+        rw [h21]
+        exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hs1
+      have hSub : val2 (3 * n + 1) + 1 - 1 = val2 (3 * n + 1) := by omega
+      rw [hSub]
       omega
     | succ k' =>
-      set m := k' + 1
-      have hm_ge1 : m ≥ 1 := by omega
+      have hm_ge1 : k' + 1 ≥ 1 := by omega
+      generalize hm : k' + 1 = m at hm_ge1 ih ⊢
       simp only [affineOffset, cumVal2]
-      have h_ih := ih (syracuse n) hm_ge1 (syracuse_odd n hodd)
+      have h_ih := ih (syracuse n) hm_ge1 (syracuse_odd n)
       have hs1 : 1 ≤ val2 (3 * n + 1) := val2_three_mul_add_one_ge_one n hodd
       have h2s : 2 ≤ 2 ^ val2 (3 * n + 1) := by
-        simpa using Nat.pow_le_pow_right (by omega : 0 < 2) hs1
+        have h21 : 2 = 2 ^ 1 := rfl
+        rw [h21]
+        exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hs1
       have hS_ge_m : m ≤ cumVal2 m (syracuse n) :=
-        cumVal2_ge_steps m (syracuse n) (syracuse_odd n hodd)
+        cumVal2_ge_steps m (syracuse n) (syracuse_odd n)
       have h2m_le_2S : 2 ^ m ≤ 2 ^ (cumVal2 m (syracuse n)) :=
-        Nat.pow_le_pow_right (by omega : 0 < 2) hS_ge_m
+        Nat.pow_le_pow_right (by decide : 1 ≤ 2) hS_ge_m
       have hAbsorb :
           2 ^ (m + 1) * 3 ^ m ≤
             3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) := by
         calc
           2 ^ (m + 1) * 3 ^ m
             = 3 ^ m * (2 * 2 ^ m) := by
-                rw [Nat.pow_succ, Nat.mul_comm 2 (2 ^ m), Nat.mul_comm]
-                rw [Nat.mul_comm (2 ^ m) 2]
+                rw [Nat.pow_succ, Nat.mul_comm (2 ^ m) 2, Nat.mul_comm]
           _ ≤ 3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) :=
                 Nat.mul_le_mul_left _ (Nat.mul_le_mul h2s h2m_le_2S)
       have hScale :
@@ -143,7 +171,7 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
           3 ^ (m + 1) * 2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n)) =
           3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) +
             2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
-        rw [Nat.pow_succ, Nat.pow_add]
+        rw [Nat.pow_succ, Nat.mul_comm (3 ^ m) 3, Nat.pow_add]
         have hAlign :
             2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) =
             3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) := by
@@ -162,7 +190,7 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
 theorem two_pow_mul_affineOffset_lt (k n : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1) :
     2 ^ k * affineOffset k n < 3 ^ k * 2 ^ (cumVal2 k n) := by
   have h := two_pow_mul_affineOffset_strengthened k n hk hodd
-  have hpos : 2 ^ (cumVal2 k n + k - 1) > 0 := Nat.two_pow_pos _
+  have hpos : 0 < 2 ^ (cumVal2 k n + k - 1) := Nat.pow_pos (by decide : 0 < 2)
   omega
 
 /-! ### Section 5: Theorem 4 — Shell-Capacity Cutoff Descent -/
@@ -214,7 +242,7 @@ theorem collatz_closed_of_carrySync
     have hpos_k : 1 ≤ syracuseIter k m := syracuseIter_pos k m (by omega)
     obtain ⟨M', hM'⟩ := ih (syracuseIter k m) hlt hpos_k hodd_k
     refine ⟨k + M', ?_⟩
-    rw [syracuseIter_add, hM']
+    rw [syracuseIter_add_comm, hM']
 
 #print axioms collatz_closed_of_carrySync
 
