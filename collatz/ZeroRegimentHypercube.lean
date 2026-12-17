@@ -2,7 +2,7 @@
   collatz/ZeroRegimentHypercube.lean
   Zero-Dependency Lean 4 (v4.14.0)
   Infinite Hypercube Tower, Q4 Tesseract Carry Invariance,
-  Pin-Reset Fuel Injection, and Residue Class Descent.
+  Pin-Reset Fuel Injection, and Residue Class Bounds.
 
   Axiom Audit Target: [propext, Quot.sound]
   Author: James Dean (JackyReaps)
@@ -79,7 +79,7 @@ theorem syracuse_mul_pow_val2 (n : Nat) :
   obtain ⟨q, hq⟩ := pow_val2_dvd (3 * n + 1) (by omega)
   have hPos : 0 < 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
   have hDiv : (3 * n + 1) / 2 ^ (val2 (3 * n + 1)) = q := by
-    rw [hq, Nat.mul_comm]
+    rw [hq]
     exact Nat.mul_div_cancel_left q hPos
   rw [hDiv, hq, Nat.mul_comm]
 
@@ -95,7 +95,7 @@ theorem syracuse_odd (n : Nat) : (syracuse n) % 2 = 1 := by
   unfold syracuse syrNext
   have hPos : 0 < 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
   have hDiv : (3 * n + 1) / 2 ^ (val2 (3 * n + 1)) = q := by
-    rw [hq, Nat.mul_comm]
+    rw [hq]
     exact Nat.mul_div_cancel_left q hPos
   rw [hDiv]
   exact hqOdd
@@ -128,22 +128,6 @@ theorem activeWidth_pos (n : Nat) : 1 ≤ activeWidth n := by
   unfold activeWidth
   omega
 
-theorem activeWidth_le_iff (m k : Nat) (hm : 1 ≤ m) (hk : 1 ≤ k) :
-    activeWidth m ≤ activeWidth k ↔ m < 2 ^ (activeWidth k) := by
-  constructor
-  · intro h
-    have hLt : m < 2 ^ (activeWidth m) := lt_pow_log2_succ_self m
-    have hPow : 2 ^ (activeWidth m) ≤ 2 ^ (activeWidth k) :=
-      Nat.pow_le_pow_right (by decide : 1 ≤ 2) h
-    omega
-  · intro h
-    have hLow : 2 ^ (Nat.log2 m) ≤ m := pow_log2_le_self m hm
-    have hPowLt : 2 ^ (Nat.log2 m) < 2 ^ (activeWidth k) := by omega
-    have hExp : Nat.log2 m < activeWidth k :=
-      (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hPowLt
-    unfold activeWidth at *
-    omega
-
 theorem activeWidth_lt_of_lt_pow (m d : Nat) (hm : 1 ≤ m) (h : m < 2 ^ d) :
     activeWidth m ≤ d := by
   have hLow : 2 ^ (Nat.log2 m) ≤ m := pow_log2_le_self m hm
@@ -152,20 +136,6 @@ theorem activeWidth_lt_of_lt_pow (m d : Nat) (hm : 1 ≤ m) (h : m < 2 ^ d) :
     (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hPowLt
   unfold activeWidth
   omega
-
-theorem val2_succ_le_activeWidth (m : Nat) (hm : 1 ≤ m) :
-    val2 (m + 1) ≤ activeWidth m := by
-  obtain ⟨q, hq⟩ := pow_val2_dvd (m + 1) (by omega)
-  have hqPos : 1 ≤ q := by
-    by_contra h0
-    have : q = 0 := by omega
-    rw [this, Nat.mul_zero] at hq
-    omega
-  have hPowLe : 2 ^ (val2 (m + 1)) ≤ m + 1 := by omega
-  have hLt : m < 2 ^ (activeWidth m) := lt_pow_log2_succ_self m
-  have hPowLt : 2 ^ (val2 (m + 1)) ≤ 2 ^ (activeWidth m) := by omega
-  exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hPowLt
-
 /-! ### Section 1: Tesseract Cell Container -/
 
 /--
@@ -212,7 +182,12 @@ theorem pin_reset_divisibility (n : Nat) (_hn : n > 0) (_hodd : n % 2 = 1) :
     syracuse_mul_pow_val2 n
   have hkey : 3 * n + 1 + 2 ^ (val2 (3 * n + 1)) =
       2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) := by
-    rw [← hy, Nat.mul_add, Nat.mul_one, Nat.mul_comm (syracuse n), Nat.add_comm]
+    calc
+      3 * n + 1 + 2 ^ (val2 (3 * n + 1))
+        = syracuse n * 2 ^ (val2 (3 * n + 1)) + 2 ^ (val2 (3 * n + 1)) := by rw [← hy]
+      _ = 2 ^ (val2 (3 * n + 1)) * syracuse n + 2 ^ (val2 (3 * n + 1)) * 1 := by
+          rw [Nat.mul_comm (syracuse n), Nat.mul_one]
+      _ = 2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) := (Nat.mul_add _ _ _).symm
   have hyPlusPos : 1 ≤ syracuse n + 1 := by omega
   have hrPos : 1 ≤ val2 (syracuse n + 1) := by
     have hOdd := syracuse_odd n
@@ -222,13 +197,23 @@ theorem pin_reset_divisibility (n : Nat) (_hn : n > 0) (_hodd : n % 2 = 1) :
   have hr : val2 (syracuse n + 1) - 1 + 1 = val2 (syracuse n + 1) := by omega
   obtain ⟨q, hq⟩ := pow_val2_dvd (syracuse n + 1) hyPlusPos
   refine ⟨q, ?_⟩
-  rw [hkey, hq, ← hr, Nat.add_assoc, Nat.pow_add, Nat.mul_assoc]
+  calc
+    3 * n + 1 + 2 ^ (val2 (3 * n + 1))
+      = 2 ^ (val2 (3 * n + 1)) * (syracuse n + 1) := hkey
+    _ = 2 ^ (val2 (3 * n + 1)) * (2 ^ (val2 (syracuse n + 1)) * q) := by rw [hq]
+    _ = 2 ^ (val2 (3 * n + 1)) * (2 ^ (val2 (syracuse n + 1) - 1 + 1) * q) := by rw [hr]
+    _ = (2 ^ (val2 (3 * n + 1)) * 2 ^ (val2 (syracuse n + 1) - 1 + 1)) * q := by
+        rw [Nat.mul_assoc]
+    _ = 2 ^ (val2 (3 * n + 1) + (val2 (syracuse n + 1) - 1 + 1)) * q := by
+        rw [← Nat.pow_add]
+    _ = 2 ^ (val2 (3 * n + 1) + (val2 (syracuse n + 1) - 1) + 1) * q := by
+        rw [Nat.add_assoc]
 
 /--
   Lemma 2b: Width contraction at pin reset.
   If s ≥ r + 3 and L(n) ≥ r + 2, then L(T(n)) ≤ L(n) - 1 - r.
 -/
-theorem pin_reset_width_drop (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
+theorem pin_reset_width_drop (n : Nat) (_hn : n > 1) (_hodd : n % 2 = 1)
     (s r : Nat)
     (hs : s = val2 (3 * n + 1))
     (_hr : r = val2 (syracuse n + 1) - 1)
@@ -255,7 +240,6 @@ theorem pin_reset_width_drop (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
       _ = 3 * n + 1 := hy
       _ < 2 ^ (activeWidth n + 2) := h3n
       _ = 2 ^ (activeWidth n - 1 - r) * 2 ^ (r + 3) := hPowSplit
-  have hPosR3 : 0 < 2 ^ (r + 3) := Nat.pow_pos (by decide : 0 < 2)
   have hT : syracuse n < 2 ^ (activeWidth n - 1 - r) :=
     Nat.lt_of_mul_lt_mul_right hMulLt
   exact activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n - 1 - r) (syracuse_pos n) hT
@@ -266,10 +250,13 @@ theorem two_pow_activeWidth_eq (n : Nat) :
     2 ^ (activeWidth n) = 2 * 2 ^ (activeWidth n - 1) := by
   have hPos : 1 ≤ activeWidth n := activeWidth_pos n
   have hEq : activeWidth n = (activeWidth n - 1) + 1 := by omega
-  conv_lhs => rw [hEq, Nat.pow_succ, Nat.mul_comm]
+  calc
+    2 ^ (activeWidth n) = 2 ^ ((activeWidth n - 1) + 1) := by rw [hEq]
+    _ = 2 ^ (activeWidth n - 1) * 2 := Nat.pow_succ 2 _
+    _ = 2 * 2 ^ (activeWidth n - 1) := Nat.mul_comm _ 2
 
 /-- Case 1: n ≡ 5 (mod 8), s ≥ 3, active bit-width drops by ≥ 1 in 1 step -/
-theorem case1_5mod8_width_drop (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
+theorem case1_5mod8_width_drop (n : Nat) (_hn : n > 1) (_hodd : n % 2 = 1)
     (hmod : n % 8 = 5) :
     activeWidth (syracuse n) ≤ activeWidth n - 1 := by
   have hs_ge3 : val2 (3 * n + 1) ≥ 3 := by
@@ -298,7 +285,6 @@ theorem case2_1mod8_contraction (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   have hTval : syracuse n = (3 * n + 1) / 4 := by
     change (3 * n + 1) / 2 ^ (val2 (3 * n + 1)) = (3 * n + 1) / 4
     rw [hs2]
-    rfl
   refine ⟨by omega, ?_⟩
   apply activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n) (syracuse_pos n)
   have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
@@ -336,6 +322,7 @@ theorem case3a_3mod8_m_even (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   have h8Mul : syracuse (syracuse n) * 8 ≤
       syracuse (syracuse n) * 2 ^ (val2 (3 * syracuse n + 1)) :=
     Nat.mul_le_mul_left (syracuse (syracuse n)) h8Le
+  have hBound2 : syracuse (syracuse n) * 8 ≤ 3 * syracuse n + 1 := by omega
   omega
 
 /-- Case 3b: n ≡ 3 (mod 8), m odd → T(n) ≡ 1 (mod 8), 2-step glide L(T²(n)) ≤ L(n) + 1 -/
@@ -350,7 +337,6 @@ theorem case3b_3mod8_m_odd (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   have hT2val : syracuse (syracuse n) = (3 * syracuse n + 1) / 4 := by
     change (3 * syracuse n + 1) / 2 ^ (val2 (3 * syracuse n + 1)) = (3 * syracuse n + 1) / 4
     rw [hsT]
-    rfl
   apply activeWidth_lt_of_lt_pow (syracuseIter 2 n) (activeWidth n + 1)
     (syracuseIter_pos 2 n (by omega))
   rw [syracuseIter_succ, syracuseIter_succ, syracuseIter_zero]
@@ -360,7 +346,7 @@ theorem case3b_3mod8_m_odd (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   omega
 
 /-- Universal single-step width growth bound across all odd integers: L(T(n)) ≤ L(n) + 1 -/
-theorem syracuse_activeWidth_le_succ (n : Nat) (hn : 1 ≤ n) :
+theorem syracuse_activeWidth_le_succ (n : Nat) (_hn : 1 ≤ n) :
     activeWidth (syracuse n) ≤ activeWidth n + 1 := by
   apply activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n + 1) (syracuse_pos n)
   have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
@@ -370,6 +356,7 @@ theorem syracuse_activeWidth_le_succ (n : Nat) (hn : 1 ≤ n) :
   have hPosPow : 1 ≤ 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
   have hMul : syracuse n * 1 ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
     Nat.mul_le_mul_left (syracuse n) hPosPow
+  have hBound : syracuse n ≤ 3 * n + 1 := by omega
   omega
 
 end ZeroRegimentHypercube
