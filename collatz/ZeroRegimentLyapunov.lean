@@ -177,6 +177,13 @@ theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
     have step3 : val2 ((m + 1) / 2 / 2) = 0 := by
       unfold val2; have : ¬(((m + 1) / 2 / 2) % 2 == 0) := by omega; simp [this]
     omega
+/-- Helper: Nat.repeat shifts one step inward -/
+theorem repeat_succ_apply (f : Nat → Nat) (k x : Nat) :
+    Nat.repeat f (k + 1) x = Nat.repeat f k (f x) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp only [Nat.repeat, ih]
+
 /-- Theorem 2.2: Iterating syrNext k times from α(n) = k + 2 lands on 3 (mod 8) -/
 theorem bounded_7mod8_run (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     (hα : val2 (n + 1) = k + 2) :
@@ -187,7 +194,7 @@ theorem bounded_7mod8_run (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     simp only [Nat.repeat]
     exact ⟨(val2_succ_eq2_iff_mod8_3 n hodd).mp hα, hn, hodd⟩
   | succ k ih =>
-    simp only [Nat.repeat]
+    rw [repeat_succ_apply]
     have hGe3 : 3 ≤ val2 (n + 1) := by omega
     have h7 : n % 8 = 7 := (val2_succ_ge3_iff_mod8_7 n).mp hGe3
     have hStep := (syrNext_7mod8 n hn h7).2
@@ -199,7 +206,7 @@ theorem bounded_7mod8_run (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     exact ih (syrNext n) hn' hodd' hα'
 
 /-- Theorem 2.3: From 3 (mod 8), one step lands on 1 or 5 (mod 8) -/
-theorem exit_3mod8_to_pin (n : Nat) (hn : 1 ≤ n) (h3 : n % 8 = 3) :
+theorem exit_3mod8_to_pin (n : Nat) (_hn : 1 ≤ n) (h3 : n % 8 = 3) :
     syrNext n = (3 * n + 1) / 2 ∧ (syrNext n % 8 = 1 ∨ syrNext n % 8 = 5) := by
   have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
   have hPos : 1 ≤ (3 * n + 1) / 2 := by omega
@@ -222,7 +229,7 @@ theorem spine_exact_identity (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 
   induction k generalizing n with
   | zero => simp [Nat.repeat]
   | succ k ih =>
-    simp only [Nat.repeat]
+    rw [repeat_succ_apply]
     have hGe3 : 3 ≤ val2 (n + 1) := by omega
     have h7 : n % 8 = 7 := (val2_succ_ge3_iff_mod8_7 n).mp hGe3
     have hStep := (syrNext_7mod8 n hn h7).2
@@ -242,7 +249,7 @@ theorem spine_exact_identity (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 
             rw [← Nat.mul_assoc, Nat.mul_comm 2 (3 ^ k), Nat.mul_assoc]
       _ = 3 ^ k * (3 * (n + 1)) := by rw [hOne]
       _ = 3 ^ (k + 1) * (n + 1) := by
-            rw [Nat.pow_succ', Nat.mul_assoc]
+            rw [Nat.pow_succ, Nat.mul_assoc]
 
 /-- Integer-scaled Lyapunov: Φ₅(n) = 5 * L(n) + 3 * (α(n) - 1) -/
 def lyapunovPhi (n : Nat) : Nat :=
@@ -259,7 +266,7 @@ theorem three_pow_le_two_pow_eight_fifths (k : Nat) :
   · decide
   · decide
   · have hStep : 3 ^ (k + 5) = 3 ^ k * 243 := by
-      rw [Nat.pow_add]; rfl
+      rw [Nat.pow_add]
     have hExp : (8 * (k + 5) + 4) / 5 = (8 * k + 4) / 5 + 8 := by omega
     rw [hStep, hExp, Nat.pow_add]
     have hIH := ih k (by omega)
@@ -270,33 +277,34 @@ theorem three_pow_le_two_pow_eight_fifths (k : Nat) :
 theorem spine_glide_bound (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     (hα : val2 (n + 1) = k + 2) :
     lyapunovPhi (Nat.repeat syrNext k n) ≤ lyapunovPhi n + 5 := by
-  set nEnd := Nat.repeat syrNext k n
   have hRun := bounded_7mod8_run k n hn hodd hα
-  have hEnd3 : nEnd % 8 = 3 := hRun.1
-  have hEndPos : 1 ≤ nEnd := hRun.2.1
-  have hEndOdd : nEnd % 2 = 1 := hRun.2.2
-  have hEndα : val2 (nEnd + 1) = 2 :=
-    (val2_succ_eq2_iff_mod8_3 nEnd hEndOdd).mpr hEnd3
+  have hEnd3 : (Nat.repeat syrNext k n) % 8 = 3 := hRun.1
+  have hEndPos : 1 ≤ Nat.repeat syrNext k n := hRun.2.1
+  have hEndOdd : (Nat.repeat syrNext k n) % 2 = 1 := hRun.2.2
+  have hEndα : val2 (Nat.repeat syrNext k n + 1) = 2 :=
+    (val2_succ_eq2_iff_mod8_3 (Nat.repeat syrNext k n) hEndOdd).mpr hEnd3
   have hSpine := spine_exact_identity k n hn hodd hα
   have hNPlus : n + 1 ≤ 2 ^ (activeWidth n) := by
     have hLt : n < 2 ^ (activeWidth n) := Nat.lt_pow_log2_succ
     omega
   have h3Pow := three_pow_le_two_pow_eight_fifths k
-  have hProd : 2 ^ k * (nEnd + 1) ≤ 2 ^ ((8 * k + 4) / 5 + activeWidth n) := by
+  have hProd : 2 ^ k * (Nat.repeat syrNext k n + 1) ≤ 2 ^ ((8 * k + 4) / 5 + activeWidth n) := by
     calc
-      2 ^ k * (nEnd + 1) = 3 ^ k * (n + 1) := hSpine
+      2 ^ k * (Nat.repeat syrNext k n + 1) = 3 ^ k * (n + 1) := hSpine
       _ ≤ 2 ^ ((8 * k + 4) / 5) * 2 ^ (activeWidth n) := Nat.mul_le_mul h3Pow hNPlus
       _ = 2 ^ ((8 * k + 4) / 5 + activeWidth n) := (Nat.pow_add 2 _ _).symm
-  have hLowEnd : 2 ^ (Nat.log2 nEnd) ≤ nEnd := Nat.pow_log2_le nEnd (by omega)
-  have hPowLt : 2 ^ (k + Nat.log2 nEnd) < 2 ^ ((8 * k + 4) / 5 + activeWidth n) := by
+  have hLowEnd : 2 ^ (Nat.log2 (Nat.repeat syrNext k n)) ≤ Nat.repeat syrNext k n :=
+    Nat.pow_log2_le (Nat.repeat syrNext k n) (by omega)
+  have hPowLt : 2 ^ (k + Nat.log2 (Nat.repeat syrNext k n)) < 2 ^ ((8 * k + 4) / 5 + activeWidth n) := by
     calc
-      2 ^ (k + Nat.log2 nEnd) = 2 ^ k * 2 ^ (Nat.log2 nEnd) := Nat.pow_add 2 _ _
-      _ ≤ 2 ^ k * nEnd := Nat.mul_le_mul_left (2 ^ k) hLowEnd
-      _ < 2 ^ k * (nEnd + 1) := by
+      2 ^ (k + Nat.log2 (Nat.repeat syrNext k n))
+        = 2 ^ k * 2 ^ (Nat.log2 (Nat.repeat syrNext k n)) := Nat.pow_add 2 _ _
+      _ ≤ 2 ^ k * Nat.repeat syrNext k n := Nat.mul_le_mul_left (2 ^ k) hLowEnd
+      _ < 2 ^ k * (Nat.repeat syrNext k n + 1) := by
           have hPos2 : 0 < 2 ^ k := Nat.pow_pos (by decide : 0 < 2)
           exact Nat.mul_lt_mul_of_pos_left (by omega) hPos2
       _ ≤ 2 ^ ((8 * k + 4) / 5 + activeWidth n) := hProd
-  have hExpLt : k + Nat.log2 nEnd < (8 * k + 4) / 5 + (Nat.log2 n + 1) := by
+  have hExpLt : k + Nat.log2 (Nat.repeat syrNext k n) < (8 * k + 4) / 5 + (Nat.log2 n + 1) := by
     unfold activeWidth at hPowLt
     exact (Nat.pow_lt_pow_iff_right (by decide : 1 < 2)).mp hPowLt
   have hDiv5 : 5 * ((8 * k + 4) / 5) ≤ 8 * k + 4 := Nat.mul_div_le (8 * k + 4) 5
