@@ -50,13 +50,14 @@ theorem pow_val2_dvd (m : Nat) (hm : 1 ≤ m) : 2 ^ (val2 m) ∣ m := by
           val2 (k + 1) = val2 (2 * ((k + 1) / 2)) := by rw [← hEq]
           _ = 1 + val2 ((k + 1) / 2) := val2_two_mul _ hPos
       obtain ⟨q, hq⟩ := ih ((k + 1) / 2) (by omega) hPos
+      generalize hv : val2 ((k + 1) / 2) = v at hVal hq
       refine ⟨q, ?_⟩
       calc
         k + 1 = 2 * ((k + 1) / 2) := hEq
-        _ = 2 * (2 ^ (val2 ((k + 1) / 2)) * q) := by rw [hq]
-        _ = (2 ^ (val2 ((k + 1) / 2)) * 2) * q := by
-            rw [Nat.mul_comm 2 (2 ^ _ * q), Nat.mul_assoc, Nat.mul_comm q 2]
-        _ = 2 ^ (val2 ((k + 1) / 2) + 1) * q := by rw [← Nat.pow_succ]
+        _ = 2 * (2 ^ v * q) := by rw [hq]
+        _ = (2 * 2 ^ v) * q := (Nat.mul_assoc 2 (2 ^ v) q).symm
+        _ = (2 ^ v * 2) * q := by rw [Nat.mul_comm 2 (2 ^ v)]
+        _ = 2 ^ (v + 1) * q := by rw [← Nat.pow_succ]
         _ = 2 ^ (val2 (k + 1)) * q := by rw [hVal, Nat.add_comm]
     · have hOdd : (k + 1) % 2 = 1 := by omega
       rw [val2_of_odd _ hOdd, Nat.pow_zero]
@@ -78,13 +79,14 @@ theorem pow_val2_exact_odd (m : Nat) (hm : 1 ≤ m) :
           val2 (k + 1) = val2 (2 * ((k + 1) / 2)) := by rw [← hEq]
           _ = 1 + val2 ((k + 1) / 2) := val2_two_mul _ hPos
       obtain ⟨q, hq, hqOdd⟩ := ih ((k + 1) / 2) (by omega) hPos
+      generalize hv : val2 ((k + 1) / 2) = v at hVal hq
       refine ⟨q, ?_, hqOdd⟩
       calc
         k + 1 = 2 * ((k + 1) / 2) := hEq
-        _ = 2 * (2 ^ (val2 ((k + 1) / 2)) * q) := by rw [hq]
-        _ = (2 ^ (val2 ((k + 1) / 2)) * 2) * q := by
-            rw [Nat.mul_comm 2 (2 ^ _ * q), Nat.mul_assoc, Nat.mul_comm q 2]
-        _ = 2 ^ (val2 ((k + 1) / 2) + 1) * q := by rw [← Nat.pow_succ]
+        _ = 2 * (2 ^ v * q) := by rw [hq]
+        _ = (2 * 2 ^ v) * q := (Nat.mul_assoc 2 (2 ^ v) q).symm
+        _ = (2 ^ v * 2) * q := by rw [Nat.mul_comm 2 (2 ^ v)]
+        _ = 2 ^ (v + 1) * q := by rw [← Nat.pow_succ]
         _ = 2 ^ (val2 (k + 1)) * q := by rw [hVal, Nat.add_comm]
     · have hOdd : (k + 1) % 2 = 1 := by omega
       rw [val2_of_odd _ hOdd, Nat.pow_zero]
@@ -96,8 +98,9 @@ theorem syracuse_mul_pow_val2 (n : Nat) :
   have hmPos : 1 ≤ 3 * n + 1 := by omega
   generalize hm : 3 * n + 1 = m at hmPos ⊢
   obtain ⟨q, hq⟩ := pow_val2_dvd m hmPos
-  have hPos : 0 < 2 ^ (val2 m) := Nat.pow_pos (by decide : 0 < 2)
-  have hDiv : m / 2 ^ (val2 m) = q := by
+  generalize hv : val2 m = v at hq
+  have hPos : 0 < 2 ^ v := Nat.pow_pos (by decide : 0 < 2)
+  have hDiv : m / 2 ^ v = q := by
     rw [hq]
     exact Nat.mul_div_cancel_left q hPos
   rw [hDiv, hq, Nat.mul_comm]
@@ -115,8 +118,9 @@ theorem syracuse_odd (n : Nat) : (syracuse n) % 2 = 1 := by
   have hmPos : 1 ≤ 3 * n + 1 := by omega
   generalize hm : 3 * n + 1 = m at hmPos ⊢
   obtain ⟨q, hq, hqOdd⟩ := pow_val2_exact_odd m hmPos
-  have hPos : 0 < 2 ^ (val2 m) := Nat.pow_pos (by decide : 0 < 2)
-  have hDiv : m / 2 ^ (val2 m) = q := by
+  generalize hv : val2 m = v at hq
+  have hPos : 0 < 2 ^ v := Nat.pow_pos (by decide : 0 < 2)
+  have hDiv : m / 2 ^ v = q := by
     rw [hq]
     exact Nat.mul_div_cancel_left q hPos
   rw [hDiv]
@@ -262,7 +266,6 @@ theorem pin_reset_width_drop (n : Nat) (_hn : n > 1) (_hodd : n % 2 = 1)
   have hT : syracuse n < 2 ^ (activeWidth n - 1 - r) :=
     Nat.lt_of_mul_lt_mul_right hMulLt
   exact activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n - 1 - r) (syracuse_pos n) hT
-
 /-! ### Section 4: Residue Class Bit-Width Bounds -/
 
 /-- Helper: 2 ^ activeWidth n = 2 * 2 ^ (activeWidth n - 1) -/
@@ -367,19 +370,27 @@ theorem case3b_3mod8_m_odd (n : Nat) (hn : n > 1) (_hodd : n % 2 = 1)
   omega
 
 /-- Universal single-step width growth bound across all odd integers: L(T(n)) ≤ L(n) + 1 -/
-theorem syracuse_activeWidth_le_succ (n : Nat) (_hn : 1 ≤ n) :
+theorem syracuse_activeWidth_le_succ (n : Nat) (_hn : 1 ≤ n) (hodd : n % 2 = 1) :
     activeWidth (syracuse n) ≤ activeWidth n + 1 := by
   apply activeWidth_lt_of_lt_pow (syracuse n) (activeWidth n + 1) (syracuse_pos n)
   have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
   have hPow2 : 2 ^ (activeWidth n + 1) = 2 * 2 ^ (activeWidth n) := by
     rw [Nat.pow_succ, Nat.mul_comm]
   have hy := syracuse_mul_pow_val2 n
-  have hPosPow : 1 ≤ 2 ^ (val2 (3 * n + 1)) := Nat.pow_pos (by decide : 0 < 2)
-  have hLe : syracuse n ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
-    Nat.le_mul_of_pos_right (syracuse n) hPosPow
-  have hBound : syracuse n ≤ 3 * n + 1 :=
-    Nat.le_trans hLe (Nat.le_of_eq hy)
+  have hs1 : 1 ≤ val2 (3 * n + 1) := by
+    have hEven : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
+    rw [hEven, val2_two_mul _ (by omega)]
+    omega
+  have h2Le : 2 ≤ 2 ^ (val2 (3 * n + 1)) := by
+    have h21 : 2 = 2 ^ 1 := rfl
+    rw [h21]
+    exact Nat.pow_le_pow_right (by decide : 1 ≤ 2) hs1
+  have h2Mul : syracuse n * 2 ≤ syracuse n * 2 ^ (val2 (3 * n + 1)) :=
+    Nat.mul_le_mul_left (syracuse n) h2Le
+  have hBound : syracuse n * 2 ≤ 3 * n + 1 :=
+    Nat.le_trans h2Mul (Nat.le_of_eq hy)
   have hPos2L : 1 ≤ 2 ^ (activeWidth n) := Nat.pow_pos (by decide : 0 < 2)
   omega
 
 end ZeroRegimentHypercube
+
