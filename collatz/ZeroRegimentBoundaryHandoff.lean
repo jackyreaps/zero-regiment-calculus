@@ -62,13 +62,14 @@ theorem spine_single_step_form (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     have hq1 : 1 ≤ q := by omega
     calc 2 = 2 * 1 := rfl
       _ ≤ 2 ^ m * q := Nat.mul_le_mul hpow_m_ge2 hq1
-    have hX_even : (2 ^ m * q) % 2 = 0 := by
+  have hX_even : (2 ^ m * q) % 2 = 0 := by
     have hm_eq : m = (m - 1) + 1 := by omega
     have h2dvd : 2 ^ m * q = 2 * (2 ^ (m - 1) * q) := by
-      conv_lhs => rw [hm_eq]
-      rw [Nat.pow_succ', Nat.mul_assoc]
+      calc 2 ^ m * q
+          = 2 ^ ((m - 1) + 1) * q := by rw [← hm_eq]
+        _ = (2 * 2 ^ (m - 1)) * q := by rw [Nat.pow_succ']
+        _ = 2 * (2 ^ (m - 1) * q) := by rw [Nat.mul_assoc]
     omega
-
   rw [hLinear1, hLinear2]
   have hmod4 : (3 * (2 * (2 ^ m * q) - 1) + 1) % 4 = 2 := by
     omega
