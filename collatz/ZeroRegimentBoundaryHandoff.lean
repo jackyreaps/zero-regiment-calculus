@@ -50,29 +50,31 @@ theorem val2_eq_one_of_mod4_two' (m : Nat) (hmod : m % 4 = 2) : val2 m = 1 := by
 theorem spine_single_step_form (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     val2 (3 * (2 ^ (m + 1) * q - 1) + 1) = 1 ∧
       syracuse (2 ^ (m + 1) * q - 1) = 2 ^ m * (3 * q) - 1 := by
-  have hpow_m_ge2 : 2 ≤ 2 ^ m := by
-    have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hm
-    have h2 : 2 ^ 1 = 2 := rfl
-    omega
   have hLinear1 : 2 ^ (m + 1) * q = 2 * (2 ^ m * q) := by
     rw [Nat.pow_succ', Nat.mul_assoc]
   have hLinear2 : 2 ^ m * (3 * q) = 3 * (2 ^ m * q) := by
     rw [← Nat.mul_assoc, Nat.mul_comm (2 ^ m) 3, Nat.mul_assoc]
+  have hpow_m_ge2 : 2 ≤ 2 ^ m := by
+    have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hm
+    have h2 : 2 ^ 1 = 2 := rfl
+    omega
   have hX_ge2 : 2 ≤ 2 ^ m * q := by
     have hq1 : 1 ≤ q := by omega
     calc 2 = 2 * 1 := rfl
       _ ≤ 2 ^ m * q := Nat.mul_le_mul hpow_m_ge2 hq1
-  have hmod4 : (3 * (2 ^ (m + 1) * q - 1) + 1) % 4 = 2 := by
-    rw [hLinear1]
+  have hX_even : (2 ^ m * q) % 2 = 0 := by
+    have hm_eq : m = (m - 1) + 1 := by omega
+    have h2dvd : 2 ^ m * q = 2 * (2 ^ (m - 1) * q) := by
+      rw [hm_eq, Nat.pow_succ', Nat.mul_assoc]
     omega
-  have hv : val2 (3 * (2 ^ (m + 1) * q - 1) + 1) = 1 :=
+  rw [hLinear1, hLinear2]
+  have hmod4 : (3 * (2 * (2 ^ m * q) - 1) + 1) % 4 = 2 := by
+    omega
+  have hv : val2 (3 * (2 * (2 ^ m * q) - 1) + 1) = 1 :=
     val2_eq_one_of_mod4_two' _ hmod4
-  have hodd_n : (2 ^ (m + 1) * q - 1) % 2 = 1 := by
-    rw [hLinear1]
-    omega
-  have hstep := two_pow_val2_mul_syracuse (2 ^ (m + 1) * q - 1) hodd_n
-  rw [hv, Nat.pow_one, hLinear1] at hstep
-  rw [hLinear2]
+  have hodd_n : (2 * (2 ^ m * q) - 1) % 2 = 1 := by omega
+  have hstep := two_pow_val2_mul_syracuse (2 * (2 ^ m * q) - 1) hodd_n
+  rw [hv, Nat.pow_one] at hstep
   refine ⟨hv, ?_⟩
   omega
 
@@ -87,7 +89,7 @@ theorem spine_prefix_exact (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     | zero =>
       simp only [Nat.reduceSubDiff, syracuseIter_zero, cumVal2, Nat.pow_zero, Nat.pow_one,
         Nat.one_mul, Nat.mul_one]
-      exact ⟨trivial, rfl⟩
+      exact ⟨trivial, trivial⟩
     | succ k' =>
       have hk1 : 1 ≤ k' + 1 := by omega
       have h3q_odd : (3 * q) % 2 = 1 := by omega
@@ -114,6 +116,7 @@ theorem boundary_handoff_exact (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     2 ^ val2 (3 ^ m * q - 1) * syracuseIter m (2 ^ m * q - 1) = 3 ^ m * q - 1 ∧
     cumVal2 m (2 ^ m * q - 1) = m + val2 (3 ^ m * q - 1) := by
   have h3m_odd : (3 ^ m) % 2 = 1 := by
+    clear hm
     induction m with
     | zero => decide
     | succ d ih =>
@@ -163,7 +166,7 @@ theorem boundary_handoff_exact (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
   have hStepZ := two_pow_val2_mul_syracuse (2 * (3 ^ (m - 1) * q) - 1) hz_odd
   have hvZ : val2 (3 * (2 * (3 ^ (m - 1) * q) - 1) + 1) = 1 + val2 (3 ^ m * q - 1) := by
     rw [h3z1, val2_two_mul _ (by omega)]
-  rw [hvZ, Nat.pow_add, Nat.pow_one] at hStepZ
+  rw [hvZ, Nat.pow_add, Nat.pow_one, Nat.mul_assoc, h3z1] at hStepZ
   have hSyrZ : 2 ^ val2 (3 ^ m * q - 1) * syracuse (2 * (3 ^ (m - 1) * q) - 1) =
       3 ^ m * q - 1 := by
     omega
