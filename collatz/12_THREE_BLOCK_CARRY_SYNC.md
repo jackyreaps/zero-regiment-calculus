@@ -15,7 +15,7 @@ Paper 11 (`ZeroRegimentAffineCutoff.lean`) proved that every odd integer $n > 1$
 Paper 12 bridges the gap between the global affine cutoff (Paper 11) and fuel-exhaustion spine mechanics (Paper 13) by proving four structural results in zero-dependency Lean 4 arithmetic:
 
 1. **Exponential Ratio Cutoff (`cutoff_of_exp_ratio`):** Proves that the decoupled pair of exponential bounds $2^{S_k(n)} \ge 2 \cdot 3^k$ and $2^k \cdot n \ge 2 \cdot 3^k$ is strictly sufficient to guarantee $(2^{S_k(n)} - 3^k) \cdot n > C_k(n)$ and hence $T^k(n) < n$.
-2. **Automatic Shell-Capacity Region (`automatic_region_ratio`):** Proves that for every integer $n$ in hypercube shell $d = L(n) \ge 3$, the capacity condition $2^k \cdot n \ge 2 \cdot 3^k$ holds **automatically** across the entire horizon range $1 \le k \le d - 1$ (and in particular at the critical boundary $k = d - 1$).
+2. **Automatic Shell-Capacity Region (`automatic_region_ratio`):** Proves that for every odd integer $n \in \mathbb{N}_{\text{odd}}$ in hypercube shell $d = L(n) \ge 3$, the capacity condition $2^k \cdot n \ge 2 \cdot 3^k$ holds **automatically** across the entire horizon range $1 \le k \le d - 1$ (and in particular at the critical boundary $k = d - 1$).
 3. **Explicit Base-Shell Closure ($d \le 3$, `base_shells_carrySync`):** Discharges `ThreeBlockCarrySync n` unconditionally for every odd integer $n > 1$ with active bit-width $L(n) \le 3$ (specifically $n \in \{3, 5, 7\}$) via concrete step witnesses $k \le 3(L(n) + 2)$.
 4. **Reduction to Open-Region Carry Synchronization (`collatz_closed_of_open_carrySync`):** Isolates the remaining open obligation strictly to shells $d = L(n) \ge 4$ and horizons $d \le k \le 3(d + 2)$ under the predicate `OpenRegionCarrySync`, showing that `OpenRegionCarrySync` implies `ThreeBlockCarrySync` everywhere and yields `collatz_closed_of_open_carrySync`.
 
@@ -62,7 +62,7 @@ Canceling $2^k > 0$ gives $(2^{S_k(n)} - 3^k) \cdot n > C_k(n)$, and Theorem 4 o
 
 ### 2.2 Theorem 2 (Automatic Shell-Capacity Region)
 
-*Let $n \ge 1$ have active bit-width $d = L(n) \ge 3$. Then for every horizon $1 \le k \le d - 1$:*
+*Let $n \in \mathbb{N}_{\text{odd}}$ be an odd integer with active bit-width $d = L(n) \ge 3$. Then for every horizon $1 \le k \le d - 1$:*
 
 $$2^k \cdot n \ge 2 \cdot 3^k$$
 
@@ -71,19 +71,19 @@ $$2^k \cdot n \ge 2 \cdot 3^k$$
 <details>
 <summary><strong>Expand Proof of Theorem 2</strong></summary>
 
-*Proof.* By definition of active bit-width $d = L(n)$, $n$ lies in shell $d$, so $n \ge 2^{d-1}$. Since $1 \le k \le d - 1$, we have $d - 1 \ge k$, so $n \ge 2^k$ and therefore:
+*Proof.* By definition of active bit-width $d = L(n)$, $n \in Q_d^*$ satisfies $n \ge 2^{d-1}$. Since $1 \le k \le d - 1$, we have $d - 1 \ge k$, so $n \ge 2^k$ and therefore:
 
 $$2^k \cdot n \ge 2^k \cdot 2^k = 4^k$$
 
-We verify $4^k \ge 2 \cdot 3^k$ for all $k \ge 1$ by induction on $k$:
+We verify $2^k \cdot n \ge 2 \cdot 3^k$ across all $1 \le k \le d - 1$:
 
-- **Base case ($k = 1$):** $4^1 = 4 < 6 = 2 \cdot 3^1$, while for $d \ge 3$ and $k = 1$ we directly have $n \ge 2^{d-1} \ge 4$, giving $2^1 \cdot n \ge 8 \ge 6 = 2 \cdot 3^1$. $\checkmark$
-- **Base case ($k = 2$):** $4^2 = 16 < 18 = 2 \cdot 3^2$, while for $d \ge 3$ and $k = 2$ we have $n \ge 2^{d-1} \ge 4$, giving $2^2 \cdot n \ge 4 \cdot 4 = 16$ (for $d = 3, n = 5 \implies 4 \cdot 5 = 20 \ge 18$; for $d = 3, n = 7 \implies 4 \cdot 7 = 28 \ge 18$; for $d \ge 4 \implies n \ge 8 \implies 4 \cdot 8 = 32 \ge 18$). $\checkmark$
-- **General induction ($k \ge 3$):** At $k = 3$, $4^3 = 64 \ge 54 = 2 \cdot 3^3$. For $k \to k + 1$ ($k \ge 3$), multiplying $4^k \ge 2 \cdot 3^k$ by $4 > 3$ yields:
+- **Horizon $k = 1$:** Since $d \ge 3$ and $n$ is odd, $n \ge 2^2 + 1 = 5$, so $2^1 \cdot n \ge 10 \ge 6 = 2 \cdot 3^1$. $\checkmark$
+- **Horizon $k = 2$:** Since $d \ge 3$ and $n$ is odd, $n \ge 5$, so $2^2 \cdot n \ge 20 \ge 18 = 2 \cdot 3^2$. $\checkmark$
+- **Horizons $k \ge 3$:** At $k = 3$, $4^3 = 64 \ge 54 = 2 \cdot 3^3$. For $k \to k + 1$ ($k \ge 3$), multiplying $4^k \ge 2 \cdot 3^k$ by $4 > 3$ yields:
 
 $$4^{k+1} = 4 \cdot 4^k \ge 4 \cdot \bigl(2 \cdot 3^k\bigr) > 3 \cdot \bigl(2 \cdot 3^k\bigr) = 2 \cdot 3^{k+1}$$
 
-Thus for every odd $n$ with $L(n) = d \ge 3$ and every $1 \le k \le d - 1$, $2^k \cdot n \ge 2 \cdot 3^k$ holds unconditionally. $\blacksquare$
+Thus $2^k \cdot n \ge 4^k \ge 2 \cdot 3^k$ for all $k \ge 3$, completing the proof. $\blacksquare$
 
 </details>
 
@@ -95,9 +95,9 @@ For shells $d \in \{1, 2, 3\}$, the odd integers strictly greater than $1$ are $
 
 | Odd $n > 1$ | Shell $d = L(n)$ | Horizon Bound $3(d+2)$ | Witness $k$ | $S_k(n)$ | $2^{S_k(n)}$ vs. $3^k$ | $C_k(n)$ | $(2^{S_k} - 3^k) n > C_k$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| $n = 3$ | $d = 2$ | $12$ | $k = 2$ | $S_2(3) = 4$ | $16 > 9$ | $C_2(3) = 5$ | $(16 - 9)\cdot 3 = 21 > 5$ $\checkmark$ |
+| $n = 3$ | $d = 2$ | $12$ | $k = 2$ | $S_2(3) = 5$ | $32 > 9$ | $C_2(3) = 5$ | $(32 - 9)\cdot 3 = 69 > 5$ $\checkmark$ |
 | $n = 5$ | $d = 3$ | $15$ | $k = 1$ | $S_1(5) = 4$ | $16 > 3$ | $C_1(5) = 1$ | $(16 - 3)\cdot 5 = 65 > 1$ $\checkmark$ |
-| $n = 7$ | $d = 3$ | $15$ | $k = 4$ | $S_4(7) = 7$ | $128 > 81$ | $C_4(7) = 89$ | $(128 - 81)\cdot 7 = 329 > 89$ $\checkmark$ |
+| $n = 7$ | $d = 3$ | $15$ | $k = 4$ | $S_4(7) = 7$ | $128 > 81$ | $C_4(7) = 73$ | $(128 - 81)\cdot 7 = 329 > 73$ $\checkmark$ |
 
 <details>
 <summary><strong>Expand Trajectory Verification for Base Shells ($n = 3, 5, 7$)</strong></summary>
@@ -105,7 +105,7 @@ For shells $d \in \{1, 2, 3\}$, the odd integers strictly greater than $1$ are $
 - **$n = 3$ ($d = 2$, $k = 2 \le 12$):**
   - Step 1: $3(3) + 1 = 10 = 2^1 \cdot 5 \implies s_0 = 1$, $T(3) = 5$.
   - Step 2: $3(5) + 1 = 16 = 2^4 \cdot 1 \implies s_1 = 4$, $T^2(3) = 1 < 3$.
-  - Cumulative values: $S_2(3) = 1 + 4 = 5$ (even at $k=2$, $2^5 = 32 > 9$ and $(32 - 9)\cdot 3 = 69 > 5 = C_2(3)$).
+  - Cumulative values: $S_2(3) = 1 + 4 = 5$, $C_2(3) = 3^1 \cdot 2^0 + 3^0 \cdot 2^1 = 5$, and $(2^5 - 3^2)\cdot 3 = (32 - 9)\cdot 3 = 69 > 5$.
 - **$n = 5$ ($d = 3$, $k = 1 \le 15$):**
   - Step 1: $3(5) + 1 = 16 = 2^4 \cdot 1 \implies s_0 = 4$, $T(5) = 1 < 5$.
   - Cumulative values: $S_1(5) = 4$, $C_1(5) = 1$, and $(2^4 - 3^1)\cdot 5 = 65 > 1$.
@@ -162,8 +162,8 @@ theorem cutoff_of_exp_ratio (n k : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1)
     (hCap : 2 ^ k * n ≥ 2 * 3 ^ k) :
     syracuseIter k n < n
 
-/-- Theorem 2: Automatic Shell-Capacity Region for d ≥ 3 and 1 ≤ k ≤ d - 1 -/
-theorem automatic_region_ratio (n k : Nat) (hd : activeWidth n ≥ 3)
+/-- Theorem 2: Automatic Shell-Capacity Region for odd n with d ≥ 3 and 1 ≤ k ≤ d - 1 -/
+theorem automatic_region_ratio (n k : Nat) (hodd : n % 2 = 1) (hd : activeWidth n ≥ 3)
     (hk1 : 1 ≤ k) (hk2 : k ≤ activeWidth n - 1) :
     2 ^ k * n ≥ 2 * 3 ^ k
 
@@ -200,7 +200,7 @@ theorem collatz_closed_of_open_carrySync
 | Symbol | Meaning | Lean 4 |
 | :--- | :--- | :--- |
 | $2^{S_k} \ge 2 \cdot 3^k \land 2^k n \ge 2 \cdot 3^k$ | Exponential ratio cutoff | `cutoff_of_exp_ratio` |
-| $L(n) = d \ge 3,\; 1 \le k \le d-1 \implies 2^k n \ge 2\cdot 3^k$ | Automatic shell capacity | `automatic_region_ratio` |
+| $n \in \mathbb{N}_{\text{odd}},\; L(n) = d \ge 3,\; 1 \le k \le d-1 \implies 2^k n \ge 2\cdot 3^k$ | Automatic shell capacity | `automatic_region_ratio` |
 | $n \in \{3, 5, 7\} \implies \text{ThreeBlockCarrySync}(n)$ | Base-shell closure ($d \le 3$) | `base_shells_carrySync` |
 | $\text{OpenRegionCarrySync}(n)$ | Open-region target ($d \ge 4$) | `OpenRegionCarrySync` |
 | `collatz_closed_of_open_carrySync` | Conditional closure on $d \ge 4$ | `collatz_closed_of_open_carrySync` |
