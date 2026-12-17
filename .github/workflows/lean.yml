@@ -90,10 +90,7 @@ jobs:
           if grep -q "depends on axioms" lean_output.txt; then
             echo "=== Axiom audit ==="
             grep "depends on axioms" lean_output.txt
-            BAD=$(grep "depends on axioms" lean_output.txt \
-
-              | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" \
-              || true)
+            BAD=$(grep "depends on axioms" lean_output.txt | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" || true)
             if [ -n "$BAD" ]; then
               echo "::error::Non-standard axioms detected:"
               echo "$BAD"
