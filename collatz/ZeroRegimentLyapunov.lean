@@ -177,12 +177,38 @@ theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
     have step3 : val2 ((m + 1) / 2 / 2) = 0 := by
       unfold val2; have : ¬(((m + 1) / 2 / 2) % 2 == 0) := by omega; simp [this]
     omega
+/-- Helper: for odd m, v₂(m + 1) = 2 ↔ m % 8 = 3 -/
+theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
+    val2 (m + 1) = 2 ↔ m % 8 = 3 := by
+  constructor
+  · intro h
+    have hNotGe3 : ¬(3 ≤ val2 (m + 1)) := by omega
+    have hNot7 : m % 8 ≠ 7 := fun h7 => hNotGe3 ((val2_succ_ge3_iff_mod8_7 m).mpr h7)
+    unfold val2 at h
+    have hm2 : (m + 1) % 2 == 0 := by omega
+    simp [hm2] at h
+    unfold val2 at h
+    split at h <;> try omega
+    rename_i hm4
+    have hDiv4 : ((m + 1) / 2) % 2 = 0 := decide_eq_true_iff.mp hm4
+    omega
+  · intro h3
+    have step1 : val2 (m + 1) = 1 + val2 ((m + 1) / 2) := by
+      unfold val2; have : (m + 1) % 2 == 0 := by omega; simp [this]
+    have step2 : val2 ((m + 1) / 2) = 1 + val2 ((m + 1) / 2 / 2) := by
+      unfold val2; have : ((m + 1) / 2) % 2 == 0 := by omega; simp [this]
+    have step3 : val2 ((m + 1) / 2 / 2) = 0 :=
+      val2_of_odd ((m + 1) / 2 / 2) (by omega)
+    omega
+
 /-- Helper: Nat.repeat shifts one step inward -/
 theorem repeat_succ_apply (f : Nat → Nat) (k x : Nat) :
     Nat.repeat f (k + 1) x = Nat.repeat f k (f x) := by
   induction k with
   | zero => rfl
-  | succ k ih => simp only [Nat.repeat, ih]
+  | succ k ih =>
+    simp only [Nat.repeat]
+    exact congrArg f ih
 
 /-- Theorem 2.2: Iterating syrNext k times from α(n) = k + 2 lands on 3 (mod 8) -/
 theorem bounded_7mod8_run (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
@@ -273,6 +299,32 @@ theorem three_pow_le_two_pow_eight_fifths (k : Nat) :
     have h243 : 243 ≤ 2 ^ 8 := by decide
     exact Nat.mul_le_mul hIH h243
 
+/-- Core log2 lower bound: 2^(Nat.log2 n) ≤ n for n ≥ 1 -/
+theorem pow_log2_le_self (n : Nat) (hn : 1 ≤ n) : 2 ^ (Nat.log2 n) ≤ n := by
+  refine Nat.strongRecOn n fun n ih => ?_
+  unfold Nat.log2
+  split
+  · rename_i h2
+    have hIH := ih (n / 2) (by omega) (by omega)
+    rw [Nat.pow_succ]
+    omega
+  · rename_i h2
+    have : n = 1 := by omega
+    subst this
+    decide
+
+/-- Core log2 upper bound: n < 2^(Nat.log2 n + 1) -/
+theorem lt_pow_log2_succ_self (n : Nat) : n < 2 ^ (Nat.log2 n + 1) := by
+  refine Nat.strongRecOn n fun n ih => ?_
+  unfold Nat.log2
+  split
+  · rename_i h2
+    have hIH := ih (n / 2) (by omega)
+    rw [Nat.pow_succ]
+    omega
+  · rename_i h2
+    omega
+
 /-- Theorem 3.2: Φ₅(T^k(n)) ≤ Φ₅(n) + 5 across any 7 mod 8 spine -/
 theorem spine_glide_bound (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     (hα : val2 (n + 1) = k + 2) :
@@ -285,7 +337,7 @@ theorem spine_glide_bound (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
     (val2_succ_eq2_iff_mod8_3 (Nat.repeat syrNext k n) hEndOdd).mpr hEnd3
   have hSpine := spine_exact_identity k n hn hodd hα
   have hNPlus : n + 1 ≤ 2 ^ (activeWidth n) := by
-    have hLt : n < 2 ^ (activeWidth n) := Nat.lt_pow_log2_succ
+    have hLt : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
     omega
   have h3Pow := three_pow_le_two_pow_eight_fifths k
   have hProd : 2 ^ k * (Nat.repeat syrNext k n + 1) ≤ 2 ^ ((8 * k + 4) / 5 + activeWidth n) := by
@@ -294,7 +346,7 @@ theorem spine_glide_bound (k : Nat) (n : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1)
       _ ≤ 2 ^ ((8 * k + 4) / 5) * 2 ^ (activeWidth n) := Nat.mul_le_mul h3Pow hNPlus
       _ = 2 ^ ((8 * k + 4) / 5 + activeWidth n) := (Nat.pow_add 2 _ _).symm
   have hLowEnd : 2 ^ (Nat.log2 (Nat.repeat syrNext k n)) ≤ Nat.repeat syrNext k n :=
-    Nat.pow_log2_le (Nat.repeat syrNext k n) (by omega)
+    pow_log2_le_self (Nat.repeat syrNext k n) hEndPos
   have hPowLt : 2 ^ (k + Nat.log2 (Nat.repeat syrNext k n)) < 2 ^ ((8 * k + 4) / 5 + activeWidth n) := by
     calc
       2 ^ (k + Nat.log2 (Nat.repeat syrNext k n))
