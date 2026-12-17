@@ -92,13 +92,13 @@ theorem syracuseIter_affine_identity (k n : Nat) (hodd : n % 2 = 1) :
             rw [Nat.mul_one, ← Nat.mul_assoc, ← Nat.pow_succ]
       _ = 3 ^ (k + 1) * n + (3 ^ k + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n)) := by
             rw [Nat.add_assoc]
-
 /-! ### Section 3: Corollary 2 — Congruence Lock -/
 
 theorem affine_congruence_lock (k n : Nat) (hodd : n % 2 = 1) :
     (3 ^ k * n + affineOffset k n) % 2 ^ (cumVal2 k n) = 0 := by
   rw [← syracuseIter_affine_identity k n hodd]
   exact Nat.mul_mod_right (2 ^ cumVal2 k n) (syracuseIter k n)
+
 /-! ### Section 4: Lemma 3 — Strengthened Universal Offset Bound -/
 
 theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1) :
@@ -185,17 +185,17 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
             2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
         rw [Nat.pow_succ, Nat.pow_add, hAlign]
         omega
-      have hScale :
-          2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n) +
-            2 ^ (cumVal2 m (syracuse n) + m - 1)) ≤
-          2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) :=
-        Nat.mul_le_mul_left _ h_ih
       have hScaleDist :
           2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n)) +
             2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) ≤
           2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) := by
         rw [← Nat.mul_add]
-        exact hScale
+        exact Nat.mul_le_mul_left _ h_ih
+      have hDouble :
+          2 * (2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n))) +
+            2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) ≤
+          2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
+        omega
       rw [hLHS, hRHS]
       omega
 
