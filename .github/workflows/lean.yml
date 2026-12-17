@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  ELAN_NO_OVERRIDE_NOTICE: 1
+
 jobs:
   verify:
     name: Verify all thirteen Lean modules
@@ -80,7 +83,7 @@ jobs:
           echo "=== Lean output ==="
           cat lean_output.txt
           echo "=== End Lean output ==="
-          if grep -nE '\bsorry\b' lean_output.txt; then
+          if grep -nE '\bsorry(Ax)?\b' lean_output.txt; then
             echo "::error::'sorry' detected in Lean output"
             exit 1
           fi
@@ -89,8 +92,8 @@ jobs:
             grep "depends on axioms" lean_output.txt
             BAD=$(grep "depends on axioms" lean_output.txt \
 
-                  | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" \
-                  || true)
+              | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" \
+              || true)
             if [ -n "$BAD" ]; then
               echo "::error::Non-standard axioms detected:"
               echo "$BAD"
