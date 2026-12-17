@@ -135,8 +135,9 @@ private theorem not_two_pow_succ_val2_dvd (x : Nat) (hx : 0 < x) :
         rw [← hx_eq] at h
         omega
       rw [hv, show 1 + val2 (x / 2) + 1 = 1 + (val2 (x / 2) + 1) by omega,
-          Nat.pow_add, Nat.pow_one, Nat.mul_assoc] at hdvd
+          Nat.pow_add, Nat.pow_one] at hdvd
       obtain ⟨r, hr⟩ := hdvd
+      rw [Nat.mul_assoc] at hr
       have hdvd_half : 2 ^ (val2 (x / 2) + 1) ∣ x / 2 := ⟨r, by omega⟩
       exact ih (x / 2) hhalf_lt hhalf_pos hdvd_half
     · have hodd : x % 2 = 1 := by omega
