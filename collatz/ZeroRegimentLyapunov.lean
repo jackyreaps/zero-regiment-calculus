@@ -7,7 +7,7 @@
   Author: James Dean (JackyReaps)
 -/
 
-import CollatzTransducer
+import ZeroRegimentCarry
 
 namespace CollatzTransducer
 
