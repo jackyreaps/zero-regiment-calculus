@@ -16,7 +16,7 @@ env:
 
 jobs:
   verify:
-    name: Verify all fifteen Lean modules
+    name: Verify all sixteen Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -68,7 +68,8 @@ jobs:
               "collatz/ZeroRegimentCarrySync.lean:collatz/ZeroRegimentCarrySync.olean" \
               "collatz/ZeroRegimentFuelDescent.lean:collatz/ZeroRegimentFuelDescent.olean" \
               "collatz/ZeroRegimentBoundaryHandoff.lean:collatz/ZeroRegimentBoundaryHandoff.olean" \
-              "collatz/ZeroRegimentHandoffSequence.lean:collatz/ZeroRegimentHandoffSequence.olean"; do
+              "collatz/ZeroRegimentHandoffSequence.lean:collatz/ZeroRegimentHandoffSequence.olean" \
+              "collatz/ZeroRegimentSynthesis.lean:collatz/ZeroRegimentSynthesis.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
