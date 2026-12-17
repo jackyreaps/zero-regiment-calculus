@@ -14,50 +14,19 @@ open ZeroRegimentHypercube
 open ZeroRegimentAffineCutoff
 open CollatzTransducer
 
-/-! ### Section 0: Self-Contained ActiveWidth Shell Bounds -/
+/-! ### Section 0: Self-Contained ActiveWidth Shell Bounds (activeWidth n = n.log2 + 1) -/
 
 theorem activeWidth_lower_bound (n : Nat) (hn : 1 ≤ n) :
     2 ^ (activeWidth n - 1) ≤ n := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    unfold activeWidth
-    split
-    · omega
-    · rename_i hne
-      by_cases h1 : n = 1
-      · subst h1
-        have hw0 : activeWidth 0 = 0 := by unfold activeWidth; simp
-        rw [hw0]
-        decide
-      · have hdiv_pos : 1 ≤ n / 2 := by omega
-        have hdiv_lt : n / 2 < n := Nat.div_lt_self (by omega) (by decide)
-        have h_ih := ih (n / 2) hdiv_lt hdiv_pos
-        have hw_pos : 1 ≤ activeWidth (n / 2) := by
-          unfold activeWidth
-          split
-          · omega
-          · omega
-        have hExp : activeWidth (n / 2) + 1 - 1 = (activeWidth (n / 2) - 1) + 1 := by omega
-        rw [hExp, Nat.pow_succ]
-        have hMul : 2 ^ (activeWidth (n / 2) - 1) * 2 ≤ (n / 2) * 2 :=
-          Nat.mul_le_mul_right 2 h_ih
-        omega
+  unfold activeWidth
+  have hSub : n.log2 + 1 - 1 = n.log2 := by omega
+  rw [hSub]
+  exact Nat.log2_self_le (by omega)
 
 theorem activeWidth_upper_bound (n : Nat) :
     n < 2 ^ activeWidth n := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    unfold activeWidth
-    split
-    · rename_i h0
-      subst h0
-      decide
-    · rename_i hne
-      have hdiv_lt : n / 2 < n := Nat.div_lt_self (by omega) (by decide)
-      have h_ih := ih (n / 2) hdiv_lt
-      rw [Nat.pow_succ]
-      have hMul : (n / 2) * 2 + 1 < 2 ^ activeWidth (n / 2) * 2 := by omega
-      omega
+  unfold activeWidth
+  exact Nat.lt_log2_self
 
 /-! ### Section 1: Theorem 1 — Exponential Ratio Cutoff -/
 
@@ -179,27 +148,22 @@ theorem odd_of_activeWidth_le_three (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
   omega
 
 private theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
-  unfold val2
-  have hne : (m % 2 == 0) = false := by
-    cases hmod : m % 2 with
-    | zero => omega
-    | succ r => rfl
-  simp [hne]
+  cases m with
+  | zero => omega
+  | succ k =>
+    unfold val2
+    simp [hodd]
 
 private theorem val2_of_two_mul (m : Nat) (hm : m > 0) : val2 (2 * m) = 1 + val2 m := by
-  unfold val2
-  have heq : ((2 * m) % 2 == 0) = true := by
-    have hmod : (2 * m) % 2 = 0 := Nat.mul_mod_right 2 m
-    simp [hmod]
-  have hdiv : (2 * m) / 2 = m := Nat.mul_div_right m (by decide)
-  simp [heq, hdiv]
-
-private theorem activeWidth_zero_eq : activeWidth 0 = 0 := by
-  unfold activeWidth; simp
-
-private theorem activeWidth_succ_eq (m : Nat) :
-    activeWidth (m + 1) = activeWidth ((m + 1) / 2) + 1 := by
-  unfold activeWidth; simp
+  cases m with
+  | zero => omega
+  | succ k =>
+    have hsucc : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+    rw [hsucc]
+    unfold val2
+    have heven : ((2 * k + 1) + 1) % 2 = 0 := by omega
+    have hdiv : ((2 * k + 1) + 1) / 2 = k + 1 := by omega
+    simp [heven, hdiv]
 
 /-- Every odd n > 1 with activeWidth n ≤ 3 satisfies ThreeBlockCarrySync n -/
 theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
@@ -208,8 +172,8 @@ theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
   rcases odd_of_activeWidth_le_three n hgt hodd hw with rfl | rfl | rfl
   · -- Case n = 3: witness k = 2
     refine ⟨2, by omega, ?_, ?_⟩
-    · simp only [activeWidth_succ_eq, activeWidth_zero_eq]
-      decide
+    · have hw3 : activeWidth 3 = 2 := rfl
+      omega
     · have hv10 : val2 10 = 1 := by
         rw [show (10 : Nat) = 2 * 5 from rfl, val2_of_two_mul 5 (by decide), val2_of_odd 5 (by decide)]
       have hv16 : val2 16 = 4 := by
@@ -222,8 +186,8 @@ theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
       decide
   · -- Case n = 5: witness k = 1
     refine ⟨1, by omega, ?_, ?_⟩
-    · simp only [activeWidth_succ_eq, activeWidth_zero_eq]
-      decide
+    · have hw5 : activeWidth 5 = 3 := rfl
+      omega
     · have hv16 : val2 16 = 4 := by
         rw [show (16 : Nat) = 2 * 8 from rfl, val2_of_two_mul 8 (by decide),
             show (8 : Nat) = 2 * 4 from rfl, val2_of_two_mul 4 (by decide),
@@ -234,8 +198,8 @@ theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
       decide
   · -- Case n = 7: witness k = 4 (7 -> 11 -> 17 -> 13 -> 5)
     refine ⟨4, by omega, ?_, ?_⟩
-    · simp only [activeWidth_succ_eq, activeWidth_zero_eq]
-      decide
+    · have hw7 : activeWidth 7 = 3 := rfl
+      omega
     · have hv22 : val2 22 = 1 := by
         rw [show (22 : Nat) = 2 * 11 from rfl, val2_of_two_mul 11 (by decide), val2_of_odd 11 (by decide)]
       have hv34 : val2 34 = 1 := by
