@@ -308,7 +308,8 @@ theorem pow_log2_le_self (n : Nat) (hn : 1 ≤ n) : 2 ^ (Nat.log2 n) ≤ n := by
   by_cases h2 : n < 2
   · have : n = 1 := by omega
     subst this
-    decide
+    rw [Nat.log2]
+    simp
   · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
       rw [Nat.log2]
       simp [show 2 ≤ n by omega]
@@ -321,11 +322,14 @@ theorem lt_pow_log2_succ_self (n : Nat) : n < 2 ^ (Nat.log2 n + 1) := by
   refine Nat.strongRecOn n fun n ih => ?_
   by_cases h2 : n < 2
   · cases n with
-    | zero => decide
+    | zero =>
+      rw [Nat.log2]
+      simp
     | succ k =>
       have : k = 0 := by omega
       subst this
-      decide
+      rw [Nat.log2]
+      simp
   · have hLog : Nat.log2 n = Nat.log2 (n / 2) + 1 := by
       rw [Nat.log2]
       simp [show 2 ≤ n by omega]
