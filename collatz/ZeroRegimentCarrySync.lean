@@ -135,7 +135,6 @@ theorem automatic_region_ratio (n k : Nat) (hodd : n % 2 = 1) (hd : activeWidth 
       rw [← Nat.mul_pow]
     have h4ge := four_pow_ge_two_mul_three_pow k hk_ge3
     omega
-
 /-! ### Section 3: Explicit Base-Shell Closure (d ≤ 3) -/
 
 /-- Helper: every odd n > 1 with activeWidth n ≤ 3 lies in {3, 5, 7} -/
@@ -156,17 +155,8 @@ private theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
     simp [hodd]
 
 private theorem val2_of_two_mul (m : Nat) (hm : m > 0) : val2 (2 * m) = 1 + val2 m := by
-  cases m with
-  | zero => omega
-  | succ k =>
-    have hsucc : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
-    have heven : ((2 * k + 1) + 1) % 2 = 0 := by omega
-    have hdiv : ((2 * k + 1) + 1) / 2 = k + 1 := by omega
-    have hLHS : val2 ((2 * k + 1) + 1) = 1 + val2 (k + 1) := by
-      unfold val2
-      simp [heven, hdiv]
-      rfl
-    rw [hsucc, hLHS]
+  have h := val2_two_mul m (by omega)
+  omega
 
 private theorem log2_three_eq : Nat.log2 3 = 1 := by
   have hlo : 2 ^ (Nat.log2 3) ≤ 3 := Nat.log2_self_le (by decide)
@@ -180,7 +170,8 @@ private theorem log2_three_eq : Nat.log2 3 = 1 := by
     | zero => rfl
     | succ d' =>
       rw [h] at hlo
-      have hge4 : 4 ≤ 2 ^ (d' + 2) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+      have hge4 : 2 ^ 2 ≤ 2 ^ (d' + 2) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 2 ≤ d' + 2)
+      have h4 : 2 ^ 2 = 4 := rfl
       omega
 
 private theorem log2_five_eq : Nat.log2 5 = 2 := by
@@ -200,7 +191,8 @@ private theorem log2_five_eq : Nat.log2 5 = 2 := by
       | zero => rfl
       | succ d'' =>
         rw [h] at hlo
-        have hge8 : 8 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+        have hge8 : 2 ^ 3 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 3 ≤ d'' + 3)
+        have h8 : 2 ^ 3 = 8 := rfl
         omega
 
 private theorem log2_seven_eq : Nat.log2 7 = 2 := by
@@ -220,7 +212,8 @@ private theorem log2_seven_eq : Nat.log2 7 = 2 := by
       | zero => rfl
       | succ d'' =>
         rw [h] at hlo
-        have hge8 : 8 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
+        have hge8 : 2 ^ 3 ≤ 2 ^ (d'' + 3) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega : 3 ≤ d'' + 3)
+        have h8 : 2 ^ 3 = 8 := rfl
         omega
 
 /-- Every odd n > 1 with activeWidth n ≤ 3 satisfies ThreeBlockCarrySync n -/
