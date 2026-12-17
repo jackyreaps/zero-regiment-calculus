@@ -142,12 +142,10 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
           _ ≤ 3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) :=
                 Nat.mul_le_mul_left _ (Nat.mul_le_mul h2s h2m_le_2S)
       have hExp :
-          val2 (3 * n + 1) + (cumVal2 m (syracuse n) + m - 1) =
+          val2 (3 * n + 1) + (cumVal2 m (syracuse n) + m - 1) + 1 =
             val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1 := by
         have hv1 : 1 ≤ val2 (3 * n + 1) := hs1
         have hcm : 1 ≤ cumVal2 m (syracuse n) := by omega
-        generalize hv : val2 (3 * n + 1) = v at hv1 ⊢
-        generalize hc : cumVal2 m (syracuse n) = c at hcm ⊢
         omega
       have hSwap :
           2 ^ (m + 1) * (2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) =
@@ -166,14 +164,14 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
                 rw [Nat.mul_assoc (2 ^ val2 (3 * n + 1))]
       have hPowTail :
           2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1) =
-          2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) := by
-        rw [← hExp, Nat.pow_add]
+          2 * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1)) := by
+        rw [← hExp, Nat.pow_succ', Nat.pow_add]
       have hLHS :
           2 ^ (m + 1) * (3 ^ m + 2 ^ val2 (3 * n + 1) * affineOffset m (syracuse n)) +
             2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n) + (m + 1) - 1) =
           2 ^ (m + 1) * 3 ^ m +
             2 * (2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n))) +
-            2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) := by
+            2 * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1)) := by
         rw [Nat.mul_add, hSwap, hPowTail, Nat.add_assoc]
       have hAlign :
           2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) =
@@ -191,11 +189,6 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
           2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n))) := by
         rw [← Nat.mul_add]
         exact Nat.mul_le_mul_left _ h_ih
-      have hDouble :
-          2 * (2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n))) +
-            2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n) + m - 1) ≤
-          2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
-        omega
       rw [hLHS, hRHS]
       omega
 
