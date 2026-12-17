@@ -44,9 +44,9 @@ theorem activeWidth_syracuse_le_succ (n : Nat) (hodd : n % 2 = 1) :
   have hsyr_lt : syracuse n < 2 ^ (activeWidth n + 1) := by
     rw [Nat.pow_succ]
     omega
-  unfold activeWidth
   have hlog : (syracuse n).log2 < activeWidth n + 1 :=
     (Nat.log2_lt (by omega)).2 hsyr_lt
+  unfold activeWidth at hlog ⊢
   omega
 
 /-- Iterated k-step width lift bound: activeWidth(T^k(n)) ≤ activeWidth(n) + k -/
@@ -94,8 +94,14 @@ theorem activeWidth_handoffNext_le (n : Nat) (hodd : n % 2 = 1) :
     omega
   have hmono : activeWidth (syracuseIter (handoffLen n) n) ≤
       activeWidth (syracuseIter (handoffLen n - 1) n) := by
-    unfold activeWidth
-    have hlog := Nat.log2_mono hle_prev
+    have hpos_m : 1 ≤ syracuseIter (handoffLen n) n := syracuseIter_pos (handoffLen n) n (by omega)
+    have hlt_prev : syracuseIter (handoffLen n) n <
+        2 ^ activeWidth (syracuseIter (handoffLen n - 1) n) :=
+      Nat.lt_of_le_of_lt hle_prev (activeWidth_upper_bound _)
+    have hlog : (syracuseIter (handoffLen n) n).log2 <
+        activeWidth (syracuseIter (handoffLen n - 1) n) :=
+      (Nat.log2_lt (by omega)).2 hlt_prev
+    unfold activeWidth at hlog ⊢
     omega
   have hlift := activeWidth_syracuseIter_le_add (handoffLen n - 1) n hodd
   omega
@@ -164,7 +170,7 @@ theorem stepResidualDefect_bound (x : Nat) (hodd : x % 2 = 1) :
     have heven : 3 * x + 1 = 2 * ((3 * x + 1) / 2) := by omega
     rw [heven, val2_two_mul _ (by omega)]
     omega
-  exact ⟨by omega, Nat.min_le_left 2 (val2 (3 * x + 1))⟩
+  exact ⟨Nat.le_min.mpr ⟨by omega, hv1⟩, Nat.min_le_left 2 (val2 (3 * x + 1))⟩
 
 /-- Cumulative residual debt satisfies m ≤ Δ_debt^{(m)}(x₀) ≤ 2m for every odd x₀ ≥ 1 -/
 theorem cumResidualDefect_bounds (m x : Nat) (hodd : x % 2 = 1) :
@@ -200,12 +206,11 @@ private theorem val2_four_eq_two : val2 4 = 2 := by
   simp
 
 private theorem log2_one_eq_zero : Nat.log2 1 = 0 := by
-  have hhi : 1 < 2 ^ (Nat.log2 1 + 1) := Nat.lt_log2_self
   cases h : Nat.log2 1 with
   | zero => rfl
   | succ d =>
     have hlo : 2 ^ (Nat.log2 1) ≤ 1 := Nat.log2_self_le (by decide)
-    have hlo1 : 2 ^ (d + 1) ≤ 1 := by simp [h] at hlo
+    rw [h] at hlo
     have hge2 : 2 ^ 1 ≤ 2 ^ (d + 1) := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (by omega)
     have h2 : 2 ^ 1 = 2 := rfl
     omega
@@ -256,6 +261,53 @@ def ResidualCoherenceSync (x₀ : Nat) : Prop :=
       1 ≤ k ∧
       (2 ^ (cumVal2 k x₀) - 3 ^ k) * x₀ > affineOffset k x₀
 
+/-- Helper: decoupled exponential ratio implies the affine cutoff gap -/
+private theorem affine_gap_of_exp_ratio_syn (n k : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1)
+    (hS : 2 ^ (cumVal2 k n) ≥ 2 * 3 ^ k)
+    (hCap : 2 ^ k * n ≥ 2 * 3 ^ k) :
+    (2 ^ (cumVal2 k n) - 3 ^ k) * n > affineOffset k n := by
+  have hDiff : 2 ^ (cumVal2 k n) ≤ 2 * (2 ^ (cumVal2 k n) - 3 ^ k) := by
+    omega
+  have hStep1 :
+      (2 ^ k * n) * (2 * (2 ^ (cumVal2 k n) - 3 ^ k)) =
+        2 * (2 ^ k * ((2 ^ (cumVal2 k n) - 3 ^ k) * n)) := by
+    calc
+      (2 ^ k * n) * (2 * (2 ^ (cumVal2 k n) - 3 ^ k))
+        = ((2 ^ k * n) * 2) * (2 ^ (cumVal2 k n) - 3 ^ k) := by
+            rw [← Nat.mul_assoc]
+      _ = (2 * (2 ^ k * n)) * (2 ^ (cumVal2 k n) - 3 ^ k) := by
+            rw [Nat.mul_comm (2 ^ k * n) 2]
+      _ = 2 * ((2 ^ k * n) * (2 ^ (cumVal2 k n) - 3 ^ k)) := by
+            rw [Nat.mul_assoc]
+      _ = 2 * (2 ^ k * (n * (2 ^ (cumVal2 k n) - 3 ^ k))) := by
+            rw [Nat.mul_assoc (2 ^ k) n]
+      _ = 2 * (2 ^ k * ((2 ^ (cumVal2 k n) - 3 ^ k) * n)) := by
+            rw [Nat.mul_comm n (2 ^ (cumVal2 k n) - 3 ^ k)]
+  have hMul1 :
+      (2 ^ k * n) * 2 ^ (cumVal2 k n) ≤
+        (2 ^ k * n) * (2 * (2 ^ (cumVal2 k n) - 3 ^ k)) :=
+    Nat.mul_le_mul_left (2 ^ k * n) hDiff
+  have hMul2 :
+      (2 * 3 ^ k) * 2 ^ (cumVal2 k n) ≤
+        (2 ^ k * n) * 2 ^ (cumVal2 k n) :=
+    Nat.mul_le_mul_right (2 ^ (cumVal2 k n)) hCap
+  have hStep2 :
+      (2 * 3 ^ k) * 2 ^ (cumVal2 k n) =
+        2 * (3 ^ k * 2 ^ (cumVal2 k n)) := by
+    rw [Nat.mul_assoc]
+  have hChain :
+      2 * (3 ^ k * 2 ^ (cumVal2 k n)) ≤
+        2 * (2 ^ k * ((2 ^ (cumVal2 k n) - 3 ^ k) * n)) := by
+    rw [← hStep2, ← hStep1]
+    exact Nat.le_trans hMul2 hMul1
+  have hGe : 3 ^ k * 2 ^ (cumVal2 k n) ≤ 2 ^ k * ((2 ^ (cumVal2 k n) - 3 ^ k) * n) := by
+    omega
+  have hStrict : 2 ^ k * affineOffset k n < 3 ^ k * 2 ^ (cumVal2 k n) :=
+    two_pow_mul_affineOffset_lt k n hk hodd
+  have hMulLt : 2 ^ k * affineOffset k n < 2 ^ k * ((2 ^ (cumVal2 k n) - 3 ^ k) * n) :=
+    Nat.lt_of_lt_of_le hStrict hGe
+  exact Nat.lt_of_mul_lt_mul_left hMulLt
+
 /-- Unification Bridge: `UnboundedBoundaryDebtSync` (Module 15) implies `ResidualCoherenceSync` -/
 theorem residualCoherence_of_unboundedBoundaryDebtSync (x₀ : Nat) (hodd : x₀ % 2 = 1)
     (hBound : UnboundedBoundaryDebtSync x₀) :
@@ -275,7 +327,15 @@ theorem residualCoherence_of_unboundedBoundaryDebtSync (x₀ : Nat) (hodd : x₀
         unfold activeWidth
         omega
       omega
-    have hlt : syracuseIter k x₀  1 ≤ n → n % 2 = 1 → ∃ M : Nat, syracuseIter M n = 1) x₀ ?_
+    exact Or.inr ⟨k, hk1, affine_gap_of_exp_ratio_syn x₀ k hk1 hodd hS hCap⟩
+
+/-- Every odd orbit satisfying `ResidualCoherenceSync` converges to the trivial cycle x = 1 -/
+theorem collatz_closed_of_residual_coherence
+    (hCoh : ∀ x₀ : Nat, 1 ≤ x₀ → x₀ % 2 = 1 → ResidualCoherenceSync x₀) :
+    ∀ x₀ : Nat, 1 ≤ x₀ → x₀ % 2 = 1 → ∃ M : Nat, syracuseIter M x₀ = 1 := by
+  intro x₀
+  refine Nat.strongRecOn
+    (motive := fun n => 1 ≤ n → n % 2 = 1 → ∃ M : Nat, syracuseIter M n = 1) x₀ ?_
   intro n ih hn hodd_n
   by_cases h1 : n = 1
   · subst h1
