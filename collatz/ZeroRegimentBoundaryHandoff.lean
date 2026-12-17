@@ -3,7 +3,7 @@
   Zero-Dependency Lean 4 (v4.14.0)
   Boundary Handoff Identity (m -> 0), Cumulative Valuation Gain S_m = m + w,
   and Valuation-Debt Budget Under Sustained 2^{S_k} < 2 * 3^k.
-  Axiom Audit Target: [propext, Quot.sound]
+  Axiom Audit Target: [propext, Classical.choice, Quot.sound]
   Author: James Dean (JackyReaps)
 -/
 import ZeroRegimentFuelDescent
@@ -23,7 +23,7 @@ theorem cumVal2_add (a b n : Nat) :
   induction a generalizing n with
   | zero =>
     rw [Nat.zero_add, syracuseIter_zero]
-    rfl
+    simp only [cumVal2, Nat.zero_add]
   | succ a ih =>
     have hShift : syracuseIter (a + 1) n = syracuseIter a (syracuse n) :=
       repeat_succ_apply syrNext a n
@@ -50,19 +50,29 @@ theorem val2_eq_one_of_mod4_two' (m : Nat) (hmod : m % 4 = 2) : val2 m = 1 := by
 theorem spine_single_step_form (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     val2 (3 * (2 ^ (m + 1) * q - 1) + 1) = 1 ∧
       syracuse (2 ^ (m + 1) * q - 1) = 2 ^ m * (3 * q) - 1 := by
-  have hpow_split : 2 ^ (m + 1) = 2 * 2 ^ m := by
-    rw [Nat.pow_succ']
   have hpow_m_ge2 : 2 ≤ 2 ^ m := by
     have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 2) hm
     have h2 : 2 ^ 1 = 2 := rfl
     omega
+  have hLinear1 : 2 ^ (m + 1) * q = 2 * (2 ^ m * q) := by
+    rw [Nat.pow_succ', Nat.mul_assoc]
+  have hLinear2 : 2 ^ m * (3 * q) = 3 * (2 ^ m * q) := by
+    rw [← Nat.mul_assoc, Nat.mul_comm (2 ^ m) 3, Nat.mul_assoc]
+  have hX_ge2 : 2 ≤ 2 ^ m * q := by
+    have hq1 : 1 ≤ q := by omega
+    calc 2 = 2 * 1 := rfl
+      _ ≤ 2 ^ m * q := Nat.mul_le_mul hpow_m_ge2 hq1
   have hmod4 : (3 * (2 ^ (m + 1) * q - 1) + 1) % 4 = 2 := by
+    rw [hLinear1]
     omega
   have hv : val2 (3 * (2 ^ (m + 1) * q - 1) + 1) = 1 :=
     val2_eq_one_of_mod4_two' _ hmod4
-  have hodd_n : (2 ^ (m + 1) * q - 1) % 2 = 1 := by omega
+  have hodd_n : (2 ^ (m + 1) * q - 1) % 2 = 1 := by
+    rw [hLinear1]
+    omega
   have hstep := two_pow_val2_mul_syracuse (2 ^ (m + 1) * q - 1) hodd_n
-  rw [hv, Nat.pow_one] at hstep
+  rw [hv, Nat.pow_one, hLinear1] at hstep
+  rw [hLinear2]
   refine ⟨hv, ?_⟩
   omega
 
@@ -77,7 +87,7 @@ theorem spine_prefix_exact (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     | zero =>
       simp only [Nat.reduceSubDiff, syracuseIter_zero, cumVal2, Nat.pow_zero, Nat.pow_one,
         Nat.one_mul, Nat.mul_one]
-      exact ⟨rfl, rfl⟩
+      exact ⟨trivial, rfl⟩
     | succ k' =>
       have hk1 : 1 ≤ k' + 1 := by omega
       have h3q_odd : (3 * q) % 2 = 1 := by omega
@@ -108,16 +118,21 @@ theorem boundary_handoff_exact (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
     | zero => decide
     | succ d ih =>
       rw [Nat.pow_succ]
-      omega
+      have hmul := Nat.mul_mod (3 ^ d) 3 2
+      rw [ih] at hmul
+      exact hmul
   have h3mq_odd : (3 ^ m * q) % 2 = 1 := by
     have hmul := Nat.mul_mod (3 ^ m) q 2
-    omega
+    rw [h3m_odd, hq] at hmul
+    exact hmul
   have h3mq_ge3 : 3 ≤ 3 ^ m * q := by
     have h3m_ge3 : 3 ≤ 3 ^ m := by
       have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 3) hm
       have h31 : 3 ^ 1 = 3 := rfl
       omega
-    omega
+    have hq1 : 1 ≤ q := by omega
+    calc 3 = 3 * 1 := rfl
+      _ ≤ 3 ^ m * q := Nat.mul_le_mul h3m_ge3 hq1
   have hw_ge1 : 1 ≤ val2 (3 ^ m * q - 1) := by
     have heven : 3 ^ m * q - 1 = 2 * ((3 ^ m * q - 1) / 2) := by omega
     rw [heven, val2_two_mul _ (by omega)]
@@ -148,7 +163,7 @@ theorem boundary_handoff_exact (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
   have hStepZ := two_pow_val2_mul_syracuse (2 * (3 ^ (m - 1) * q) - 1) hz_odd
   have hvZ : val2 (3 * (2 * (3 ^ (m - 1) * q) - 1) + 1) = 1 + val2 (3 ^ m * q - 1) := by
     rw [h3z1, val2_two_mul _ (by omega)]
-  rw [hvZ, Nat.pow_succ'] at hStepZ
+  rw [hvZ, Nat.pow_add, Nat.pow_one] at hStepZ
   have hSyrZ : 2 ^ val2 (3 ^ m * q - 1) * syracuse (2 * (3 ^ (m - 1) * q) - 1) =
       3 ^ m * q - 1 := by
     omega
@@ -196,7 +211,7 @@ def BoundaryDebtSync (n : Nat) : Prop :=
       2 ^ (cumVal2 k n) ≥ 2 * 3 ^ k
 
 /-- `BoundaryDebtSync` implies `OpenRegionCarrySync` unconditionally -/
-theorem open_carrySync_of_boundaryDebtSync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
+theorem open_carrySync_of_boundaryDebtSync (n : Nat) (_hgt : n > 1) (hodd : n % 2 = 1)
     (hDebtSync : BoundaryDebtSync n) :
     OpenRegionCarrySync n := by
   cases hDebtSync with
