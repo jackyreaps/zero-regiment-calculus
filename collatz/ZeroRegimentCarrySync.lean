@@ -178,6 +178,29 @@ theorem odd_of_activeWidth_le_three (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
   have h8 : 2 ^ 3 = 8 := rfl
   omega
 
+private theorem val2_of_odd (m : Nat) (hodd : m % 2 = 1) : val2 m = 0 := by
+  unfold val2
+  have hne : (m % 2 == 0) = false := by
+    cases hmod : m % 2 with
+    | zero => omega
+    | succ r => rfl
+  simp [hne]
+
+private theorem val2_of_two_mul (m : Nat) (hm : m > 0) : val2 (2 * m) = 1 + val2 m := by
+  unfold val2
+  have heq : ((2 * m) % 2 == 0) = true := by
+    have hmod : (2 * m) % 2 = 0 := Nat.mul_mod_right 2 m
+    simp [hmod]
+  have hdiv : (2 * m) / 2 = m := Nat.mul_div_right m (by decide)
+  simp [heq, hdiv]
+
+private theorem activeWidth_zero_eq : activeWidth 0 = 0 := by
+  unfold activeWidth; simp
+
+private theorem activeWidth_succ_eq (m : Nat) :
+    activeWidth (m + 1) = activeWidth ((m + 1) / 2) + 1 := by
+  unfold activeWidth; simp
+
 /-- Every odd n > 1 with activeWidth n ≤ 3 satisfies ThreeBlockCarrySync n -/
 theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
     (hw : activeWidth n ≤ 3) :
@@ -185,27 +208,48 @@ theorem base_shells_carrySync (n : Nat) (hgt : n > 1) (hodd : n % 2 = 1)
   rcases odd_of_activeWidth_le_three n hgt hodd hw with rfl | rfl | rfl
   · -- Case n = 3: witness k = 2
     refine ⟨2, by omega, ?_, ?_⟩
-    · have hw3 : activeWidth 3 = 2 := by
-        simp only [activeWidth]
-        decide
-      omega
-    · simp only [cumVal2, affineOffset, syracuse, syrNext, val2]
+    · simp only [activeWidth_succ_eq, activeWidth_zero_eq]
+      decide
+    · have hv10 : val2 10 = 1 := by
+        rw [show (10 : Nat) = 2 * 5 from rfl, val2_of_two_mul 5 (by decide), val2_of_odd 5 (by decide)]
+      have hv16 : val2 16 = 4 := by
+        rw [show (16 : Nat) = 2 * 8 from rfl, val2_of_two_mul 8 (by decide),
+            show (8 : Nat) = 2 * 4 from rfl, val2_of_two_mul 4 (by decide),
+            show (4 : Nat) = 2 * 2 from rfl, val2_of_two_mul 2 (by decide),
+            show (2 : Nat) = 2 * 1 from rfl, val2_of_two_mul 1 (by decide),
+            val2_of_odd 1 (by decide)]
+      simp only [cumVal2, affineOffset, syracuse, syrNext, hv10, hv16]
       decide
   · -- Case n = 5: witness k = 1
     refine ⟨1, by omega, ?_, ?_⟩
-    · have hw5 : activeWidth 5 = 3 := by
-        simp only [activeWidth]
-        decide
-      omega
-    · simp only [cumVal2, affineOffset, syracuse, syrNext, val2]
+    · simp only [activeWidth_succ_eq, activeWidth_zero_eq]
       decide
-  · -- Case n = 7: witness k = 4
+    · have hv16 : val2 16 = 4 := by
+        rw [show (16 : Nat) = 2 * 8 from rfl, val2_of_two_mul 8 (by decide),
+            show (8 : Nat) = 2 * 4 from rfl, val2_of_two_mul 4 (by decide),
+            show (4 : Nat) = 2 * 2 from rfl, val2_of_two_mul 2 (by decide),
+            show (2 : Nat) = 2 * 1 from rfl, val2_of_two_mul 1 (by decide),
+            val2_of_odd 1 (by decide)]
+      simp only [cumVal2, affineOffset, syracuse, syrNext, hv16]
+      decide
+  · -- Case n = 7: witness k = 4 (7 -> 11 -> 17 -> 13 -> 5)
     refine ⟨4, by omega, ?_, ?_⟩
-    · have hw7 : activeWidth 7 = 3 := by
-        simp only [activeWidth]
-        decide
-      omega
-    · simp only [cumVal2, affineOffset, syracuse, syrNext, val2]
+    · simp only [activeWidth_succ_eq, activeWidth_zero_eq]
+      decide
+    · have hv22 : val2 22 = 1 := by
+        rw [show (22 : Nat) = 2 * 11 from rfl, val2_of_two_mul 11 (by decide), val2_of_odd 11 (by decide)]
+      have hv34 : val2 34 = 1 := by
+        rw [show (34 : Nat) = 2 * 17 from rfl, val2_of_two_mul 17 (by decide), val2_of_odd 17 (by decide)]
+      have hv52 : val2 52 = 2 := by
+        rw [show (52 : Nat) = 2 * 26 from rfl, val2_of_two_mul 26 (by decide),
+            show (26 : Nat) = 2 * 13 from rfl, val2_of_two_mul 13 (by decide),
+            val2_of_odd 13 (by decide)]
+      have hv40 : val2 40 = 3 := by
+        rw [show (40 : Nat) = 2 * 20 from rfl, val2_of_two_mul 20 (by decide),
+            show (20 : Nat) = 2 * 10 from rfl, val2_of_two_mul 10 (by decide),
+            show (10 : Nat) = 2 * 5 from rfl, val2_of_two_mul 5 (by decide),
+            val2_of_odd 5 (by decide)]
+      simp only [cumVal2, affineOffset, syracuse, syrNext, hv22, hv34, hv52, hv40]
       decide
 
 /-! ### Section 4: Reduction to Open-Region Carry Synchronization (d ≥ 4) -/
