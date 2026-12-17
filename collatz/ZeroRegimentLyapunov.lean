@@ -64,8 +64,7 @@ theorem activeCarryDebt_spec (n : Nat) :
 theorem activeCarryDebt_lt_three (n : Nat) :
     (3 * n + 1) / 2 ^ (activeWidth n) ≤ 2 := by
   have hTop : n < 2 ^ (activeWidth n) := lt_pow_log2_succ_self n
-  have hPos : 0 < 2 ^ (activeWidth n) := Nat.pow_pos (by decide : 0 < 2)
-  have hMul : 3 * n + 1 < 3 * 2 ^ (activeWidth n) := by omega
+  have hMul : 3 * n + 1 < 2 ^ (activeWidth n) * 3 := by omega
   exact Nat.lt_succ_iff.mp (Nat.div_lt_of_lt_mul hMul)
 
 /-- Theorem 1.1c: Active bit-width evolution under one Syracuse pass -/
@@ -77,7 +76,6 @@ theorem activeWidth_step_bound (n n' s : Nat) (hn : 1 ≤ n) (hn' : 1 ≤ n')
   have hHigh : 3 * n + 1 < 2 ^ (activeWidth n + 2) := by
     have hPow4 : 2 ^ (activeWidth n + 2) = 4 * 2 ^ (activeWidth n) := by
       rw [Nat.pow_add, Nat.mul_comm]
-      rfl
     have hPos : 1 ≤ 2 ^ (activeWidth n) := Nat.pow_pos (by decide : 0 < 2)
     omega
   have hPow : 2 ^ (Nat.log2 n' + s) < 2 ^ (activeWidth n + 2) := by
@@ -139,6 +137,7 @@ theorem val2_three_mul (m : Nat) : val2 (3 * m) = val2 m := by
       have hRhs : val2 (k + 1) = 1 + val2 ((k + 1) / 2) := by
         rw [h1Eq, val2_two_mul _ hPos]
       rw [h3Eq, val2_two_mul _ h3Pos, ih ((k + 1) / 2) (by omega), ← hRhs]
+      simp [Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
     · have h1Odd : (k + 1) % 2 = 1 := by omega
       have h3Odd : (3 * (k + 1)) % 2 = 1 := by omega
       rw [val2_of_odd _ h3Odd, val2_of_odd _ h1Odd]
@@ -245,7 +244,6 @@ theorem val2_succ_eq2_iff_mod8_3 (m : Nat) (hodd : m % 2 = 1) :
     have hEq2 : (m + 1) / 2 = 2 * ((m + 1) / 4) := by omega
     rw [hEq1, val2_two_mul _ (by omega), hEq2, val2_two_mul _ (by omega),
         val2_of_odd _ (by omega)]
-
 /-- Helper: Nat.repeat shifts one step inward -/
 theorem repeat_succ_apply (f : Nat → Nat) (k x : Nat) :
     Nat.repeat f (k + 1) x = Nat.repeat f k (f x) := by
