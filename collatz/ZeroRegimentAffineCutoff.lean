@@ -92,6 +92,7 @@ theorem syracuseIter_affine_identity (k n : Nat) (hodd : n % 2 = 1) :
             rw [Nat.mul_one, ← Nat.mul_assoc, ← Nat.pow_succ]
       _ = 3 ^ (k + 1) * n + (3 ^ k + 2 ^ val2 (3 * n + 1) * affineOffset k (syracuse n)) := by
             rw [Nat.add_assoc]
+
 /-! ### Section 3: Corollary 2 — Congruence Lock -/
 
 theorem affine_congruence_lock (k n : Nat) (hodd : n % 2 = 1) :
@@ -138,7 +139,7 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
         calc
           2 ^ (m + 1) * 3 ^ m
             = 3 ^ m * (2 * 2 ^ m) := by
-                rw [Nat.pow_succ, Nat.mul_comm (2 ^ m) 2, Nat.mul_comm]
+                rw [Nat.pow_succ', Nat.mul_comm]
           _ ≤ 3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) :=
                 Nat.mul_le_mul_left _ (Nat.mul_le_mul h2s h2m_le_2S)
       have hExp :
@@ -181,7 +182,7 @@ theorem two_pow_mul_affineOffset_strengthened (k n : Nat) (hk : k ≥ 1) (hodd :
           3 ^ (m + 1) * 2 ^ (val2 (3 * n + 1) + cumVal2 m (syracuse n)) =
           3 ^ m * (2 ^ val2 (3 * n + 1) * 2 ^ (cumVal2 m (syracuse n))) +
             2 * (2 ^ val2 (3 * n + 1) * (3 ^ m * 2 ^ (cumVal2 m (syracuse n)))) := by
-        rw [Nat.pow_succ, Nat.pow_add, hAlign]
+        rw [Nat.pow_succ', Nat.pow_add, Nat.mul_assoc, hAlign]
         omega
       have hScaleDist :
           2 ^ val2 (3 * n + 1) * (2 ^ m * affineOffset m (syracuse n)) +
@@ -198,6 +199,8 @@ theorem two_pow_mul_affineOffset_lt (k n : Nat) (hk : k ≥ 1) (hodd : n % 2 = 1
   have h := two_pow_mul_affineOffset_strengthened k n hk hodd
   have hpos : 0 < 2 ^ (cumVal2 k n + k - 1) := Nat.pow_pos (by decide : 0 < 2)
   omega
+
+
 /-! ### Section 5: Theorem 4 — Shell-Capacity Cutoff Descent -/
 
 theorem shell_cutoff_descent (n k : Nat) (hodd : n % 2 = 1)
