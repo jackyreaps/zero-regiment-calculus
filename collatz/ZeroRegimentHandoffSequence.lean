@@ -197,7 +197,7 @@ theorem iterated_handoff_cumVal2 (r n : Nat) (hodd : n % 2 = 1) :
   induction r generalizing n with
   | zero =>
     simp only [handoffIter, handoffSteps, handoffSurplus, syracuseIter_zero, cumVal2]
-    exact ⟨hodd, rfl, Nat.le_refl 0, Nat.le_refl 0, rfl⟩
+    exact ⟨hodd, trivial, Nat.le_refl 0, Nat.le_refl 0, trivial⟩
   | succ r ih =>
     have ⟨hodd1, hm1, hw1, _, hcum1⟩ := handoffNext_step_props n hodd
     have ⟨hoddr, hiterr, hstepr, hsurpr, hcumr⟩ := ih (handoffNext n) hodd1
@@ -210,7 +210,7 @@ theorem iterated_handoff_cumVal2 (r n : Nat) (hodd : n % 2 = 1) :
         cumVal2 (handoffLen n) n + cumVal2 (handoffSteps r (handoffNext n)) (handoffNext n) :=
       cumVal2_add (handoffLen n) (handoffSteps r (handoffNext n)) n
     rw [hIterCat, hCumCat, hcum1, hcumr, hiterr]
-    exact ⟨hoddr, rfl, by omega, by omega, by omega⟩
+    exact ⟨hoddr, trivial, by omega, by omega, by omega⟩
 
 /-! ### Section 3: Mod-4 Reservoir Transition & Spine-Length Coupling -/
 
@@ -218,32 +218,43 @@ theorem iterated_handoff_cumVal2 (r n : Nat) (hodd : n % 2 = 1) :
 theorem handoffReservoir_succ_eq (n : Nat) (hodd : n % 2 = 1) :
     2 ^ handoffDrop n * (handoffNext n + 1) =
       3 ^ handoffLen n * handoffReservoir n + 2 ^ handoffDrop n - 1 := by
-  have ⟨_, _, hw1, hstep, _⟩ := handoffNext_step_props n hodd
-  have h2w : 1 ≤ 2 ^ handoffDrop n := Nat.one_le_pow _ 2 (by decide)
+  have ⟨_, _, _, hstep, _⟩ := handoffNext_step_props n hodd
+  have h2w : 1 ≤ 2 ^ handoffDrop n := Nat.pow_pos (by decide : 0 < 2)
   rw [Nat.mul_add, Nat.mul_one, hstep]
   omega
+
+private theorem three_pow_odd_nat (m : Nat) : (3 ^ m) % 2 = 1 := by
+  induction m with
+  | zero => decide
+  | succ d ih =>
+    rw [Nat.pow_succ]
+    have hmul := Nat.mul_mod (3 ^ d) 3 2
+    rw [ih] at hmul
+    exact hmul
+
+private theorem three_pow_mul_odd_props (m q : Nat) (hm : 1 ≤ m) (hq : q % 2 = 1) :
+    (3 ^ m * q) % 2 = 1 ∧ 3 ≤ 3 ^ m * q := by
+  have h3m_odd : (3 ^ m) % 2 = 1 := three_pow_odd_nat m
+  have hprod_odd : (3 ^ m * q) % 2 = 1 := by
+    have hmul := Nat.mul_mod (3 ^ m) q 2
+    rw [h3m_odd, hq] at hmul
+    exact hmul
+  have h3m_ge3 : 3 ≤ 3 ^ m := by
+    have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 3) hm
+    have h31 : 3 ^ 1 = 3 := rfl
+    omega
+  have hq1 : 1 ≤ q := by omega
+  have hprod_ge3 : 3 ≤ 3 ^ m * q := by
+    calc 3 = 3 * 1 := rfl
+      _ ≤ 3 ^ m * q := Nat.mul_le_mul h3m_ge3 hq1
+  exact ⟨hprod_odd, hprod_ge3⟩
 
 /-- Minimal drop (w_i = 1) iff 3^{m_i} * q_i ≡ 3 (mod 4), giving next state T^{m_i}(n) = (3^{m_i} * q_i - 1) / 2 -/
 theorem handoffDrop_eq_one_iff (n : Nat) (hodd : n % 2 = 1) :
     handoffDrop n = 1 ↔
       (3 ^ handoffLen n * handoffReservoir n) % 4 = 3 := by
   have ⟨hm1, hq_odd, _⟩ := odd_decomp_handoff n hodd
-  have h3m_odd : (3 ^ handoffLen n) % 2 = 1 := by
-    generalize handoffLen n = m
-    induction m with
-    | zero => decide
-    | succ d ih =>
-      rw [Nat.pow_succ]
-      omega
-  have hprod_odd : (3 ^ handoffLen n * handoffReservoir n) % 2 = 1 := by
-    have hmul := Nat.mul_mod (3 ^ handoffLen n) (handoffReservoir n) 2
-    omega
-  have hprod_ge3 : 3 ≤ 3 ^ handoffLen n * handoffReservoir n := by
-    have h3m_ge3 : 3 ≤ 3 ^ handoffLen n := by
-      have h1 := Nat.pow_le_pow_right (by decide : 1 ≤ 3) hm1
-      have h31 : 3 ^ 1 = 3 := rfl
-      omega
-    omega
+  have ⟨hprod_odd, hprod_ge3⟩ := three_pow_mul_odd_props (handoffLen n) (handoffReservoir n) hm1 hq_odd
   unfold handoffDrop
   constructor
   · intro hw1
@@ -267,16 +278,7 @@ theorem handoffDrop_ge_two_iff (n : Nat) (hodd : n % 2 = 1) :
       (3 ^ handoffLen n * handoffReservoir n) % 4 = 1 := by
   have ⟨_, _, hw1, _, _⟩ := handoffNext_step_props n hodd
   have ⟨hm1, hq_odd, _⟩ := odd_decomp_handoff n hodd
-  have h3m_odd : (3 ^ handoffLen n) % 2 = 1 := by
-    generalize handoffLen n = m
-    induction m with
-    | zero => decide
-    | succ d ih =>
-      rw [Nat.pow_succ]
-      omega
-  have hprod_odd : (3 ^ handoffLen n * handoffReservoir n) % 2 = 1 := by
-    have hmul := Nat.mul_mod (3 ^ handoffLen n) (handoffReservoir n) 2
-    omega
+  have ⟨hprod_odd, _⟩ := three_pow_mul_odd_props (handoffLen n) (handoffReservoir n) hm1 hq_odd
   have hiff1 := handoffDrop_eq_one_iff n hodd
   omega
 
@@ -291,7 +293,7 @@ theorem handoffLen_succ_of_drop_one (n : Nat) (hodd : n % 2 = 1)
   rw [hw1, Nat.pow_one] at hstep
   have h2next : 2 * (handoffNext n + 1) = 3 ^ handoffLen n * handoffReservoir n + 1 := by
     omega
-  unfold handoffLen
+  conv_lhs => unfold handoffLen
   have hv := val2_two_mul (handoffNext n + 1) (by omega)
   rw [← h2next] at hv
   omega
@@ -303,4 +305,3 @@ theorem handoffLen_succ_of_drop_one (n : Nat) (hodd : n % 2 = 1)
 #print axioms handoffLen_succ_of_drop_one
 
 end ZeroRegimentHandoffSequence
-
