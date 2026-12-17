@@ -47,6 +47,7 @@ jobs:
         run: |
           set -uo pipefail
           export LEAN_PATH="$(pwd):$(pwd)/collatz"
+          echo "LEAN_PATH=$LEAN_PATH"
           status=0
           {
             for target in \
