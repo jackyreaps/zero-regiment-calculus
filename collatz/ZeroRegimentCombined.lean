@@ -210,6 +210,20 @@ def screwStep (s : ScrewState) : ScrewState :=
     cumVal  := s.cumVal + v
     steps   := s.steps + 1 }
 
+/-- Right-step recurrence for `cumVal2` proved directly by induction on `k` -/
+private theorem cumVal2_succ_right (k x₀ : Nat) :
+    cumVal2 (k + 1) x₀ = cumVal2 k x₀ + val2 (3 * syracuseIter k x₀ + 1) := by
+  induction k generalizing x₀ with
+  | zero =>
+    simp [cumVal2, syracuseIter]
+  | succ k ih =>
+    have hshift : syracuseIter (k + 1) x₀ = syracuseIter k (syracuse x₀) :=
+      repeat_succ_apply syrNext k x₀
+    change val2 (3 * x₀ + 1) + cumVal2 (k + 1) (syracuse x₀) =
+      (val2 (3 * x₀ + 1) + cumVal2 k (syracuse x₀)) + val2 (3 * syracuseIter (k + 1) x₀ + 1)
+    rw [ih (syracuse x₀), hshift]
+    omega
+
 /-- Single-step preservation of `ScrewStateSynchronized` under `screwStep` -/
 theorem screwStep_preserves_sync (x₀ : Nat) (s : ScrewState)
     (hsync : ScrewStateSynchronized x₀ s) :
@@ -220,8 +234,7 @@ theorem screwStep_preserves_sync (x₀ : Nat) (s : ScrewState)
     rw [hval, Nat.add_comm s.steps 1, syracuseIter_add 1 s.steps x₀]
     rfl
   · dsimp [screwStep]
-    rw [hcum, hval]
-    rfl
+    rw [hcum, hval, cumVal2_succ_right s.steps x₀]
   · dsimp [screwStep]
     omega
 
@@ -272,12 +285,15 @@ theorem screwCycle_valuation_surplus_of_drift
   generalize hk_def : 45 * m = k at hd ⊢
   generalize hs_def : iterScrew screwStep k (initScrewState x₀) = s at hd ⊢
   obtain ⟨hsync, hsteps_eq, hcum_ge, h6⟩ := hd
+  have hcum_k : s.cumVal = cumVal2 k x₀ := by
+    rw [← hsteps_eq]
+    exact hsync.2.1
   have hk_ge : activeWidth x₀ ≤ k := by omega
   have hm1 : 1 ≤ m := by omega
   have hlin : 8 * k + 5 ≤ 5 * s.cumVal := by
     rw [← hk_def]
     exact linear_surplus_of_multiCycle m s.cumVal hm1 hcum_ge
-  exact ⟨k, s, hk_ge, hsteps_eq, hsync.2.1, h6, exp_surplus_of_linear_valuation k s.cumVal hlin⟩
+  exact ⟨k, s, hk_ge, hsteps_eq, hcum_k, h6, exp_surplus_of_linear_valuation k s.cumVal hlin⟩
 
 /-! ### Section 5 – Lemmas B & C + Specialized Concentric Closure (sorry-free) -/
 
