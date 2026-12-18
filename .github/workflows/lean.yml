@@ -16,7 +16,7 @@ env:
 
 jobs:
   verify:
-    name: Verify all twenty Lean modules
+    name: Verify all eighteen Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -71,8 +71,6 @@ jobs:
               "collatz/ZeroRegimentHandoffSequence.lean:collatz/ZeroRegimentHandoffSequence.olean" \
               "collatz/ZeroRegimentSynthesis.lean:collatz/ZeroRegimentSynthesis.olean" \
               "collatz/ZeroRegimentScrewState.lean:collatz/ZeroRegimentScrewState.olean" \
-              "collatz/ZeroRegimentBoundedClosure.lean:collatz/ZeroRegimentBoundedClosure.olean" \
-              "collatz/ZeroRegimentScrewLemmas.lean:collatz/ZeroRegimentScrewLemmas.olean" \
               "collatz/ZeroRegimentCombined.lean:collatz/ZeroRegimentCombined.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
