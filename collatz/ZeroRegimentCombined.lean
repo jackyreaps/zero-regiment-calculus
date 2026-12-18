@@ -215,7 +215,7 @@ private theorem cumVal2_succ_right (k x₀ : Nat) :
     cumVal2 (k + 1) x₀ = cumVal2 k x₀ + val2 (3 * syracuseIter k x₀ + 1) := by
   induction k generalizing x₀ with
   | zero =>
-    simp [cumVal2, syracuseIter]
+    rfl
   | succ k ih =>
     have hshift : syracuseIter (k + 1) x₀ = syracuseIter k (syracuse x₀) :=
       repeat_succ_apply syrNext k x₀
