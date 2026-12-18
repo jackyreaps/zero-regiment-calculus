@@ -16,7 +16,7 @@ env:
 
 jobs:
   verify:
-    name: Verify all sixteen Lean modules
+    name: Verify all seventeen Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,7 +32,7 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://githubusercontent.com \
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
@@ -69,7 +69,8 @@ jobs:
               "collatz/ZeroRegimentFuelDescent.lean:collatz/ZeroRegimentFuelDescent.olean" \
               "collatz/ZeroRegimentBoundaryHandoff.lean:collatz/ZeroRegimentBoundaryHandoff.olean" \
               "collatz/ZeroRegimentHandoffSequence.lean:collatz/ZeroRegimentHandoffSequence.olean" \
-              "collatz/ZeroRegimentSynthesis.lean:collatz/ZeroRegimentSynthesis.olean"; do
+              "collatz/ZeroRegimentSynthesis.lean:collatz/ZeroRegimentSynthesis.olean" \
+              "collatz/ZeroRegimentScrewState.lean:collatz/ZeroRegimentScrewState.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
@@ -80,7 +81,7 @@ jobs:
             exit $status
           } 2>&1 | tee lean_output.txt
 
-      - name: Fail on `sorry` or non-standard axioms
+      - name: Fail on sorry or non-standard axioms
         if: always()
         run: |
           echo "=== Lean output ==="
