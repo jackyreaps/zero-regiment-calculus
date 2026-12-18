@@ -42,15 +42,17 @@ constraintScaleRegime x = 9 ↔ 3 ≤ val2 (3 * x + 1) := by
 unfold constraintScaleRegime
 constructor
 · intro h9
-have hmod5 : x % 8 = 5 := by
-split at h9
-· assumption
-· split at h9 <;> omega
-exact pin_5mod8_val2_ge3 x hmod5
-· intro hv3
-have hmod5 : x % 8 = 5 := by
 by_cases h5 : x % 8 = 5
-· exact h5
+· have heq : 3 * x + 1 = 8 * ((3 * x + 1) / 8) := by omega
+have hpos : 1 ≤ (3 * x + 1) / 8 := by omega
+rw [heq, val2_eight_mul _ hpos]
+omega
+· by_cases h1 : x % 8 = 1
+· simp [h5, h1] at h9
+· simp [h5, h1] at h9
+· intro hv3
+by_cases h5 : x % 8 = 5
+· simp [h5]
 · by_cases h1 : x % 8 = 1
 · have hv2 : val2 (3 * x + 1) = 2 := by
 have heq : 3 * x + 1 = 4 * ((3 * x + 1) / 4) := by omega
@@ -61,20 +63,19 @@ omega
 have hmod4 : (3 * x + 1) % 4 = 2 := by omega
 exact val2_eq_one_of_mod4_two' _ hmod4
 omega
-simp [hmod5]
 /-! ### Section 2: Orthogonal Twin-Head State Tuple (Geometric Manifold + Variational FEP) -/
 /-- Orthogonal Twin-Head residual state pairing:
 - Geometric Manifold Head (pinIdx, torsionAcc, screwPhase)
 - Variational / FEP Reduction Head (debt, cumVal, lockResolutions) -/
 structure TwinHeadScrewState where
-val             : Nat   -- Current odd state T^k(x₀)
-debt            : Nat   -- Variational head: cumulative drum residual debt Δ_debt^{(k)}(x₀)
-cumVal          : Nat   -- Variational head: uncapped cumulative 2-adic valuation S_k(x₀)
-lockResolutions : Nat   -- Count of 7-8 -> 9 complete 7/7 lock firings (ν₂ ≥ 3)
-pinIdx          : Nat   -- Geometric head: active 5-pin orientation index ∈ {0..4}
-torsionAcc      : Nat   -- Geometric head: cumulative 3-5 pentagram torsion mod 15
-screwPhase      : Nat   -- Coupled screw phase mod 45 (9 * 5)
-chirality       : Nat   -- Fixed chiral cascade handedness ∈ {0, 1}
+val             : Nat
+debt            : Nat
+cumVal          : Nat
+lockResolutions : Nat
+pinIdx          : Nat
+torsionAcc      : Nat
+screwPhase      : Nat
+chirality       : Nat
 /-- Initial Twin-Head screw state for an odd integer x₀ ≥ 1 -/
 def initTwinHeadState (x₀ : Nat) : TwinHeadScrewState where
 val             := x₀
@@ -106,6 +107,7 @@ chirality       := st.chirality }
 /-- k-step iterated Twin-Head trajectory -/
 def twinHeadIter : Nat → TwinHeadScrewState → TwinHeadScrewState
 | 0, st => st
+| k + 1, st => twinHeadIter k (twinHeadStep st)
 /-! ### Section 3: Exact Twin-Head Synchronization & Valuation Invariants -/
 /-- Every 7-8 -> 9 lock resolution step injects at least 3 units of uncapped 2-adic valuation -/
 theorem twinHeadStep_lock9_val2_gain (st : TwinHeadScrewState)
@@ -115,8 +117,8 @@ st.cumVal + 3 ≤ (twinHeadStep st).cumVal := by
 have hv3 : 3 ≤ val2 (3 * st.val + 1) :=
 (lockScaleNine_iff_val2_ge_three st.val hodd).mp hlock
 unfold twinHeadStep
-simp only [hlock, ite_true]
-exact ⟨rfl, by omega⟩
+simp [hlock]
+omega
 /-- Every odd step advances the coupled 45-cell screw phase non-stationarily -/
 theorem twinHeadStep_screwPhase_nonstationary (st : TwinHeadScrewState)
 (hodd : st.val % 2 = 1) (hph : st.screwPhase < screwCyclePeriod) :
@@ -197,4 +199,3 @@ collatz_closed_of_residual_coherence
 #print axioms residualCoherence_of_twinHeadLockSync
 #print axioms collatz_closed_of_twinHeadLockSync
 end ZeroRegimentScrewState
-| k + 1, st => twinHeadIter k (twinHeadStep st)
