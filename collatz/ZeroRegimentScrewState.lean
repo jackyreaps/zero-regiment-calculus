@@ -132,17 +132,19 @@ theorem twinHeadStep_lock9_val2_gain (st : TwinHeadScrewState)
     st.cumVal + 3 ≤ (twinHeadStep st).cumVal := by
   have hv3 : 3 ≤ val2 (3 * st.val + 1) :=
     (lockScaleNine_iff_val2_ge_three st.val hodd).mp hlock
-  unfold twinHeadStep
-  simp only [hlock, ↓reduceIte]
-  omega
+  refine ⟨?, ?⟩
+  · unfold twinHeadStep
+    simp [hlock]
+  · unfold twinHeadStep
+    dsimp only
+    omega
 
 /-- Every odd step advances the coupled 45-cell screw phase non-stationarily -/
 theorem twinHeadStep_screwPhase_nonstationary (st : TwinHeadScrewState)
-    (hodd : st.val % 2 = 1) (hph : st.screwPhase < screwCyclePeriod) :
+    (hodd : st.val % 2 = 1) (_hph : st.screwPhase < screwCyclePeriod) :
     (twinHeadStep st).screwPhase ≠ st.screwPhase := by
-  have ⟨hd1, hd2⟩ := stepResidualDefect_bound st.val hodd
   unfold twinHeadStep screwCyclePeriod nineConstraintLockScale numOrientationPins at *
-  dsimp only
+  have ⟨hd1, hd2⟩ := stepResidualDefect_bound st.val hodd
   omega
 
 private theorem twinHeadIter_tracks_aux (m : Nat) (s : TwinHeadScrewState) :
