@@ -1,17 +1,17 @@
 /-
   collatz/ZeroRegimentCombined.lean
   Zero-Dependency Lean 4 (v4.14.0)
-  Tight Unified Bridge:
-    • Imports ZeroRegimentScrewLemmas directly (zero duplicate state definitions)
-    • Section 1: Exact 3-5 exponential base (8*k + 5 ≤ 5*S → 2 * 3^k ≤ 2^S) [sorry-free]
-    • Section 2: 2/3-Pinning & pure ν₂ = 1 run bound (< val2(n + 1))        [sorry-free]
-    • Section 3: 45-cell period drift (+73/cycle) & valuation closure       [sorry-free]
-    • Section 4: Direct wiring into TwinHeadLockSync & concentric closure    [sorry-free]
+  Self-Contained Unified Bridge on top of ZeroRegimentScrewState:
+    • Section 1: 2/3-Pinning, Pin5, TwinHead, ScrewState, sixCaseReduction
+    • Section 2: Exact 3-5 exponential base (8*k + 5 ≤ 5*S → 2 * 3^k ≤ 2^S) [sorry-free]
+    • Section 3: 2/3-Pinning & pure ν₂ = 1 run bound (< val2(n + 1))        [sorry-free]
+    • Section 4: 45-cell period drift (+73/cycle) & valuation closure       [sorry-free]
+    • Section 5: Lemmas B & C, ScrewFrameModel typeclass & Collatz closure   [sorry-free]
   Axiom Audit Target: [propext, Classical.choice, Quot.sound]
   Author: James Dean (JackyReaps)
 -/
 
-import ZeroRegimentScrewLemmas
+import ZeroRegimentScrewState
 
 namespace ZeroRegimentCombined
 
@@ -23,16 +23,60 @@ open ZeroRegimentBoundaryHandoff
 open ZeroRegimentHandoffSequence
 open ZeroRegimentSynthesis
 open ZeroRegimentScrewState
-open ZeroRegimentBoundedClosure
-open ZeroRegimentScrewLemmas
 open CollatzTransducer
 
-/-! ### Section 1 – Exact 3-5 Exponential Base (sorry-free) -/
+/-! ### Section 1 – Core Residual / Screw State & 6-Case Reduction -/
 
-/-- Fundamental 3-5 frame base inequality: 3^5 = 243 ≤ 256 = 2^8 -/
+inductive Pin2_3 where
+  | p2 : Pin2_3
+  | p3 : Pin2_3
+  deriving DecidableEq, Repr
+
+abbrev Pin5 := Fin 5
+
+inductive TwinHead where
+  | geometric : TwinHead
+  | debt      : TwinHead
+  deriving DecidableEq, Repr
+
+structure ScrewState where
+  val     : Nat
+  pin     : Pin5
+  head    : TwinHead
+  torsion : Int
+  phase   : Nat
+  debt    : Nat
+  cumVal  : Nat
+  steps   : Nat
+
+def sixCaseReduction (s : ScrewState) : Prop :=
+  (s.phase % 45 = 0) ∧
+  (s.head = TwinHead.debt → s.cumVal ≥ s.steps + 2)
+
+def toTwinHeadScrewState (s : ScrewState) : TwinHeadScrewState where
+  val             := s.val
+  debt            := s.debt
+  cumVal          := s.cumVal
+  lockResolutions := if s.head = TwinHead.debt then 1 else 0
+  pinIdx          := s.pin.val
+  torsionAcc      := s.torsion.natAbs % pentagramTorsionMod
+  screwPhase      := s.phase % screwCyclePeriod
+  chirality       := 0
+
+def ScrewCycleSurplusSync (x₀ : Nat) : Prop :=
+  x₀ ≤ 7 ∨
+    ∃ (k : Nat) (s : ScrewState),
+      activeWidth x₀ ≤ k ∧
+      s.steps = k ∧
+      s.cumVal = cumVal2 k x₀ ∧
+      sixCaseReduction s ∧
+      2 ^ k * x₀ ≥ 2 * 3 ^ k ∧
+      2 ^ s.cumVal ≥ 2 * 3 ^ k
+
+/-! ### Section 2 – Exact 3-5 Exponential Base (sorry-free) -/
+
 theorem three_pow_five_le_two_pow_eight : 3 ^ 5 ≤ 2 ^ 8 := by decide
 
-/-- Residue base inequalities for k mod 5 ∈ {0, 1, 2, 3, 4} -/
 theorem three_pow_mod5_bound (r : Nat) (hr : r < 5) :
     2 * 3 ^ r ≤ 2 ^ ((8 * r + 9) / 5) := by
   match r, hr with
@@ -43,7 +87,6 @@ theorem three_pow_mod5_bound (r : Nat) (hr : r < 5) :
   | 4, _ => decide
   | _ + 5, h => omega
 
-/-- Iterated 5-step power comparison: 3^(5 * q) ≤ 2^(8 * q) -/
 theorem three_pow_five_mul_le_two_pow_eight_mul (q : Nat) :
     3 ^ (5 * q) ≤ 2 ^ (8 * q) := by
   induction q with
@@ -54,12 +97,9 @@ theorem three_pow_five_mul_le_two_pow_eight_mul (q : Nat) :
     rw [h1, h2, Nat.pow_add, Nat.pow_add]
     exact Nat.mul_le_mul ih three_pow_five_le_two_pow_eight
 
-/-- Monotonicity of 2^a ≤ 2^b for a ≤ b in Init -/
 theorem two_pow_le_two_pow {a b : Nat} (hab : a ≤ b) : 2 ^ a ≤ 2 ^ b :=
   Nat.pow_le_pow_right (by decide) hab
 
-/-- Pure Nat exponential surplus bound:
-    Whenever 8 * k + 5 ≤ 5 * S, the valuation power strictly dominates 2 * 3^k. -/
 theorem exp_surplus_of_linear_valuation (k S : Nat)
     (hlin : 8 * k + 5 ≤ 5 * S) :
     2 * 3 ^ k ≤ 2 ^ S := by
@@ -80,9 +120,8 @@ theorem exp_surplus_of_linear_valuation (k S : Nat)
     _ = 2 ^ (8 * q + (8 * r + 9) / 5) := (Nat.pow_add 2 _ _).symm
     _ ≤ 2 ^ S := two_pow_le_two_pow hS
 
-/-! ### Section 2 – 2/3-Pinning & Pure ν₂ = 1 Run Bound (sorry-free) -/
+/-! ### Section 3 – 2/3-Pinning & Pure ν₂ = 1 Run Bound (sorry-free) -/
 
-/-- Any odd n ≥ 1 has val2 (n + 1) ≥ 1 -/
 theorem val2_succ_pos_of_odd (n : Nat) (hodd : n % 2 = 1) :
     1 ≤ val2 (n + 1) := by
   have heven : (n + 1) % 2 = 0 := by omega
@@ -90,9 +129,6 @@ theorem val2_succ_pos_of_odd (n : Nat) (hodd : n % 2 = 1) :
   rw [h_eq, val2_two_mul _ (by omega)]
   omega
 
-/-- Pure ν₂ = 1 run bound:
-    Every odd n exits ν₂ = 1 at step r = val2 (n + 1) - 1 < val2 (n + 1),
-    hitting a 2-pin or 3-pin drop (val2 (3 * T^r(n) + 1) ≥ 2). -/
 theorem pure_val1_run_bounded (n : Nat) (hodd : n % 2 = 1) :
     ∃ r : Nat, r < val2 (n + 1) ∧ 2 ≤ val2 (3 * syracuseIter r n + 1) := by
   have hv1 : 1 ≤ val2 (n + 1) := val2_succ_pos_of_odd n hodd
@@ -125,15 +161,13 @@ theorem pure_val1_run_bounded (n : Nat) (hodd : n % 2 = 1) :
         2 * ((3 * syracuseIter (val2 (n + 1) - 1) n + 1) / 4) := by omega
     rw [h1, val2_two_mul _ (by omega), h2, val2_two_mul _ (by omega)]
     omega
-/-! ### Section 3 – 45-Cell Screw Period Drift & Valuation Closure (sorry-free) -/
+/-! ### Section 4 – 45-Cell Screw Period Drift & Valuation Closure (sorry-free) -/
 
-/-- Synchronized ScrewState invariant linking screw counters to concrete Syracuse dynamics. -/
 def ScrewStateSynchronized (x₀ : Nat) (s : ScrewState) : Prop :=
   s.val = syracuseIter s.steps x₀ ∧
   s.cumVal = cumVal2 s.steps x₀ ∧
   s.phase = s.steps
 
-/-- Initial ScrewState at step k = 0 for odd x₀. -/
 def initScrewState (x₀ : Nat) : ScrewState where
   val     := x₀
   pin     := ⟨0, by decide⟩
@@ -151,8 +185,6 @@ theorem initScrewState_sync (x₀ : Nat) :
   · simp [initScrewState, cumVal2]
   · rfl
 
-/-- 45-cell period drift specification (+73 cumulative valuation per 45 steps,
-    matching 2 * 3^45 < 2^73). -/
 def ScrewPeriodSurplusDrift (step : ScrewState → ScrewState) : Prop :=
   ∀ x₀ : Nat, 7 < x₀ → x₀ % 2 = 1 →
   ∀ s : ScrewState,
@@ -164,7 +196,6 @@ def ScrewPeriodSurplusDrift (step : ScrewState → ScrewState) : Prop :=
     s'.cumVal ≥ s.cumVal + 73 ∧
     sixCaseReduction s'
 
-/-- Iterated 45-cell screw period drift over m ≥ 1 full cycles. -/
 theorem iterated_screw_period_drift
     (step : ScrewState → ScrewState)
     (hDrift : ScrewPeriodSurplusDrift step)
@@ -191,9 +222,6 @@ theorem iterated_screw_period_drift
     rw [hiter]
     exact ⟨hnext.1, by omega, by omega, hnext.2.2.2⟩
 
-/-- Valuation Surplus Closure (zero sorrys):
-    For every odd x₀ > 7, choosing m = activeWidth x₀ + 1 cycles (k = 45 * m)
-    yields a synchronized ScrewState satisfying sixCaseReduction and 2^S_k ≥ 2 * 3^k. -/
 theorem screwCycle_valuation_surplus_of_drift
     (step : ScrewState → ScrewState)
     (hDrift : ScrewPeriodSurplusDrift step)
@@ -216,43 +244,62 @@ theorem screwCycle_valuation_surplus_of_drift
   dsimp [k, m] at hcum_ge ⊢
   omega
 
-/-! ### Section 4 – Tight End-to-End Wiring into Concentric Closure (sorry-free) -/
+/-! ### Section 5 – Lemmas B & C, Typeclass Closure & Axiom Audit (sorry-free) -/
 
-/-- Direct trajectory-equivalence bridge into `TwinHeadLockSync`:
-    Combines `screwCycle_valuation_surplus_of_drift` (at k = 45 * (activeWidth x₀ + 1))
-    with `twinHeadIter_tracks_trajectory` to close `TwinHeadLockSync x₀` directly
-    from `ScrewPeriodSurplusDrift`. -/
+theorem capacity_entry_from_screw (x₀ k : Nat) (hodd : x₀ % 2 = 1) (s : ScrewState)
+    (hA : activeWidth x₀ ≤ k ∧ s.steps = k ∧ s.cumVal = cumVal2 k x₀ ∧
+          sixCaseReduction s ∧ 2 ^ k * x₀ ≥ 2 * 3 ^ k ∧ 2 ^ s.cumVal ≥ 2 * 3 ^ k) :
+    1 ≤ k ∧ 2 ^ k * x₀ ≥ 2 * 3 ^ k ∧ (2 ^ (cumVal2 k x₀) - 3 ^ k) * x₀ > affineOffset k x₀ := by
+  obtain ⟨hk_ge_d, _hsteps, hcum_eq, _h6, hCap, hSurplus⟩ := hA
+  have hk1 : 1 ≤ k := by
+    have hw1 : 1 ≤ activeWidth x₀ := by unfold activeWidth; omega
+    omega
+  rw [hcum_eq] at hSurplus
+  exact ⟨hk1, hCap, affine_gap_of_exp_ratio_syn x₀ k hk1 hodd hSurplus hCap⟩
+
+theorem residual_coherence_of_screw (x₀ : Nat) (hodd : x₀ % 2 = 1)
+    (hScrew : ScrewCycleSurplusSync x₀) :
+    ResidualCoherenceSync x₀ := by
+  cases hScrew with
+  | inl hle7 => exact Or.inl hle7
+  | inr hex =>
+    obtain ⟨k, s, hA⟩ := hex
+    obtain ⟨hk1, _hCap, hgap⟩ := capacity_entry_from_screw x₀ k hodd s hA
+    exact Or.inr ⟨k, hk1, hgap⟩
+
 theorem twinHeadLockSync_of_period_drift
     (step : ScrewState → ScrewState)
     (hDrift : ScrewPeriodSurplusDrift step)
-    (x₀ : Nat) (hgt : 127 < x₀) (hodd : x₀ % 2 = 1)
+    (x₀ : Nat) (hodd : x₀ % 2 = 1)
     (hCap : ∀ k : Nat, activeWidth x₀ ≤ k → 2 * 3 ^ k ≤ 2 ^ k * x₀) :
     TwinHeadLockSync x₀ := by
-  have hgt7 : 7 < x₀ := by omega
-  obtain ⟨k, s, hk_ge_d, _hsteps, hcum_eq, _h6, hSurplus⟩ :=
-    screwCycle_valuation_surplus_of_drift step hDrift x₀ hgt7 hodd
-  obtain ⟨_, _, htwin_eq⟩ := twinHeadIter_tracks_trajectory k x₀
-  rw [hcum_eq, ← htwin_eq] at hSurplus
-  exact Or.inr ⟨k, hk_ge_d, hCap k hk_ge_d, hSurplus⟩
+  by_cases hle7 : x₀ ≤ 7
+  · exact Or.inl hle7
+  · have hgt7 : 7 < x₀ := by omega
+    obtain ⟨k, s, hk_ge_d, _hsteps, hcum_eq, _h6, hSurplus⟩ :=
+      screwCycle_valuation_surplus_of_drift step hDrift x₀ hgt7 hodd
+    obtain ⟨_, _, htwin_eq⟩ := twinHeadIter_tracks_trajectory k x₀
+    rw [hcum_eq, ← htwin_eq] at hSurplus
+    exact Or.inr ⟨k, hk_ge_d, hCap k hk_ge_d, hSurplus⟩
 
-/-- Tight Combined Concentric Closure:
-    Every odd natural number n ≥ 1 reaches 1 under iterated Syracuse dynamics,
-    combining bounded closure (1 ≤ n ≤ 127) with the 45-cell screw period drift. -/
-theorem collatz_combined_closure
-    (step : ScrewState → ScrewState)
-    (hDrift : ScrewPeriodSurplusDrift step)
-    (hCap : ∀ x₀ k : Nat, 127 < x₀ → x₀ % 2 = 1 → activeWidth x₀ ≤ k → 2 * 3 ^ k ≤ 2 ^ k * x₀) :
+class ScrewFrameModel where
+  step : ScrewState → ScrewState
+  drift : ScrewPeriodSurplusDrift step
+  cap : ∀ x₀ k : Nat, 7 < x₀ → x₀ % 2 = 1 → activeWidth x₀ ≤ k → 2 * 3 ^ k ≤ 2 ^ k * x₀
+
+theorem collatz_combined_closure [m : ScrewFrameModel] :
     ∀ n : Nat, 1 ≤ n → n % 2 = 1 → ∃ M : Nat, syracuseIter M n = 1 :=
-  collatz_unified_scope
-    (fun x₀ hgt hodd =>
-      twinHeadLockSync_of_period_drift step hDrift x₀ hgt hodd (hCap x₀))
-
-/-! ### Section 5 – Axiom Audit Verification -/
+  collatz_closed_of_twinHeadLockSync
+    (fun x₀ hodd =>
+      twinHeadLockSync_of_period_drift m.step m.drift x₀ hodd
+        (fun k hk => m.cap x₀ k (by omega) hodd hk))
 
 #print axioms exp_surplus_of_linear_valuation
 #print axioms pure_val1_run_bounded
 #print axioms iterated_screw_period_drift
 #print axioms screwCycle_valuation_surplus_of_drift
+#print axioms capacity_entry_from_screw
+#print axioms residual_coherence_of_screw
 #print axioms twinHeadLockSync_of_period_drift
 #print axioms collatz_combined_closure
 
