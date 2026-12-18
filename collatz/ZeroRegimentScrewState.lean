@@ -53,7 +53,6 @@ by_cases h5 : x % 8 = 5
 · exact h5
 · by_cases h1 : x % 8 = 1
 · have hv2 : val2 (3 * x + 1) = 2 := by
-have hmod4 : (3 * x + 1) % 8 = 4 := by omega
 have heq : 3 * x + 1 = 4 * ((3 * x + 1) / 4) := by omega
 have hq_odd : ((3 * x + 1) / 4) % 2 = 1 := by omega
 rw [heq, val2_four_mul _ (by omega), val2_of_odd _ hq_odd]
@@ -107,7 +106,6 @@ chirality       := st.chirality }
 /-- k-step iterated Twin-Head trajectory -/
 def twinHeadIter : Nat → TwinHeadScrewState → TwinHeadScrewState
 | 0, st => st
-| k + 1, st => twinHeadIter k (twinHeadStep st)
 /-! ### Section 3: Exact Twin-Head Synchronization & Valuation Invariants -/
 /-- Every 7-8 -> 9 lock resolution step injects at least 3 units of uncapped 2-adic valuation -/
 theorem twinHeadStep_lock9_val2_gain (st : TwinHeadScrewState)
@@ -117,7 +115,7 @@ st.cumVal + 3 ≤ (twinHeadStep st).cumVal := by
 have hv3 : 3 ≤ val2 (3 * st.val + 1) :=
 (lockScaleNine_iff_val2_ge_three st.val hodd).mp hlock
 unfold twinHeadStep
-simp only [hlock, ↓reduceIte]
+simp only [hlock, ite_true]
 exact ⟨rfl, by omega⟩
 /-- Every odd step advances the coupled 45-cell screw phase non-stationarily -/
 theorem twinHeadStep_screwPhase_nonstationary (st : TwinHeadScrewState)
@@ -126,42 +124,30 @@ theorem twinHeadStep_screwPhase_nonstationary (st : TwinHeadScrewState)
 unfold twinHeadStep screwCyclePeriod nineConstraintLockScale numOrientationPins at *
 have ⟨hd1, hd2⟩ := stepResidualDefect_bound st.val hodd
 omega
+private theorem twinHeadIter_tracks_aux (m : Nat) (s : TwinHeadScrewState) :
+(twinHeadIter m s).val = syracuseIter m s.val ∧
+(twinHeadIter m s).debt = s.debt + cumResidualDefect m s.val ∧
+(twinHeadIter m s).cumVal = s.cumVal + cumVal2 m s.val := by
+induction m generalizing s with
+| zero =>
+simp [twinHeadIter, syracuseIter_zero, cumResidualDefect, cumVal2]
+| succ m ih =>
+simp only [twinHeadIter]
+have h_ih := ih (twinHeadStep s)
+have hShift : syracuseIter (m + 1) s.val = syracuseIter m (syracuse s.val) :=
+repeat_succ_apply syrNext m s.val
+simp only [twinHeadStep, cumResidualDefect, cumVal2] at h_ih ⊢
+rw [hShift]
+omega
 /-- Exact correspondence between Twin-Head trajectory and Syracuse / drum / valuation tracks -/
 theorem twinHeadIter_tracks_trajectory (k x₀ : Nat) :
 let st := twinHeadIter k (initTwinHeadState x₀)
 st.val = syracuseIter k x₀ ∧
 st.debt = cumResidualDefect k x₀ ∧
 st.cumVal = cumVal2 k x₀ := by
-suffices hgen : ∀ (m : Nat) (x d v locks pin tor ph ch : Nat),
-let s : TwinHeadScrewState :=
-{ val := x, debt := d, cumVal := v, lockResolutions := locks,
-pinIdx := pin, torsionAcc := tor, screwPhase := ph, chirality := ch }
-let st := twinHeadIter m s
-st.val = syracuseIter m x ∧
-st.debt = d + cumResidualDefect m x ∧
-st.cumVal = v + cumVal2 m x by
-have h0 := hgen k x₀ 0 0 0 (x₀ % numOrientationPins) 0 0 ((x₀ / 2) % 2)
-simpa [initTwinHeadState] using h0
-intro m
-induction m with
-| zero =>
-intro x d v locks pin tor ph ch
-simp [twinHeadIter, syracuseIter_zero, cumResidualDefect, cumVal2]
-| succ m ih =>
-intro x d v locks pin tor ph ch
-simp only [twinHeadIter, twinHeadStep]
-have h_ih := ih (syracuse x) (d + stepResidualDefect x) (v + val2 (3 * x + 1))
-(locks + (if constraintScaleRegime x = 9 then 1 else 0))
-((pin + (if ch = 0 then ((if constraintScaleRegime x = 8 then 1 else 2) + stepResidualDefect x) % numOrientationPins
-else numOrientationPins - (((if constraintScaleRegime x = 8 then 1 else 2) + stepResidualDefect x) % numOrientationPins))) % numOrientationPins)
-((tor + (3 * ((if constraintScaleRegime x = 8 then 1 else 2) + stepResidualDefect x) + 5 * stepResidualDefect x) % pentagramTorsionMod) % pentagramTorsionMod)
-((ph + stepResidualDefect x) % screwCyclePeriod)
-ch
-have hShift : syracuseIter (m + 1) x = syracuseIter m (syracuse x) :=
-repeat_succ_apply syrNext m x
-simp only [cumResidualDefect, cumVal2]
-rw [hShift]
-omega
+have h := twinHeadIter_tracks_aux k (initTwinHeadState x₀)
+simp only [initTwinHeadState, Nat.zero_add] at h
+exact h
 /-! ### Section 4: Lemmas A, B, and C — Twin-Head Lock Sync -> ResidualCoherenceSync -> Closure -/
 /-- TwinHeadLockSync: For any odd x₀ > 7, advancing the Twin-Head screw engine reaches a finite
 resolution step k ≥ activeWidth x₀ where 7-8 -> 9 lock firings push the Variational Head's
@@ -211,3 +197,4 @@ collatz_closed_of_residual_coherence
 #print axioms residualCoherence_of_twinHeadLockSync
 #print axioms collatz_closed_of_twinHeadLockSync
 end ZeroRegimentScrewState
+| k + 1, st => twinHeadIter k (twinHeadStep st)
