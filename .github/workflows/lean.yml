@@ -16,7 +16,7 @@ env:
 
 jobs:
   verify:
-    name: Verify all seventeen Lean modules
+    name: Verify all twenty Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,7 +32,7 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://githubusercontent.com \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
@@ -70,7 +70,10 @@ jobs:
               "collatz/ZeroRegimentBoundaryHandoff.lean:collatz/ZeroRegimentBoundaryHandoff.olean" \
               "collatz/ZeroRegimentHandoffSequence.lean:collatz/ZeroRegimentHandoffSequence.olean" \
               "collatz/ZeroRegimentSynthesis.lean:collatz/ZeroRegimentSynthesis.olean" \
-              "collatz/ZeroRegimentScrewState.lean:collatz/ZeroRegimentScrewState.olean"; do
+              "collatz/ZeroRegimentScrewState.lean:collatz/ZeroRegimentScrewState.olean" \
+              "collatz/ZeroRegimentBoundedClosure.lean:collatz/ZeroRegimentBoundedClosure.olean" \
+              "collatz/ZeroRegimentScrewLemmas.lean:collatz/ZeroRegimentScrewLemmas.olean" \
+              "collatz/ZeroRegimentCombined.lean:collatz/ZeroRegimentCombined.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
