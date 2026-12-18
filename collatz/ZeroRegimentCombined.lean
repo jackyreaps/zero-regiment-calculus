@@ -184,11 +184,8 @@ def initScrewState (x₀ : Nat) : ScrewState where
   steps   := 0
 
 theorem initScrewState_sync (x₀ : Nat) :
-    ScrewStateSynchronized x₀ (initScrewState x₀) := by
-  refine ⟨?_, ?_, ?_⟩
-  · simp [initScrewState, syracuseIter]
-  · simp [initScrewState, cumVal2]
-  · rfl
+    ScrewStateSynchronized x₀ (initScrewState x₀) :=
+  ⟨rfl, rfl, rfl⟩
 
 /-- Multi-cycle 45-cell drift over m = activeWidth x₀ + 1 full periods (k = 45 * m):
     Once enough 45-cell cycles run to burn off the initial activeWidth x₀ buffer,
@@ -204,6 +201,11 @@ def ScrewMultiCycleDrift (step : ScrewState → ScrewState) : Prop :=
     s.cumVal ≥ 73 * m ∧
     sixCaseReduction s
 
+/-- Pure arithmetic helper isolating `8 * (45 * m) + 5 ≤ 5 * S` from `iterScrew` -/
+private theorem linear_surplus_of_multiCycle (m S : Nat) (hm : 1 ≤ m) (hS : 73 * m ≤ S) :
+    8 * (45 * m) + 5 ≤ 5 * S := by
+  omega
+
 theorem screwCycle_valuation_surplus_of_drift
     (step : ScrewState → ScrewState)
     (hDrift : ScrewMultiCycleDrift step)
@@ -214,17 +216,19 @@ theorem screwCycle_valuation_surplus_of_drift
       s.cumVal = cumVal2 k x₀ ∧
       sixCaseReduction s ∧
       2 ^ s.cumVal ≥ 2 * 3 ^ k := by
+  obtain ⟨hsync, hsteps_eq, hcum_ge, h6⟩ := hDrift x₀ hgt hodd
   let m := activeWidth x₀ + 1
   let k := 45 * m
   let s := iterScrew step k (initScrewState x₀)
-  have hd := hDrift x₀ hgt hodd
-  dsimp [m, k, s] at hd ⊢
-  obtain ⟨hsync, hsteps_eq, hcum_ge, h6⟩ := hd
-  have hk_ge : activeWidth x₀ ≤ 45 * (activeWidth x₀ + 1) := by omega
-  refine ⟨45 * (activeWidth x₀ + 1), iterScrew step (45 * (activeWidth x₀ + 1)) (initScrewState x₀),
-          hk_ge, hsteps_eq, hsync.2.1, h6, ?_⟩
-  apply exp_surplus_of_linear_valuation
-  omega
+  have hk_ge : activeWidth x₀ ≤ k := by
+    dsimp [k, m]
+    omega
+  have hm1 : 1 ≤ m := by
+    dsimp [m]
+    omega
+  have hlin : 8 * k + 5 ≤ 5 * s.cumVal :=
+    linear_surplus_of_multiCycle m s.cumVal hm1 hcum_ge
+  exact ⟨k, s, hk_ge, hsteps_eq, hsync.2.1, h6, exp_surplus_of_linear_valuation k s.cumVal hlin⟩
 
 /-! ### Section 5 – Lemmas B & C + Explicit Parameterized Closure (sorry-free) -/
 
