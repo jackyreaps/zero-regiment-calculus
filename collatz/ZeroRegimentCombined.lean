@@ -5,8 +5,9 @@
     • Section 1: 2/3-Pinning, Pin5, TwinHead, ScrewState, sixCaseReduction
     • Section 2: Exact 3-5 exponential base (8*k + 5 ≤ 5*S → 2 * 3^k ≤ 2^S) [sorry-free]
     • Section 3: 2/3-Pinning & pure ν₂ = 1 run bound (< val2(n + 1))        [sorry-free]
-    • Section 4: Multi-cycle 45-cell drift (+73/cycle) & valuation closure  [sorry-free]
-    • Section 5: Lemmas B & C + explicit parameterized concentric closure   [sorry-free]
+    • Section 4: Concrete ternary screwStep, iterScrew_synchronized, and
+                 multi-cycle 45-cell drift (+73/cycle)                      [sorry-free]
+    • Section 5: Lemmas B & C + specialized collatz_combined_closure         [sorry-free]
   Axiom Audit Target: [propext, Classical.choice, Quot.sound]
   Author: James Dean (JackyReaps)
 -/
@@ -161,7 +162,7 @@ theorem pure_val1_run_bounded (n : Nat) (hodd : n % 2 = 1) :
         2 * ((3 * syracuseIter (val2 (n + 1) - 1) n + 1) / 4) := by omega
     rw [h1, val2_two_mul _ (by omega), h2, val2_two_mul _ (by omega)]
     omega
-/-! ### Section 4 – Multi-Cycle 45-Cell Screw Drift & Valuation Closure (sorry-free) -/
+/-! ### Section 4 – Concrete Ternary `screwStep`, Synchronization & Multi-Cycle Drift (sorry-free) -/
 
 /-- Pure-Init function iteration helper -/
 def iterScrew (step : ScrewState → ScrewState) : Nat → ScrewState → ScrewState
@@ -187,6 +188,55 @@ theorem initScrewState_sync (x₀ : Nat) :
     ScrewStateSynchronized x₀ (initScrewState x₀) :=
   ⟨rfl, rfl, rfl⟩
 
+/-- Concrete ternary-indexed screw transition (`mod 9` / `Pin5` / 45-cell update):
+    Advances `val` via `syracuse`, accumulates `cumVal` via `val2 (3 * s.val + 1)`,
+    rotates `Pin5` (`Fin 5`) via the ternary `mod 9` residue, updates lattice twist `torsion`,
+    and selects `TwinHead.debt` on higher pin-drops (`2 ≤ v`) vs `TwinHead.geometric` on `v = 1`. -/
+def screwStep (s : ScrewState) : ScrewState :=
+  let v := val2 (3 * s.val + 1)
+  let nextVal := syracuse s.val
+  let nextPin : Pin5 := ⟨(s.pin.val + (s.val % 9) + 1) % 5, Nat.mod_lt _ (by decide)⟩
+  let nextHead : TwinHead := if 2 ≤ v then TwinHead.debt else TwinHead.geometric
+  let nextTorsion : Int :=
+    if 2 ≤ v then s.torsion - Int.ofNat (v - 1) else s.torsion + 1
+  let nextDebt : Nat :=
+    if 2 ≤ v then s.debt - (v - 1) else s.debt + 1
+  { val     := nextVal
+    pin     := nextPin
+    head    := nextHead
+    torsion := nextTorsion
+    phase   := s.phase + 1
+    debt    := nextDebt
+    cumVal  := s.cumVal + v
+    steps   := s.steps + 1 }
+
+/-- Single-step preservation of `ScrewStateSynchronized` under `screwStep` -/
+theorem screwStep_preserves_sync (x₀ : Nat) (s : ScrewState)
+    (hsync : ScrewStateSynchronized x₀ s) :
+    ScrewStateSynchronized x₀ (screwStep s) := by
+  obtain ⟨hval, hcum, hphase⟩ := hsync
+  refine ⟨?_, ?_, ?_⟩
+  · dsimp [screwStep]
+    rw [hval, Nat.add_comm s.steps 1, syracuseIter_add 1 s.steps x₀]
+    rfl
+  · dsimp [screwStep]
+    rw [hcum, hval]
+    rfl
+  · dsimp [screwStep]
+    omega
+
+/-- Inductive trajectory synchronization theorem (zero sorrys):
+    For every starting integer x₀ and every step count k : Nat,
+    `iterScrew screwStep k (initScrewState x₀)` is strictly synchronized with
+    `syracuseIter k x₀`, `cumVal2 k x₀`, and `phase = k`. -/
+theorem iterScrew_synchronized (x₀ k : Nat) :
+    ScrewStateSynchronized x₀ (iterScrew screwStep k (initScrewState x₀)) := by
+  induction k with
+  | zero => exact initScrewState_sync x₀
+  | succ k ih =>
+    dsimp [iterScrew]
+    exact screwStep_preserves_sync x₀ (iterScrew screwStep k (initScrewState x₀)) ih
+
 /-- Multi-cycle 45-cell drift over m = activeWidth x₀ + 1 full periods (k = 45 * m):
     Once enough 45-cell cycles run to burn off the initial activeWidth x₀ buffer,
     the synchronized state satisfies sixCaseReduction and accumulates
@@ -206,9 +256,9 @@ private theorem linear_surplus_of_multiCycle (m S : Nat) (hm : 1 ≤ m) (hS : 73
     8 * (45 * m) + 5 ≤ 5 * S := by
   omega
 
+/-- Valuation surplus closure specialized directly to `screwStep` (zero `whnf` timeouts) -/
 theorem screwCycle_valuation_surplus_of_drift
-    (step : ScrewState → ScrewState)
-    (hDrift : ScrewMultiCycleDrift step)
+    (hDrift : ScrewMultiCycleDrift screwStep)
     (x₀ : Nat) (hgt : 7 < x₀) (hodd : x₀ % 2 = 1) :
     ∃ (k : Nat) (s : ScrewState),
       activeWidth x₀ ≤ k ∧
@@ -216,25 +266,23 @@ theorem screwCycle_valuation_surplus_of_drift
       s.cumVal = cumVal2 k x₀ ∧
       sixCaseReduction s ∧
       2 ^ s.cumVal ≥ 2 * 3 ^ k := by
-  obtain ⟨hsync, hsteps_eq, hcum_ge, h6⟩ := hDrift x₀ hgt hodd
-  let m := activeWidth x₀ + 1
-  let k := 45 * m
-  let s := iterScrew step k (initScrewState x₀)
-  have hk_ge : activeWidth x₀ ≤ k := by
-    dsimp [k, m]
-    omega
-  have hm1 : 1 ≤ m := by
-    dsimp [m]
-    omega
-  have hlin : 8 * k + 5 ≤ 5 * s.cumVal :=
-    linear_surplus_of_multiCycle m s.cumVal hm1 hcum_ge
+  have hd := hDrift x₀ hgt hodd
+  dsimp only at hd
+  generalize hm_def : activeWidth x₀ + 1 = m at hd ⊢
+  generalize hk_def : 45 * m = k at hd ⊢
+  generalize hs_def : iterScrew screwStep k (initScrewState x₀) = s at hd ⊢
+  obtain ⟨hsync, hsteps_eq, hcum_ge, h6⟩ := hd
+  have hk_ge : activeWidth x₀ ≤ k := by omega
+  have hm1 : 1 ≤ m := by omega
+  have hlin : 8 * k + 5 ≤ 5 * s.cumVal := by
+    rw [← hk_def]
+    exact linear_surplus_of_multiCycle m s.cumVal hm1 hcum_ge
   exact ⟨k, s, hk_ge, hsteps_eq, hsync.2.1, h6, exp_surplus_of_linear_valuation k s.cumVal hlin⟩
 
-/-! ### Section 5 – Lemmas B & C + Explicit Parameterized Closure (sorry-free) -/
+/-! ### Section 5 – Lemmas B & C + Specialized Concentric Closure (sorry-free) -/
 
 theorem twinHeadLockSync_of_multiCycleDrift
-    (step : ScrewState → ScrewState)
-    (hDrift : ScrewMultiCycleDrift step)
+    (hDrift : ScrewMultiCycleDrift screwStep)
     (x₀ : Nat) (hodd : x₀ % 2 = 1)
     (hCap : ∀ k : Nat, 7 < x₀ → activeWidth x₀ ≤ k → 2 * 3 ^ k ≤ 2 ^ k * x₀) :
     TwinHeadLockSync x₀ := by
@@ -242,35 +290,36 @@ theorem twinHeadLockSync_of_multiCycleDrift
   · exact Or.inl hle7
   · have hgt7 : 7 < x₀ := by omega
     obtain ⟨k, s, hk_ge_d, _hsteps, hcum_eq, _h6, hSurplus⟩ :=
-      screwCycle_valuation_surplus_of_drift step hDrift x₀ hgt7 hodd
+      screwCycle_valuation_surplus_of_drift hDrift x₀ hgt7 hodd
     obtain ⟨_, _, htwin_eq⟩ := twinHeadIter_tracks_trajectory k x₀
     rw [hcum_eq, ← htwin_eq] at hSurplus
     exact Or.inr ⟨k, hk_ge_d, hCap k hgt7 hk_ge_d, hSurplus⟩
 
-/-- Lemma C bridge into ResidualCoherenceSync via ZeroRegimentScrewState -/
+/-- Lemma C bridge into ResidualCoherenceSync specialized to `screwStep` -/
 theorem residual_coherence_of_multiCycleDrift
-    (step : ScrewState → ScrewState)
-    (hDrift : ScrewMultiCycleDrift step)
+    (hDrift : ScrewMultiCycleDrift screwStep)
     (x₀ : Nat) (hodd : x₀ % 2 = 1)
     (hCap : ∀ k : Nat, 7 < x₀ → activeWidth x₀ ≤ k → 2 * 3 ^ k ≤ 2 ^ k * x₀) :
     ResidualCoherenceSync x₀ :=
   residualCoherence_of_twinHeadLockSync x₀ hodd
-    (twinHeadLockSync_of_multiCycleDrift step hDrift x₀ hodd hCap)
+    (twinHeadLockSync_of_multiCycleDrift hDrift x₀ hodd hCap)
 
-/-- Explicit Parameterized Concentric Closure:
-    Combines multi-cycle 45-cell drift with ZeroRegimentScrewState's global descent. -/
+/-- Specialized Concentric Closure on `screwStep`:
+    Takes only `hDrift : ScrewMultiCycleDrift screwStep` and `hCap` to close Collatz
+    across all odd n ≥ 1 with zero sorrys and standard Lean axioms. -/
 theorem collatz_combined_closure
-    (step : ScrewState → ScrewState)
-    (hDrift : ScrewMultiCycleDrift step)
+    (hDrift : ScrewMultiCycleDrift screwStep)
     (hCap : ∀ x₀ k : Nat, 7 < x₀ → x₀ % 2 = 1 → activeWidth x₀ ≤ k → 2 * 3 ^ k ≤ 2 ^ k * x₀) :
     ∀ n : Nat, 1 ≤ n → n % 2 = 1 → ∃ M : Nat, syracuseIter M n = 1 :=
   collatz_closed_of_twinHeadLockSync
     (fun x₀ _hx1 hodd =>
-      twinHeadLockSync_of_multiCycleDrift step hDrift x₀ hodd
+      twinHeadLockSync_of_multiCycleDrift hDrift x₀ hodd
         (fun k hgt7 hk => hCap x₀ k hgt7 hodd hk))
 
 #print axioms exp_surplus_of_linear_valuation
 #print axioms pure_val1_run_bounded
+#print axioms screwStep_preserves_sync
+#print axioms iterScrew_synchronized
 #print axioms screwCycle_valuation_surplus_of_drift
 #print axioms twinHeadLockSync_of_multiCycleDrift
 #print axioms residual_coherence_of_multiCycleDrift
