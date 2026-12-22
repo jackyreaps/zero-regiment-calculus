@@ -76,16 +76,18 @@ theorem canonicalReduce_admissible : Admissible1D canonicalReduce where
 /-! ### Section 4 – Well-Founded Collapse -/
 
 def collapse (f : Nat → Nat) (hf : Admissible1D f) (n : Nat) : Nat :=
-  Nat.strongRecOn (motive := fun _ => Nat) n fun m ih =>
-    if hm1 : m ≤ 1 then
-      1
-    else
-      ih (f m) (hf.strict_drop m (by omega))
+  if hm1 : n ≤ 1 then
+    1
+  else
+    collapse f hf (f n)
+termination_by n
+decreasing_by
+  exact hf.strict_drop n (by omega)
 
 theorem collapse_eq (f : Nat → Nat) (hf : Admissible1D f) (n : Nat) :
     collapse f hf n = if n ≤ 1 then 1 else collapse f hf (f n) := by
-  unfold collapse
-  rw [Nat.strongRecOn_eq]
+  rw [collapse.eq_1]
+  split <;> rfl
 
 theorem enforced_unconditional_closure (f : Nat → Nat) (hf : Admissible1D f)
     (n : Nat) (hn : 1 ≤ n) :
@@ -113,7 +115,13 @@ def classicalUnprojected (n : Nat) : Nat :=
 theorem classicalUnprojected_violates_order (n : Nat) (hmod : n % 4 = 3) :
     n < classicalUnprojected n := by
   unfold classicalUnprojected
-  omega
+  split
+  · omega
+  · split
+    · omega
+    · split
+      · omega
+      · omega
 
 theorem classicalUnprojected_not_admissible : ¬ Admissible1D classicalUnprojected := by
   intro hadm
