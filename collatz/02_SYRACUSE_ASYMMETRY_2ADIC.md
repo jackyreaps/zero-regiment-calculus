@@ -1,10 +1,10 @@
 # Operator Asymmetry, Parity-Vector Dynamics, and 2-Adic Modular Streak Exhaustion
 ## Paper 02 — Dynamical & Valuation Theory of the `collatz/` Proof Stack
 
-**Author:** James Dean (JackyReaps)  
-**Repository:** [JackyReaps/zero-regiment-calculus](https://github.com/JackyReaps/zero-regiment-calculus)  
-**Foundation:** [Zero-Regiment Calculus, DOI: 10.5281/zenodo.25203436](https://doi.org/10.5281/zenodo.25203436)  
-**Formal Companion:** `collatz/ZeroRegimentCollatz.lean` (Lean 4 `v4.14.0`, zero dependencies, axiom audit `[propext, Quot.sound]`)  
+**Author:** James Dean (JackyReaps)
+**Repository:** [JackyReaps/zero-regiment-calculus](https://github.com/JackyReaps/zero-regiment-calculus)
+**Foundation:** [Zero-Regiment Calculus, DOI: 10.5281/zenodo.25203436](https://doi.org/10.5281/zenodo.25203436)
+**Formal Companion:** `collatz/ZeroRegimentCollatz.lean` (Lean 4 `v4.14.0`, zero dependencies, axiom audit `[propext, Quot.sound]`)
 **MSC 2020:** 11B75, 11A07 (Congruences), 11B83 (Special sequences), 03F60
 
 ---
@@ -52,43 +52,43 @@ Together these results show that the Syracuse operator has a **strictly asymmetr
 
 ### 2.1 The 2-Adic Valuation
 
-**Definition 2.1 ($2$-Adic Valuation — Lean: `v2`).**  
+**Definition 2.1 ($2$-Adic Valuation — Lean: `v2`).**
 Define the $2$-adic valuation $v_2 : \mathbb{N} \to \mathbb{N}$ recursively by:
 $$v_2(0) := 0, \qquad v_2(n) := \begin{cases} 1 + v_2(n / 2) & \text{if } n \ge 1 \text{ and } 2 \mid n, \\ 0 & \text{if } n \ge 1 \text{ and } 2 \nmid n. \end{cases}$$
 
 **Termination proof.** For $n \ge 1$ with $2 \mid n$, the recursive call is on $n/2 < n$ (since $n \ge 2$ implies $n/2 \le n - 1$). Well-founded by the standard $<$ on $\mathbb{N}$.
 
-**Lemma 2.2 (Exact Power Factorization).**  
+**Lemma 2.2 (Exact Power Factorization).**
 For every $n \in \mathbb{N}^+$, the integer $2^{v_2(n)}$ divides $n$, and the quotient $n / 2^{v_2(n)}$ is odd. Equivalently, $v_2(n) = \max\{ a \in \mathbb{N} \mid 2^a \mid n \}$.
 
-*Proof.*  
+*Proof.*
 Strong induction on $n \ge 1$. If $2 \nmid n$: $v_2(n) = 0$, $2^0 = 1 \mid n$, and $n / 1 = n$ is odd. If $2 \mid n$: write $n = 2q$ with $1 \le q < n$. By IH, $q = 2^{v_2(q)} \cdot u$ with $u$ odd. Then $n = 2 \cdot 2^{v_2(q)} \cdot u = 2^{v_2(n)} \cdot u$ (using Definition 2.1: $v_2(n) = 1 + v_2(q)$). Hence $u = n / 2^{v_2(n)}$ is odd. For maximality: any $a$ with $2^a \mid n$ satisfies $2^{a-1} \mid q$ (for $a \ge 1$), giving $a - 1 \le v_2(q)$, i.e., $a \le v_2(n)$. ∎
 
-**Lemma 2.3 (Valuation of a Product).**  
+**Lemma 2.3 (Valuation of a Product).**
 For all $a, b \in \mathbb{N}^+$: $v_2(ab) = v_2(a) + v_2(b)$.
 
-*Proof.*  
+*Proof.*
 By Lemma 2.2, write $a = 2^{v_2(a)} u$ and $b = 2^{v_2(b)} w$ with $u, w$ odd. Then $ab = 2^{v_2(a) + v_2(b)} (uw)$ with $uw$ odd, so by the maximality clause of Lemma 2.2, $v_2(ab) = v_2(a) + v_2(b)$. ∎
 
 ### 2.2 The Accelerated Syracuse Operator
 
-**Definition 2.4 (Accelerated Syracuse Operator — Lean: `syracuseStep`).**  
+**Definition 2.4 (Accelerated Syracuse Operator — Lean: `syracuseStep`).**
 For every odd integer $x \in \mathbb{O}^+$, define the **Syracuse step** $T : \mathbb{O}^+ \to \mathbb{O}^+$ by:
 $$T(x) := \frac{3x + 1}{2^{v_2(3x + 1)}}.$$
 
 For $t \in \mathbb{N}$, define the $t$-th iterate inductively by $T^0(x) := x$ and $T^{t+1}(x) := T(T^t(x))$.
 
-**Lemma 2.5 (Odd Invariance and Minimum Valuation — Lean: `v2_three_mul_add_one_pos`).**  
+**Lemma 2.5 (Odd Invariance and Minimum Valuation — Lean: `v2_three_mul_add_one_pos`).**
 For every $x \in \mathbb{O}^+$:
 1. $v_2(3x + 1) \ge 1$.
 2. $T(x) \in \mathbb{O}^+$ (i.e., $T(x)$ is odd and strictly positive).
 
-*Proof.*  
+*Proof.*
 Since $x$ is odd, write $x = 2m + 1$ for $m \in \mathbb{N}$. Then $3x + 1 = 3(2m + 1) + 1 = 6m + 4 = 2(3m + 2)$. Since $x \ge 1$, we have $3m + 2 \ge 2 > 0$, hence $3x + 1 \ge 4$ is even and $2 \mid (3x + 1)$. Thus $v_2(3x + 1) \ge 1$.
 
 By Lemma 2.2, $T(x) = (3x + 1) / 2^{v_2(3x + 1)}$ is the odd quotient of $3x + 1$, hence $T(x)$ is odd. Since $3x + 1 \ge 4 > 0$, $T(x) \ge 1 > 0$. ∎
 
-**Remark 2.6 (Structural Meaning).**  
+**Remark 2.6 (Structural Meaning).**
 The accelerated map $T$ collapses an entire odd-to-odd phase of $C$ into a single step. Its action is governed entirely by the $2$-adic valuation $v_2(3x + 1)$ — a single integer recording how many trailing binary zeros the value $3x + 1$ has. Every subsequent section of this paper analyzes how the choice of $v_2(3x + 1)$ translates to shell-displacement $\Delta k$ and value change.
 
 ---
@@ -97,26 +97,26 @@ The accelerated map $T$ collapses an entire odd-to-odd phase of $C$ into a singl
 
 ### 3.1 Pre-Division Expansion Ceiling
 
-**Lemma 3.1 (Pre-Division Expansion Ceiling — Lean: `odd_expansion_ceiling`).**  
+**Lemma 3.1 (Pre-Division Expansion Ceiling — Lean: `odd_expansion_ceiling`).**
 For every integer $x \ge 2$:
 $$3x + 1 < 4x = 2^2 x,$$
 and consequently $\mathrm{shell}(3x + 1) \le \mathrm{shell}(x) + 2$.
 
-*Proof.*  
+*Proof.*
 Since $x \ge 2 > 1$: $3x + 1 < 3x + x = 4x$. For the shell bound, apply monotonicity of $\mathrm{shell}$ (Paper 01, Theorem 3.14) to $3x + 1 < 4x$:
 $$\mathrm{shell}(3x + 1) \le \mathrm{shell}(4x - 1) \le \mathrm{shell}(4x) = \mathrm{shell}(2^2 x) = \mathrm{shell}(x) + 2$$
 (using Paper 01, Corollary 3.18 for the last equality). ∎
 
 ### 3.2 Upper Ceiling on Inter-Shell Ascent
 
-**Theorem 3.2 (Single-Step Syracuse Shell Ceiling — Lean: `syracuse_shell_lift_le_one`, `syracuse_v2_eq_one_bound`).**  
+**Theorem 3.2 (Single-Step Syracuse Shell Ceiling — Lean: `syracuse_shell_lift_le_one`, `syracuse_v2_eq_one_bound`).**
 For every odd $x \in \mathbb{O}^+$:
 1. If $x = 1$, then $T(1) = 1$ and $\mathrm{shell}(T(1)) = \mathrm{shell}(1) = 1$.
 2. For every $x \in \mathbb{O}^+$, $T(x) \le (3x + 1) / 2$, and $T(x) < 2x$ for all $x \ge 1$.
 3. Consequently, the single-step shell lift is universally bounded by $+1$:
    $$\mathrm{shell}(T(x)) \le \mathrm{shell}(x) + 1.$$
 
-*Proof.*  
+*Proof.*
 By Lemma 2.5, $v_2(3x + 1) \ge 1$, so $2^{v_2(3x + 1)} \ge 2$. Dividing the positive integer $3x + 1$ by at least $2$ yields:
 $$T(x) = \frac{3x + 1}{2^{v_2(3x + 1)}} \le \frac{3x + 1}{2}.$$
 This establishes the first inequality. For the second inequality, consider two cases:
@@ -127,20 +127,20 @@ This establishes the first inequality. For the second inequality, consider two c
 Combining with $T(x) < 2x$ (for $x \ge 1$) and applying Paper 01, Theorem 3.14 (monotonicity) and Theorem 3.17 (dyadic shift):
 $$\mathrm{shell}(T(x)) \le \mathrm{shell}(2x - 1) \le \mathrm{shell}(2x) = \mathrm{shell}(x) + 1. ∎$$
 
-**Corollary 3.2.a (Sharpness of the Ceiling).**  
+**Corollary 3.2.a (Sharpness of the Ceiling).**
 The ceiling $+1$ is attained: for $x = 1$, $\mathrm{shell}(T(1)) = 1 = \mathrm{shell}(1)$, and for $x = 3$, $T(3) = 5$ gives $\mathrm{shell}(5) = 3 = \mathrm{shell}(3) + 1$.
 
-*Proof.*  
+*Proof.*
 Direct computation: $\mathrm{shell}(3) = 2$, $\mathrm{shell}(5) = 3$. ∎
 
-**Remark 3.2.b.**  
+**Remark 3.2.b.**
 Theorem 3.2 is the first half of the operator asymmetry. It says the *ascent* — the amount by which a single Syracuse step can raise the shell index — is bounded by $+1$ unconditionally. This eliminates the possibility of an "unbounded upward jump" in the graded framework: even from $x$ at shell $k$, the image $T(x)$ lands at shell at most $k + 1$.
 
 ### 3.3 Initial Asymmetry and Multi-Valuation Contraction
 
 While a minimal valuation $v_2(3x + 1) = 1$ permits a shell ascent of at most $+1$ (scaling $x$ by $\frac{3}{2} + \frac{1}{2x}$), any valuation $v_2(3x + 1) \ge 2$ reverses the inequality strictly.
 
-**Theorem 3.3 (Asymmetric Contraction Dominance — Lean: `syracuse_strict_descent_of_v2_ge_two`, `asymmetric_contraction_dominates`).**  
+**Theorem 3.3 (Asymmetric Contraction Dominance — Lean: `syracuse_strict_descent_of_v2_ge_two`, `asymmetric_contraction_dominates`).**
 Let $x \in \mathbb{O}^+$ with $x \ge 3$, and let $m := v_2(3x + 1)$. If $m \ge 2$, then:
 
 1. **Strict value contraction:** $T(x) < x$.
@@ -148,7 +148,7 @@ Let $x \in \mathbb{O}^+$ with $x \ge 3$, and let $m := v_2(3x + 1)$. If $m \ge 2
 3. **Deep shell collapse:** whenever $m \ge 3$, $T(x) < x / 2^{m - 2}$, and consequently
    $$\mathrm{shell}(T(x)) \le \mathrm{shell}(x) - (m - 2).$$
 
-*Proof.*  
+*Proof.*
 1. Since $m \ge 2$, we have $2^m \ge 4$. Since $x \ge 3 > 1$, Lemma 3.1 gives $3x + 1 < 4x \le 2^m x$. Dividing by $2^m > 0$:
    $$T(x) = \frac{3x + 1}{2^m} < \frac{2^m x}{2^m} = x.$$
 2. Since $T(x) < x$, monotonicity of $\mathrm{shell}$ (Paper 01, Theorem 3.14) gives $\mathrm{shell}(T(x)) \le \mathrm{shell}(x)$.
@@ -158,7 +158,7 @@ Let $x \in \mathbb{O}^+$ with $x \ge 3$, and let $m := v_2(3x + 1)$. If $m \ge 2
    $$\mathrm{shell}(T(x)) + (m - 2) = \mathrm{shell}(2^{m-2} T(x)) \le \mathrm{shell}(x).$$
    Rearranging: $\mathrm{shell}(T(x)) \le \mathrm{shell}(x) - (m - 2)$. ∎
 
-**Remark 3.4 (Quantitative Asymmetry Profile).**  
+**Remark 3.4 (Quantitative Asymmetry Profile).**
 Combining Theorems 3.2 and 3.3, the transition law of $T$ across shell layers is strictly asymmetric:
 
 | Valuation $m = v_2(3x + 1)$ | Value change | Shell change $\Delta k$ |
@@ -190,15 +190,15 @@ The dominant motions are single-layer ascents ($\Delta k = +1$, permitted by The
 
 To analyze multi-step trajectories across consecutive shells, we record the sequence of $2$-adic valuations along an orbit.
 
-**Definition 4.1 (Valuation Vector and Cumulative Halving Sum).**  
+**Definition 4.1 (Valuation Vector and Cumulative Halving Sum).**
 Given $x_0 \in \mathbb{O}^+$ and a step horizon $L \ge 1$, define the iterates $x_j := T^j(x_0)$ for $0 \le j \le L$, the **valuation vector** $\mathbf{a} = (a_0, a_1, \dots, a_{L - 1}) \in (\mathbb{N}^+)^L$ where $a_j := v_2(3x_j + 1)$, and the **partial halving sums**:
 $$A_0 := 0, \qquad A_j := \sum_{i = 0}^{j - 1} a_i \quad (1 \le j \le L), \qquad A := A_L = \sum_{i = 0}^{L - 1} a_i.$$
 
-**Theorem 4.2 (Exact $L$-Step Syracuse Expansion Formula).**  
+**Theorem 4.2 (Exact $L$-Step Syracuse Expansion Formula).**
 For every $x_0 \in \mathbb{O}^+$ and every $L \ge 1$, the $L$-th Syracuse iterate $x_L = T^L(x_0)$ satisfies the exact algebraic identity:
 $$2^A x_L = 3^L x_0 + \sum_{j = 0}^{L - 1} 3^{L - 1 - j} 2^{A_j}.$$
 
-*Proof.*  
+*Proof.*
 Induction on $L \ge 1$.
 
 - *Base case $L = 1$:* By Definition 2.4, $x_1 = (3x_0 + 1) / 2^{a_0}$, where $A_1 = a_0$ and $A_0 = 0$. Multiplying by $2^{A_1}$: $2^{A_1} x_1 = 3 x_0 + 1 = 3^1 x_0 + 3^0 \cdot 2^{A_0}$. ✓
@@ -206,7 +206,7 @@ Induction on $L \ge 1$.
 - *Inductive step $L \to L + 1$:* Assume $2^{A_L} x_L = 3^L x_0 + \sum_{j = 0}^{L - 1} 3^{L - 1 - j} 2^{A_j}$. Since $x_{L + 1} = (3x_L + 1) / 2^{a_L}$ and $A_{L + 1} = A_L + a_L$, multiply the defining equation $2^{a_L} x_{L + 1} = 3 x_L + 1$ by $2^{A_L}$:
   $$2^{A_{L + 1}} x_{L + 1} = 3 \cdot 2^{A_L} x_L + 2^{A_L} = 3 \left( 3^L x_0 + \sum_{j = 0}^{L - 1} 3^{L - 1 - j} 2^{A_j} \right) + 2^{A_L} = 3^{L + 1} x_0 + \sum_{j = 0}^{L} 3^{L - j} 2^{A_j}. ∎$$
 
-**Remark 4.3 (Relation to Parity-Vector Form).**  
+**Remark 4.3 (Relation to Parity-Vector Form).**
 In the classical Collatz literature, the sequence $(a_0, a_1, \dots)$ is often encoded as a parity vector $\epsilon_i := a_i \bmod 2$ (the parity of the $i$-th halving step). Our formulation keeps the full valuation $a_i$ rather than just its parity, since we will show (§5) that the *magnitude* of $a_i$ (not just parity) controls shell displacement.
 
 ---
@@ -217,20 +217,20 @@ Because single-step shell ascent ($\Delta k = +1$) occurs exclusively when $a_j 
 
 ### 5.1 Single-Step Streak Transition
 
-**Lemma 5.1 (Modular Streak Step — Lean: `v2_streak_step_eq_one`, `syracuseStep_streak_transition`).**  
+**Lemma 5.1 (Modular Streak Step — Lean: `v2_streak_step_eq_one`, `syracuseStep_streak_transition`).**
 Let $m \ge 1$ and $k \ge 0$ be integers, and set $x := m \cdot 2^{k + 2} - 1$. Then:
 1. $x$ is odd, and $v_2(3x + 1) = 1$.
 2. The accelerated Syracuse image of $x$ is:
    $$T(x) = (3m) \cdot 2^{k + 1} - 1.$$
 
-*Proof.*  
+*Proof.*
 Since $k \ge 0$, $2^{k + 2} \ge 4$, so $x = m \cdot 2^{k + 2} - 1 \ge 4 \cdot 1 - 1 = 3$ is odd. Compute $3x + 1$:
 $$3x + 1 = 3(m \cdot 2^{k + 2} - 1) + 1 = 3m \cdot 2^{k + 2} - 2 = 2 \cdot (3m \cdot 2^{k + 1} - 1).$$
 Because $k \ge 0$, $2^{k + 1} \ge 2$ is even, so $3m \cdot 2^{k + 1}$ is even, so $3m \cdot 2^{k + 1} - 1$ is odd. Therefore the highest power of $2$ dividing $3x + 1$ is exactly $2^1$, giving $v_2(3x + 1) = 1$, and $T(x) = (3x + 1) / 2 = 3m \cdot 2^{k + 1} - 1$. ∎
 
 ### 5.2 Complete Characterization of $k$-Step Ascent Streaks
 
-**Theorem 5.2 (2-Adic Modular Streak Lock).**  
+**Theorem 5.2 (2-Adic Modular Streak Lock).**
 Let $x_0 \in \mathbb{O}^+$ and let $k \ge 1$ be an integer. The first $k$ valuation entries satisfy
 $$a_0 = a_1 = \dots = a_{k - 1} = 1$$
 if and only if there exists a (necessarily unique) integer $m \ge 1$ such that
@@ -238,7 +238,7 @@ $$x_0 = m \cdot 2^{k + 1} - 1,$$
 equivalently $x_0 \equiv -1 \pmod{2^{k + 1}}$. Moreover, when this condition holds, the $k$-th iterate is given explicitly by
 $$x_k = T^k(x_0) = 2m \cdot 3^k - 1.$$
 
-*Proof.*  
+*Proof.*
 Induction on $k \ge 1$.
 
 - **Base case $k = 1$.** We must show $v_2(3x_0 + 1) = 1$ iff $x_0 \equiv -1 \pmod 4$. Since $x_0$ is odd, either $x_0 \equiv 1 \pmod 4$ or $x_0 \equiv 3 \equiv -1 \pmod 4$:
@@ -263,7 +263,7 @@ Induction on $k \ge 1$.
     $$x_{k + 1} = T^{k + 1}(x_0) = T(x_k) = \frac{3 x_k + 1}{2^{a_k}} = 3^{k + 1} m - 1 = 3^{k + 1} \cdot 2m' - 1 = 2m' \cdot 3^{k + 1} - 1.$$
     This completes the induction. ∎
 
-**Corollary 5.3 (Exact Streak Formula and Bit-Depth Exhaustion Bound).**  
+**Corollary 5.3 (Exact Streak Formula and Bit-Depth Exhaustion Bound).**
 For any odd integer $x_0 = m \cdot 2^{k + 1} - 1$ with $m \ge 1$ **odd** and $k \ge 1$, undergoing a **maximal** streak of $k$ consecutive $v_2 = 1$ steps:
 
 1. **Exact streak output:** $x_k = T^k(x_0) = 2m \cdot 3^k - 1$, and at step $k$ the valuation satisfies $a_k = v_2(3x_k + 1) \ge 2$.
@@ -273,7 +273,7 @@ For any odd integer $x_0 = m \cdot 2^{k + 1} - 1$ with $m \ge 1$ **odd** and $k 
 3. **Finite shell streak ceiling:** if $x_0$ lies inside shell $\mathrm{shell}(x_0) = S$, then $2^{k + 1} \le x_0 + 1 \le 2^S$, and no uninterrupted ascent streak starting at $x_0$ can exceed length
    $$k_{\max}(x_0) \le \mathrm{shell}(x_0) - 1.$$
 
-*Proof.*  
+*Proof.*
 1. By Theorem 5.2, $x_k = 2m \cdot 3^k - 1$. Maximality of the streak length $k$ implies $x_0$ does not satisfy $x_0 = m' \cdot 2^{k + 2} - 1$ for any $m' \ge 1$, i.e., $m$ is not even. Since $m$ is also not zero, $m$ is odd. Then $3^{k + 1} m$ is odd (product of two odd integers), so $3^{k + 1} m - 1$ is even, giving
    $$3x_k + 1 = 2(3^{k + 1} m - 1) \text{ is divisible by } 4,$$
    so $a_k = v_2(3x_k + 1) \ge 2$. ✓
@@ -284,7 +284,7 @@ For any odd integer $x_0 = m \cdot 2^{k + 1} - 1$ with $m \ge 1$ **odd** and $k 
 
 3. Since $m \ge 1$, $x_0 = m \cdot 2^{k + 1} - 1 \ge 2^{k + 1} - 1$, so $2^{k + 1} \le x_0 + 1$. By Paper 01, Theorem 3.9 (upper dyadic enclosure), $x_0 + 1 \le 2^{\mathrm{shell}(x_0)}$ (since $\mathrm{shell}(x_0 + 1) \le \mathrm{shell}(x_0 + 1)$ and $x_0 < 2^{\mathrm{shell}(x_0)}$, using a slight variant of Theorem 3.9 applied to $x_0 + 1$ where $\mathrm{shell}(x_0 + 1) \le \mathrm{shell}(x_0)$ for odd $x_0$ and $x_0 + 1 \le 2^{S}$ trivially). Therefore $k + 1 \le \mathrm{shell}(x_0)$, i.e., $k \le \mathrm{shell}(x_0) - 1$. ∎
 
-**Remark 5.4 (Bit-Depth As the Resource Budget).**  
+**Remark 5.4 (Bit-Depth As the Resource Budget).**
 Corollary 5.3(3) is the critical finiteness result. It says: *a streak of $k$ ascents requires at least $k + 1$ trailing $1$-bits in the entry value*. The trailing-ones block has length at most $\mathrm{shell}(x_0)$ (since $x_0 < 2^{\mathrm{shell}(x_0)}$, any bit-run has length $\le \mathrm{shell}(x_0)$). Thus the streak length is finitely bounded by $\mathrm{shell}(x_0) - 1$.
 
 This is not an asymptotic or statistical bound — it is *exact and per-instance*. Any trajectory starting in shell $S$ can have at most $S - 1$ consecutive ascents before a $v_2 \ge 2$ step must occur, forcing a contraction (Theorem 3.3). This per-instance streak bound is what Paper 04 leverages to prove global envelope confinement.
