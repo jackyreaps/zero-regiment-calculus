@@ -1,9 +1,8 @@
-# 12_THREE_BLOCK_CARRY_SYNC.md
+# Automatic Region Ratio, Base-Shell Closure ($d \le 3$), and `OpenRegionCarrySync` Reduction
+## Paper 12 — Three-Block Carry Synchronization of the `collatz/` Proof Stack
 
-## Automatic Region Ratio, Base-Shell Closure ($d \le 3$), and `OpenRegionCarrySync` Reduction
-
-**Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower ($Q_d \hookrightarrow Q_\infty$)  
-**Companion Lean 4 Module:** [`collatz/ZeroRegimentCarrySync.lean`](../collatz/ZeroRegimentCarrySync.lean) (Lean `v4.14.0`, zero external dependencies)  
+**Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower ($Q_d \hookrightarrow Q_\infty$)
+**Companion Lean 4 Module:** [`collatz/ZeroRegimentCarrySync.lean`](../collatz/ZeroRegimentCarrySync.lean) (Lean `v4.14.0`, zero external dependencies)
 **Upstream Module:** [`collatz/ZeroRegimentAffineCutoff.lean`](../collatz/ZeroRegimentAffineCutoff.lean)
 
 ---
@@ -31,7 +30,7 @@ $$2^{S_k(n)} \ge 2 \cdot 3^k \qquad \text{and} \qquad 2^k \cdot n \ge 2 \cdot 3^
 
 *then the cumulative $2$-adic dominance gap is strictly positive:*
 
-$$\bigl(2^{S_k(n)} - 3^k\bigr) \cdot n > C_k(n)$$
+$$(2^{S_k(n)} - 3^k) \cdot n > C_k(n)$$
 
 *and consequently $T^k(n) < n$.*
 
@@ -40,19 +39,19 @@ $$\bigl(2^{S_k(n)} - 3^k\bigr) \cdot n > C_k(n)$$
 
 *Proof.* From the first hypothesis $2^{S_k(n)} \ge 2 \cdot 3^k$, subtracting $3^k$ gives $2^{S_k(n)} - 3^k \ge 3^k > 0$, and doubling gives:
 
-$$2 \cdot \bigl(2^{S_k(n)} - 3^k\bigr) = 2 \cdot 2^{S_k(n)} - 2 \cdot 3^k \ge 2^{S_k(n)}$$
+$$2 \cdot (2^{S_k(n)} - 3^k) = 2 \cdot 2^{S_k(n)} - 2 \cdot 3^k \ge 2^{S_k(n)}$$
 
 Multiplying both sides by $2^k \cdot n$ and substituting the second hypothesis $2^k \cdot n \ge 2 \cdot 3^k$ on the right-hand side yields:
 
-$$2 \cdot 2^k \cdot \bigl(2^{S_k(n)} - 3^k\bigr) \cdot n \ge 2^{S_k(n)} \cdot \bigl(2^k \cdot n\bigr) \ge 2^{S_k(n)} \cdot \bigl(2 \cdot 3^k\bigr) = 2 \cdot \Bigl(3^k \cdot 2^{S_k(n)}\Bigr)$$
+$$2 \cdot 2^k \cdot (2^{S_k(n)} - 3^k) \cdot n \ge 2^{S_k(n)} \cdot (2^k \cdot n) \ge 2^{S_k(n)} \cdot (2 \cdot 3^k) = 2 \cdot \Bigl(3^k \cdot 2^{S_k(n)}\Bigr)$$
 
 Dividing both sides by $2 > 0$ gives:
 
-$$2^k \cdot \bigl(2^{S_k(n)} - 3^k\bigr) \cdot n \ge 3^k \cdot 2^{S_k(n)}$$
+$$2^k \cdot (2^{S_k(n)} - 3^k) \cdot n \ge 3^k \cdot 2^{S_k(n)}$$
 
 By Corollary 3 of Paper 11 (`two_pow_mul_affineOffset_lt`), $2^k \cdot C_k(n) < 3^k \cdot 2^{S_k(n)}$ strictly. Combining these inequalities:
 
-$$2^k \cdot \bigl(2^{S_k(n)} - 3^k\bigr) \cdot n > 2^k \cdot C_k(n)$$
+$$2^k \cdot (2^{S_k(n)} - 3^k) \cdot n > 2^k \cdot C_k(n)$$
 
 Canceling $2^k > 0$ gives $(2^{S_k(n)} - 3^k) \cdot n > C_k(n)$, and Theorem 4 of Paper 11 (`shell_cutoff_descent`) yields $T^k(n) < n$. $\blacksquare$
 
@@ -81,7 +80,7 @@ We verify $2^k \cdot n \ge 2 \cdot 3^k$ across all $1 \le k \le d - 1$:
 - **Horizon $k = 2$:** Since $d \ge 3$ and $n$ is odd, $n \ge 5$, so $2^2 \cdot n \ge 20 \ge 18 = 2 \cdot 3^2$. $\checkmark$
 - **Horizons $k \ge 3$:** At $k = 3$, $4^3 = 64 \ge 54 = 2 \cdot 3^3$. For $k \to k + 1$ ($k \ge 3$), multiplying $4^k \ge 2 \cdot 3^k$ by $4 > 3$ yields:
 
-$$4^{k+1} = 4 \cdot 4^k \ge 4 \cdot \bigl(2 \cdot 3^k\bigr) > 3 \cdot \bigl(2 \cdot 3^k\bigr) = 2 \cdot 3^{k+1}$$
+$$4^{k+1} = 4 \cdot 4^k \ge 4 \cdot (2 \cdot 3^k) > 3 \cdot (2 \cdot 3^k) = 2 \cdot 3^{k+1}$$
 
 Thus $2^k \cdot n \ge 4^k \ge 2 \cdot 3^k$ for all $k \ge 3$, completing the proof. $\blacksquare$
 
@@ -126,7 +125,7 @@ Combining Theorem 2 (which handles $1 \le k \le d - 1$ once $2^{S_k(n)} \ge 2 \c
 
 Define `OpenRegionCarrySync` for $n \in \mathbb{N}$:
 
-$$\text{OpenRegionCarrySync}(n) \iff L(n) \le 3 \;\lor\; \exists k \in \mathbb{N}, \quad L(n) \le k \le 3\bigl(L(n) + 2\bigr) \;\land\; \bigl(2^{S_k(n)} - 3^k\bigr) n > C_k(n)$$
+$$\text{OpenRegionCarrySync}(n) \iff L(n) \le 3 \;\lor\; \exists k \in \mathbb{N}, \quad L(n) \le k \le 3(L(n) + 2) \;\land\; (2^{S_k(n)} - 3^k) n > C_k(n)$$
 
 *(Equivalently, `OpenRegionCarrySync n` requires bounded-horizon cutoff synchronization only for odd $n$ in higher shells $d = L(n) \ge 4$.)*
 
