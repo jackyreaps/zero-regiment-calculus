@@ -16,7 +16,6 @@ namespace ZeroRegimentZRSpaceBridge
 open ZeroRegimentEnforced1D
 open ZeroRegimentEnforcedBridge
 open ZeroRegimentHypercube
-open ZeroRegimentLyapunov
 open CollatzTransducer
 
 /-- Explicit domain containment (`0` enclosed inside the `2 × 2` boundary). -/
@@ -28,9 +27,9 @@ theorem val2_ge_two_of_mod4_eq_zero (m : Nat) (hm : m % 4 = 0) (hpos : 0 < m) : 
   have hm2 : m / 2 = 2 * (m / 2 / 2) := by omega
   have hpos1 : 0 < m / 2 := by omega
   have hpos2 : 0 < m / 2 / 2 := by omega
-  have hv1 : val2 m = val2 (m / 2) + 1 := by
+  have hv1 : val2 m = 1 + val2 (m / 2) := by
     rw [hm1]; exact val2_two_mul (m / 2) hpos1
-  have hv2 : val2 (m / 2) = val2 (m / 2 / 2) + 1 := by
+  have hv2 : val2 (m / 2) = 1 + val2 (m / 2 / 2) := by
     rw [hm2]; exact val2_two_mul (m / 2 / 2) hpos2
   omega
 
