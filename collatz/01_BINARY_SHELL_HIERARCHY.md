@@ -1,10 +1,10 @@
-# Graded Binary-Shell Hierarchies, Folded State Frames, and Sub-Tower Capacity
+# Graded Binary-Shell Hierarchies, Folded State Frames, and Sub-Tower Capacity Bounds
 ## Paper 01 — Foundational Substrate of the `collatz/` Proof Stack
 
-**Author:** James Dean (JackyReaps)  
-**Repository:** [JackyReaps/zero-regiment-calculus](https://github.com/JackyReaps/zero-regiment-calculus)  
-**Foundation:** [Zero-Regiment Calculus, DOI: 10.5281/zenodo.25203436](https://doi.org/10.5281/zenodo.25203436)  
-**Formal Companion:** `collatz/ZeroRegimentCollatz.lean` (Lean 4 `v4.14.0`, zero dependencies, axiom audit `[propext, Quot.sound]`)  
+**Author:** James Dean (JackyReaps)
+**Repository:** [JackyReaps/zero-regiment-calculus](https://github.com/JackyReaps/zero-regiment-calculus)
+**Foundation:** [Zero-Regiment Calculus, DOI: 10.5281/zenodo.25203436](https://doi.org/10.5281/zenodo.25203436)
+**Formal Companion:** `collatz/ZeroRegimentCollatz.lean` (Lean 4 `v4.14.0`, zero dependencies, axiom audit `[propext, Quot.sound]`)
 **MSC 2020:** 11B75 (Other combinatorial number theory), 03F60 (Constructive analysis), 54E35 (Metric spaces)
 
 ---
@@ -85,60 +85,60 @@ We work in $\mathbb{N} := \{0, 1, 2, \ldots\}$ with the standard Peano arithmeti
 
 ### 3.1 Recursive Definition
 
-**Definition 3.1 (Binary-Shell Index — Lean: `binaryShell`).**  
+**Definition 3.1 (Binary-Shell Index — Lean: `binaryShell`).**
 Define $\mathrm{shell} : \mathbb{N} \to \mathbb{N}$ by well-founded recursion on $\mathbb{N}$:
 $$\mathrm{shell}(0) := 0, \qquad \mathrm{shell}(n+1) := 1 + \mathrm{shell}\!\left(\left\lfloor \frac{n+1}{2} \right\rfloor\right) \quad (n \in \mathbb{N}).$$
 
 **Termination proof.** For every $n \ge 0$, the recursive call is on the argument $\lfloor (n+1)/2 \rfloor$, which satisfies $\lfloor (n+1)/2 \rfloor \le (n+1)/2 < n + 1$ (since $n + 1 \ge 1$). Thus the recursion strictly decreases its argument, ensuring well-foundedness with termination measure $n + 1$.
 
-**Remark 3.2.**  
+**Remark 3.2.**
 The map $\mathrm{shell}$ is total and computable: $\mathrm{shell}(n)$ is the number of times the "halve and floor" operation must be iterated to reach $0$. For every $n \ge 1$, this equals $\lfloor \log_2 n \rfloor + 1$ — the exact binary digit length of $n$:
 
 $$\mathrm{shell}(1) = 1, \quad \mathrm{shell}(2) = \mathrm{shell}(3) = 2, \quad \mathrm{shell}(4) = \cdots = \mathrm{shell}(7) = 3, \quad \mathrm{shell}(8) = \cdots = \mathrm{shell}(15) = 4.$$
 
-**Remark 3.3 (Relation to standard bit-length).**  
+**Remark 3.3 (Relation to standard bit-length).**
 The coincidence $\mathrm{shell}(n) = \lambda(n) := \lfloor \log_2 n \rfloor + 1$ for $n \ge 1$ is the mathematical content of Theorem 3.11 below. In ZRC, we treat $\mathrm{shell}$ as *primitive*, not derived from logarithms — the logarithm identity is a consequence we prove.
 
 ### 3.2 Arithmetic Characterization
 
-**Lemma 3.4 (Dyadic Recursion Form).**  
+**Lemma 3.4 (Dyadic Recursion Form).**
 The function $\mathrm{shell}$ satisfies the recursion
 $$\mathrm{shell}(2m) = 1 + \mathrm{shell}(m) \quad (m \ge 1), \qquad \mathrm{shell}(2m+1) = 1 + \mathrm{shell}(m) \quad (m \ge 0).$$
 
-*Proof.*  
+*Proof.*
 - For $\mathrm{shell}(2m)$ with $m \ge 1$: apply Definition 3.1 to $n = 2m - 1$ (so $n + 1 = 2m$): $\mathrm{shell}(2m) = 1 + \mathrm{shell}(\lfloor 2m / 2 \rfloor) = 1 + \mathrm{shell}(m)$.
 - For $\mathrm{shell}(2m+1)$: apply Definition 3.1 to $n = 2m$ (so $n + 1 = 2m + 1$): $\mathrm{shell}(2m + 1) = 1 + \mathrm{shell}(\lfloor (2m+1) / 2 \rfloor) = 1 + \mathrm{shell}(m)$.
 
 Both equations are exact. $\blacksquare$
 
-**Remark 3.5.**  
+**Remark 3.5.**
 The two equations combine into a single statement: for any $n \ge 1$, $\mathrm{shell}(n) = 1 + \mathrm{shell}(\lfloor n/2 \rfloor)$. This is the content of Definition 3.1 rewritten in the direction of computation — moving from the input's binary digit length to its parent half-length.
 
 ### 3.3 Small Shell Values and Boundary Behavior
 
-**Lemma 3.6 (Base Values).**  
+**Lemma 3.6 (Base Values).**
 $\mathrm{shell}(0) = 0$, $\mathrm{shell}(1) = 1$.
 
-*Proof.*  
+*Proof.*
 Direct from Definition 3.1: $\mathrm{shell}(0) = 0$ by the first clause; $\mathrm{shell}(1) = 1 + \mathrm{shell}(\lfloor 1/2 \rfloor) = 1 + \mathrm{shell}(0) = 1$. $\blacksquare$
 
-**Lemma 3.7 (Dyadic Boundary).**  
+**Lemma 3.7 (Dyadic Boundary).**
 For every integer $k \ge 1$:
 $$\mathrm{shell}(2^k - 1) = k, \qquad \mathrm{shell}(2^k) = k + 1.$$
 
-*Proof.*  
+*Proof.*
 Induction on $k$. Base case $k = 1$: $\mathrm{shell}(1) = 1$, $\mathrm{shell}(2) = 1 + \mathrm{shell}(1) = 2$. Successor step: for $k + 1$, $\mathrm{shell}(2^{k+1} - 1) = \mathrm{shell}(2 \cdot 2^k - 1) = 1 + \mathrm{shell}(2^k - 1) = 1 + k = k + 1$, and $\mathrm{shell}(2^{k+1}) = 1 + \mathrm{shell}(2^k) = 1 + (k + 1) = k + 2$. $\blacksquare$
 
-**Remark 3.8.**  
+**Remark 3.8.**
 The dyadic boundary lemma is the reason shell layers are "aligned" with powers of $2$: shell $k$ ends exactly at $2^k - 1$ and the next shell begins at $2^k$. This alignment is what makes the shell hierarchy structurally well-behaved (as opposed to, say, an exponential grading with a non-dyadic base).
 
 ### 3.4 Strict Dyadic Enclosure
 
-**Theorem 3.9 (Upper Dyadic Enclosure — Lean: `lt_two_pow_binaryShell`).**  
+**Theorem 3.9 (Upper Dyadic Enclosure — Lean: `lt_two_pow_binaryShell`).**
 For every $n \in \mathbb{N}$ with $n \ge 1$:
 $$n < 2^{\mathrm{shell}(n)}.$$
 
-*Proof.*  
+*Proof.*
 Strong induction on $n \ge 1$. Base case $n = 1$: $\mathrm{shell}(1) = 1$ and $2^1 = 2 > 1$.
 
 Inductive step: let $n \ge 2$. Write $n = 2q + r$ with $q := \lfloor n/2 \rfloor \ge 1$ and $r \in \{0, 1\}$. Since $1 \le q < n$, the induction hypothesis applies: $q < 2^{\mathrm{shell}(q)}$. Multiplying by $2$: $2q < 2^{\mathrm{shell}(q) + 1} = 2^{\mathrm{shell}(n)}$ (using Definition 3.1).
@@ -149,36 +149,36 @@ Inductive step: let $n \ge 2$. Write $n = 2q + r$ with $q := \lfloor n/2 \rfloor
 
 In both cases $n < 2^{\mathrm{shell}(n)}$, completing the induction. $\blacksquare$
 
-**Corollary 3.10 (Lower Dyadic Enclosure).**  
+**Corollary 3.10 (Lower Dyadic Enclosure).**
 For every $n \ge 1$:
 $$2^{\mathrm{shell}(n) - 1} \le n.$$
 
-*Proof.*  
+*Proof.*
 Alongside the induction of Theorem 3.9, maintain the lower bound. Base $n = 1$: $2^{1-1} = 1 \le 1$. Successor: for $n \ge 2$ with $q = \lfloor n/2 \rfloor \ge 1$ and $r \in \{0, 1\}$, $n \ge 2q$, and by the induction hypothesis $q \ge 2^{\mathrm{shell}(q) - 1}$, so $n \ge 2 \cdot 2^{\mathrm{shell}(q) - 1} = 2^{\mathrm{shell}(q)} = 2^{\mathrm{shell}(n) - 1}$. $\blacksquare$
 
-**Theorem 3.11 (Strict Dyadic Enclosure, Combined).**  
+**Theorem 3.11 (Strict Dyadic Enclosure, Combined).**
 For every $n \in \mathbb{N}^+$:
 $$2^{\mathrm{shell}(n) - 1} \le n < 2^{\mathrm{shell}(n)}.$$
 
-*Proof.*  
+*Proof.*
 Combine Theorem 3.9 and Corollary 3.10. $\blacksquare$
 
-**Corollary 3.12 (Uniqueness of Shell Index).**  
+**Corollary 3.12 (Uniqueness of Shell Index).**
 If $n \in \mathbb{N}^+$ and $k \in \mathbb{N}^+$ satisfy $2^{k-1} \le n < 2^k$, then $\mathrm{shell}(n) = k$.
 
-*Proof.*  
+*Proof.*
 Two-sided inequality. Suppose $k < \mathrm{shell}(n)$; then $k \le \mathrm{shell}(n) - 1$, so $n < 2^k \le 2^{\mathrm{shell}(n) - 1} \le n$ (using Theorem 3.11), contradiction. Suppose $\mathrm{shell}(n) < k$; then $\mathrm{shell}(n) \le k - 1$, so $n < 2^{\mathrm{shell}(n)} \le 2^{k-1} \le n$, contradiction. Hence $\mathrm{shell}(n) = k$. $\blacksquare$
 
-**Remark 3.13.**  
+**Remark 3.13.**
 Theorem 3.11 identifies $\mathrm{shell}(n)$ with the standard binary digit length $\lambda(n) = \lfloor \log_2 n \rfloor + 1$. But the theorem is proved purely via *Peano arithmetic* (well-founded recursion, induction, integer division) — no logarithm, no real-number construction. This is the constructive content of the shell index: it is definable and provably correct within $\mathbb{N}$, without requiring the arithmetic-logarithmic bridge.
 
 ### 3.5 Order Monotonicity
 
-**Theorem 3.14 (Monotonicity — Lean: `binaryShell_mono`).**  
+**Theorem 3.14 (Monotonicity — Lean: `binaryShell_mono`).**
 For all $a, b \in \mathbb{N}$ with $a \le b$:
 $$\mathrm{shell}(a) \le \mathrm{shell}(b).$$
 
-*Proof.*  
+*Proof.*
 Strong induction on $a$, uniformly over all $b \ge a$.
 
 - Base case $a = 0$: $\mathrm{shell}(0) = 0 \le \mathrm{shell}(b)$ trivially.
@@ -191,33 +191,33 @@ Strong induction on $a$, uniformly over all $b \ge a$.
     $$\mathrm{shell}(\lfloor a/2 \rfloor) \le \mathrm{shell}(\lfloor b/2 \rfloor).$$
     Adding $1$ to both sides: $\mathrm{shell}(a) \le \mathrm{shell}(b)$. $\blacksquare$
 
-**Corollary 3.15 (Strict Monotonicity at Shell Boundaries).**  
+**Corollary 3.15 (Strict Monotonicity at Shell Boundaries).**
 If $a < b$ and $a$ is at the top of its shell (i.e., $a = 2^k - 1$), then $\mathrm{shell}(b) > \mathrm{shell}(a)$.
 
-*Proof.*  
+*Proof.*
 By Lemma 3.7, $\mathrm{shell}(2^k - 1) = k$. Since $b > 2^k - 1$, we have $b \ge 2^k$, so $\mathrm{shell}(b) \ge \mathrm{shell}(2^k) = k + 1 > k = \mathrm{shell}(a)$. $\blacksquare$
 
-**Remark 3.16.**  
+**Remark 3.16.**
 Monotonicity of $\mathrm{shell}$ is what makes it a genuine *graded* index on $\mathbb{N}$: the map is order-preserving, so shell boundary crossings happen monotonically as $n$ increases. This property is preserved (indeed sharpened) by the folded state frame definition (§4.3) and is essential for the Lipschitz bounds in §5.4.
 
 ### 3.6 Dyadic Shift Laws
 
-**Theorem 3.17 (Exact Dyadic Shift — Lean: `binaryShell_two_mul`).**  
+**Theorem 3.17 (Exact Dyadic Shift — Lean: `binaryShell_two_mul`).**
 For every $n \ge 1$:
 $$\mathrm{shell}(2n) = \mathrm{shell}(n) + 1.$$
 
-*Proof.*  
+*Proof.*
 Since $n \ge 1$, we have $2n \ge 2 \ge 1$ and $\lfloor 2n / 2 \rfloor = n$. Apply Definition 3.1 with $n \mapsto 2n - 1$:
 $$\mathrm{shell}(2n) = 1 + \mathrm{shell}(\lfloor 2n / 2 \rfloor) = 1 + \mathrm{shell}(n). \quad \blacksquare$$
 
-**Corollary 3.18 (Iterated Dyadic Shift).**  
+**Corollary 3.18 (Iterated Dyadic Shift).**
 For all $n \ge 1$ and all $m \in \mathbb{N}$:
 $$\mathrm{shell}(2^m n) = \mathrm{shell}(n) + m.$$
 
-*Proof.*  
+*Proof.*
 Induction on $m$. Base $m = 0$: trivial. Successor: $\mathrm{shell}(2^{m+1} n) = \mathrm{shell}(2 \cdot (2^m n)) = \mathrm{shell}(2^m n) + 1$ (by Theorem 3.17, with $2^m n \ge 1$) $= (\mathrm{shell}(n) + m) + 1$ (by IH) $= \mathrm{shell}(n) + (m + 1)$. $\blacksquare$
 
-**Remark 3.19 (Structural Meaning of the Shift Law).**  
+**Remark 3.19 (Structural Meaning of the Shift Law).**
 The dyadic shift law is the *algebraic content* of shell dynamics: multiplying a positive integer by $2$ advances its binary-shell index by exactly $1$. This is the primary law governing inter-shell transitions in the Collatz setting (Paper 02 develops its application: a $v_2 = 1$ Syracuse step is exactly one shift of the shell index). It also motivates the choice of $2$ as the binary-shell base — any other amplification factor would distort the correspondence between arithmetic multiplication and shell advancement.
 
 ---
@@ -226,101 +226,101 @@ The dyadic shift law is the *algebraic content* of shell dynamics: multiplying a
 
 ### 4.1 Individual Shell Layers
 
-**Definition 4.1 ($k$-th Shell Layer $S_k$).**  
+**Definition 4.1 ($k$-th Shell Layer $S_k$).**
 For each depth $k \in \mathbb{N}^+$, define the **$k$-th dyadic shell layer** $S_k \subset \mathbb{N}^+$ by:
 $$S_k := \{ x \in \mathbb{N}^+ \mid \mathrm{shell}(x) = k \}.$$
 
-**Theorem 4.2 (Exact Layer Characterization).**  
+**Theorem 4.2 (Exact Layer Characterization).**
 For every $k \ge 1$:
 $$S_k = \{ 2^{k-1}, 2^{k-1} + 1, \ldots, 2^k - 1 \}, \qquad |S_k| = 2^{k-1}.$$
 
-*Proof.*  
+*Proof.*
 The characterization $S_k = [2^{k-1}, 2^k - 1] \cap \mathbb{N}^+$ follows from Theorem 3.11 (dyadic enclosure) and Corollary 3.12 (uniqueness): $x \in S_k$ iff $2^{k-1} \le x < 2^k$. The count is $2^k - 2^{k-1} = 2^{k-1}$. $\blacksquare$
 
-**Corollary 4.3 (Disjoint Exhaustive Partition).**  
+**Corollary 4.3 (Disjoint Exhaustive Partition).**
 $$\mathbb{N}^+ = \bigsqcup_{k=1}^{\infty} S_k,$$
 i.e., the shell layers partition $\mathbb{N}^+$ disjointly and exhaustively.
 
-*Proof.*  
+*Proof.*
 Exhaustiveness: every $n \ge 1$ has $\mathrm{shell}(n) \ge 1$ (since $\mathrm{shell}$ is monotone increasing by Theorem 3.14, and $\mathrm{shell}(n) \ge \mathrm{shell}(1) = 1$ for $n \ge 1$), so $n \in S_{\mathrm{shell}(n)}$. Disjointness: if $x \in S_k \cap S_{k'}$, then $\mathrm{shell}(x) = k$ and $= k'$, so $k = k'$. $\blacksquare$
 
 ### 4.2 The Sub-Tower Carrier
 
 To prevent unconditioned escalation across infinitely many shells, we bound states by a **ceiling** $K \in \mathbb{N}^+$.
 
-**Definition 4.4 (Sub-Tower Carrier — Lean: `ShellSubTower K`).**  
+**Definition 4.4 (Sub-Tower Carrier — Lean: `ShellSubTower K`).**
 For any $K \in \mathbb{N}^+$, define the **sub-tower carrier** $\mathcal{T}_K$ by:
 $$\mathcal{T}_K := \{ x \in \mathbb{N}^+ \mid \mathrm{shell}(x) \le K \} = \bigcup_{k=1}^{K} S_k.$$
 
-**Theorem 4.5 (Sub-Tower Bounds and Exact Cardinality — Lean: `ShellSubTower.lt_ceiling`).**  
+**Theorem 4.5 (Sub-Tower Bounds and Exact Cardinality — Lean: `ShellSubTower.lt_ceiling`).**
 For every $K \ge 1$:
 1. $\mathcal{T}_K = \{1, 2, \ldots, 2^K - 1\}$.
 2. Every $x \in \mathcal{T}_K$ satisfies $x < 2^K$.
 3. $|\mathcal{T}_K| = 2^K - 1$.
 
-*Proof.*  
+*Proof.*
 (1) By Theorem 3.11, $\mathrm{shell}(x) \le K \iff x < 2^K$ (for $x \ge 1$): the upper bound $\mathrm{shell}(x) \le K$ implies $x < 2^{\mathrm{shell}(x)} \le 2^K$; conversely $x < 2^K$ implies $\mathrm{shell}(x) \le K$ since Theorem 3.14 applied to $x \le 2^K - 1$ gives $\mathrm{shell}(x) \le \mathrm{shell}(2^K - 1) = K$ (Lemma 3.7). (2) Immediate from (1). (3) Sum over $k$: $|\mathcal{T}_K| = \sum_{k=1}^K |S_k| = \sum_{k=1}^K 2^{k-1} = 2^K - 1$ (geometric series). $\blacksquare$
 
-**Remark 4.6.**  
+**Remark 4.6.**
 The cardinality identity $|\mathcal{T}_K| = 2^K - 1$ is exact — no lower-order correction. This is the *fully-populated* sub-tower: all $2^K - 1$ positive integers below $2^K$ are counted. The fact that this equals $2^K - 1$ (rather than $2^K$) reflects that $0$ is excluded.
 
-**Corollary 4.7 (Size of the Boundary Shell).**  
+**Corollary 4.7 (Size of the Boundary Shell).**
 The top shell $S_K$ inside $\mathcal{T}_K$ has size $2^{K-1}$, i.e., exactly half the total sub-tower capacity $|\mathcal{T}_K| = 2^K - 1$. More precisely:
 $$|\mathcal{T}_K| - |\mathcal{T}_{K-1}| = (2^K - 1) - (2^{K-1} - 1) = 2^{K-1}.$$
 
-*Proof.*  
+*Proof.*
 Direct from the cardinality formula. $\blacksquare$
 
 ### 4.3 Folded State Frames
 
-**Definition 4.8 (Folded State Frame — Lean: `FoldedState K`).**  
+**Definition 4.8 (Folded State Frame — Lean: `FoldedState K`).**
 For any $K \in \mathbb{N}^+$, define the **folded state frame of ceiling $K$**, denoted $\mathcal{F}_K$, by:
 $$\mathcal{F}_K := \left\{ (x, k) \in \mathbb{N}^+ \times \mathbb{N}^+ \mid 1 \le k \le K \text{ and } x < 2^k \right\}.$$
 
-**Remark 4.9.**  
+**Remark 4.9.**
 A folded state $(x, k) \in \mathcal{F}_K$ is a pair recording:
 - $x$: the raw substrate value ($1 \le x < 2^k$).
 - $k$: the *local* shell depth assigned to this state (not necessarily $\mathrm{shell}(x)$ — the definition allows any $k$ with $x < 2^k$).
 
 Unlike the sub-tower carrier $\mathcal{T}_K$ (which pairs value with its *canonical* shell $\mathrm{shell}(x)$), the folded frame permits a state to "occupy" any shell of at least the required depth. This flexibility is what allows Paper 03's quotient map $\Phi_K$ to identify distinct $k$-values while preserving $x$.
 
-**Theorem 4.10 (Folded Frame Global Ceiling — Lean: `FoldedState.lt_global_ceiling`).**  
+**Theorem 4.10 (Folded Frame Global Ceiling — Lean: `FoldedState.lt_global_ceiling`).**
 For every $(x, k) \in \mathcal{F}_K$:
 $$1 \le x < 2^k \le 2^K.$$
 Equivalently, every value $x$ appearing in a folded frame $\mathcal{F}_K$ satisfies $x < 2^K$.
 
-*Proof.*  
+*Proof.*
 By Definition 4.8, $x < 2^k$. Since $k \le K$, monotonicity of exponentiation gives $2^k \le 2^K$, hence $x < 2^K$. $\blacksquare$
 
-**Theorem 4.11 (Folded Frame Cardinality).**  
+**Theorem 4.11 (Folded Frame Cardinality).**
 For every $K \ge 1$:
 $$|\mathcal{F}_K| = \sum_{k=1}^{K} (2^k - 1) = 2^{K+1} - K - 2.$$
 
-*Proof.*  
+*Proof.*
 For each fixed $k \in \{1, \ldots, K\}$, the number of $x \in \mathbb{N}^+$ satisfying $x < 2^k$ is $2^k - 1$ (since $x \in \{1, \ldots, 2^k - 1\}$). Summing:
 $$|\mathcal{F}_K| = \sum_{k=1}^{K} (2^k - 1) = \left(\sum_{k=1}^{K} 2^k\right) - K = (2^{K+1} - 2) - K = 2^{K+1} - K - 2. \quad \blacksquare$$
 
-**Remark 4.12 (Comparison with Sub-Tower Capacity).**  
+**Remark 4.12 (Comparison with Sub-Tower Capacity).**
 The folded frame has cardinality $2^{K+1} - K - 2 \approx 2 \cdot |\mathcal{T}_K|$ (for large $K$). The factor-of-two difference reflects that each value $x < 2^K$ can appear at *multiple* $k$-values satisfying $k \in [\mathrm{shell}(x), K]$ — specifically at $K - \mathrm{shell}(x) + 1$ different $k$-positions. The $K$ subtraction in the closed form accounts for the triangular region where small $x$ appears at many $k$'s.
 
 ### 4.4 Filtration Structure
 
-**Proposition 4.13 (Strictly Increasing Filtration).**  
+**Proposition 4.13 (Strictly Increasing Filtration).**
 The family $\{\mathcal{F}_K\}_{K \ge 1}$ forms a **strict increasing filtration**:
 $$\mathcal{F}_1 \subsetneq \mathcal{F}_2 \subsetneq \cdots \subsetneq \mathcal{F}_K \subsetneq \mathcal{F}_{K+1} \subsetneq \cdots$$
 with strict cardinality increase at every step:
 $$|\mathcal{F}_{K+1}| - |\mathcal{F}_K| = \bigl(2^{K+2} - (K+1) - 2\bigr) - \bigl(2^{K+1} - K - 2\bigr) = 2^{K+1} - 1.$$
 
-*Proof.*  
+*Proof.*
 Inclusion $\mathcal{F}_K \subseteq \mathcal{F}_{K+1}$: if $(x, k) \in \mathcal{F}_K$ then $k \le K \le K + 1$ and $x < 2^k$, so $(x, k) \in \mathcal{F}_{K+1}$. Strictness: $(2^K, K+1) \in \mathcal{F}_{K+1} \setminus \mathcal{F}_K$ (as $2^K < 2^{K+1}$ and $K + 1 \le K + 1$, while $K+1 > K$ fails membership in $\mathcal{F}_K$). Cardinality difference computed directly. $\blacksquare$
 
-**Corollary 4.14 (Pigeonhole Consequence for Shell-Preserving Maps).**  
+**Corollary 4.14 (Pigeonhole Consequence for Shell-Preserving Maps).**
 *Let $f : \mathcal{F}_K \to \mathcal{F}_K$ be any map that preserves the frame ceiling $K$ (i.e., $f(s)$ remains in $\mathcal{F}_K$ for all $s \in \mathcal{F}_K$). Then every forward orbit $s_0, s_1, \ldots$ defined by $s_{t+1} = f(s_t)$ eventually enters a periodic cycle.*
 
-*Proof.*  
+*Proof.*
 Since $|\mathcal{F}_K| = 2^{K+1} - K - 2 < \infty$, the sequence $s_0, s_1, \ldots, s_{2^{K+1} - K - 1}$ of $2^{K+1} - K - 1$ states must contain a repetition (Pigeonhole Principle). Let $s_i = s_j$ for some $i < j$; then the segment $s_i, s_{i+1}, \ldots, s_{j-1}$ is a periodic orbit of period $j - i$. $\blacksquare$
 
-**Remark 4.15 (Structural Significance).**  
+**Remark 4.15 (Structural Significance).**
 Corollary 4.14 is the source of the "finite confinement ⇒ periodic" heuristic in the Collatz analysis. *If* we can show every forward orbit stays inside some fixed finite frame $\mathcal{F}_{K^*}$, then periodic behavior follows by Pigeonhole alone. Paper 04 proves this conditioning theorem — showing that the *accelerated Syracuse operator* $T$ (Paper 02) does keep orbits inside a finite frame $\mathcal{F}_{K^*}$ bounded by the entry ceiling and the folded metric compression (Theorem 5.8). The cycle-exclusion of Paper 04 then finishes the convergence proof by ruling out every cycle except the trivial one.
 
 ---
@@ -331,7 +331,7 @@ Corollary 4.14 is the source of the "finite confinement ⇒ periodic" heuristic 
 
 On flat $\mathbb{N}^+$, the Euclidean distance $d_{\mathrm{Euc}}(x, y) = |x - y|$ treats a step from $2^{100}$ to $2^{100} + 2^{99}$ as exponentially larger than a step from $2$ to $3$, even though both represent identical relative transitions within their respective shells (a "half-shell move"). To capture scale-invariant geometry across shells, we equip $\mathcal{F}_K$ with the folded shell metric.
 
-**Definition 5.1 (Folded Shell Distance $d_{\mathcal{F}}$).**  
+**Definition 5.1 (Folded Shell Distance $d_{\mathcal{F}}$).**
 For any two graded states $s_1 = (x_1, k_1)$ and $s_2 = (x_2, k_2)$ in $\mathcal{F}_K$, define:
 $$d_{\mathcal{F}}(s_1, s_2) := |k_1 - k_2| + \frac{|x_1 - x_2|}{2^{\max(k_1, k_2)}}.$$
 
@@ -344,22 +344,22 @@ The sum places shell-index distance on the *integer* scale and intra-shell dista
 
 ### 5.2 Metric Space Structure
 
-**Theorem 5.2 (Metric Space Structure).**  
+**Theorem 5.2 (Metric Space Structure).**
 *For every ceiling $K \ge 1$, the pair $(\mathcal{F}_K, d_{\mathcal{F}})$ is a finite metric space.*
 
-*Proof.*  
+*Proof.*
 We verify the four metric axioms for all $s_1 = (x_1, k_1)$, $s_2 = (x_2, k_2)$, $s_3 = (x_3, k_3) \in \mathcal{F}_K$:
 
-**(M1) Non-negativity.**  
+**(M1) Non-negativity.**
 $|k_1 - k_2| \ge 0$, $|x_1 - x_2| \ge 0$, $2^{\max(k_1, k_2)} > 0$. Sum is $\ge 0$.
 
-**(M2) Identity of indiscernibles.**  
+**(M2) Identity of indiscernibles.**
 If $s_1 = s_2$: $k_1 = k_2$ and $x_1 = x_2$, so $|k_1 - k_2| = 0$ and $|x_1 - x_2| = 0$, giving $d_{\mathcal{F}}(s_1, s_2) = 0$. Conversely, if $d_{\mathcal{F}}(s_1, s_2) = 0$, sum of two non-negative quantities is zero, so $|k_1 - k_2| = 0 \Rightarrow k_1 = k_2$, and $|x_1 - x_2| = 0 \Rightarrow x_1 = x_2$, hence $s_1 = s_2$.
 
-**(M3) Symmetry.**  
+**(M3) Symmetry.**
 $|k_1 - k_2| = |k_2 - k_1|$, $|x_1 - x_2| = |x_2 - x_1|$, $\max(k_1, k_2) = \max(k_2, k_1)$. Hence $d_{\mathcal{F}}(s_1, s_2) = d_{\mathcal{F}}(s_2, s_1)$.
 
-**(M4) Triangle inequality.**  
+**(M4) Triangle inequality.**
 Let $M_{12} := \max(k_1, k_2)$, $M_{23} := \max(k_2, k_3)$, $M_{13} := \max(k_1, k_3)$. We observe that
 $$M_{13} = \max(k_1, k_3) \le \max(k_1, k_2, k_3) = \max(M_{12}, M_{23}).$$
 We must prove:
@@ -370,12 +370,12 @@ $$d_{\mathcal{F}}(s_1, s_3) \le d_{\mathcal{F}}(s_1, s_2) + d_{\mathcal{F}}(s_2,
 *Intra-shell part:* We need
 $$\frac{|x_1 - x_3|}{2^{M_{13}}} \le \frac{|x_1 - x_2|}{2^{M_{12}}} + \frac{|x_2 - x_3|}{2^{M_{23}}}. \tag{$\ast$}$$
 
-**Case A: $M_{13} \le M_{12}$ and $M_{13} \le M_{23}$.**  
+**Case A: $M_{13} \le M_{12}$ and $M_{13} \le M_{23}$.**
 Then $2^{M_{13}} \le 2^{M_{12}}$ and $2^{M_{13}} \le 2^{M_{23}}$. Dividing the triangle inequality $|x_1 - x_3| \le |x_1 - x_2| + |x_2 - x_3|$ by $2^{M_{13}}$:
 $$\frac{|x_1 - x_3|}{2^{M_{13}}} \le \frac{|x_1 - x_2|}{2^{M_{13}}} + \frac{|x_2 - x_3|}{2^{M_{13}}} \le \frac{|x_1 - x_2|}{2^{M_{12}}} + \frac{|x_2 - x_3|}{2^{M_{23}}},$$
 establishing $(\ast)$. Adding the shell-index inequality gives $d_{\mathcal{F}}(s_1, s_3) \le d_{\mathcal{F}}(s_1, s_2) + d_{\mathcal{F}}(s_2, s_3)$.
 
-**Case B: $M_{13} > M_{12}$ (or symmetrically $M_{13} > M_{23}$).**  
+**Case B: $M_{13} > M_{12}$ (or symmetrically $M_{13} > M_{23}$).**
 By the symmetry of $d_{\mathcal{F}}$, we may WLOG assume $M_{13} > M_{12}$ (if instead $M_{13} > M_{23}$, swap the roles of $s_1$ and $s_3$).
 
 From $M_{13} > M_{12}$, i.e., $\max(k_1, k_3) > \max(k_1, k_2)$: we cannot have $k_3 \le k_1$ (for that would give $M_{13} = k_1 = M_{12}$, contradicting strict inequality). Hence $k_3 > k_1$, so $M_{13} = k_3$. Moreover $\max(k_1, k_3) = k_3 > \max(k_1, k_2) \ge k_2$, so $k_3 > k_2$, whence $M_{23} = \max(k_2, k_3) = k_3 = M_{13}$.
@@ -386,63 +386,63 @@ Since $M_{12} < M_{13}$ we have $2^{M_{12}} < 2^{M_{13}}$, hence $|x_1 - x_2|/2^
 
 Cases A and B are exhaustive (by symmetry). $\blacksquare$
 
-**Remark 5.3.**  
+**Remark 5.3.**
 The metric proof's key observation is: *whenever the intra-shell denominator at $s_1$–$s_3$ is smaller than expected (Case B), the shell-index difference compensates exactly*. The argument reduces to the observation that $M_{13} > M_{12}$ forces $M_{23} = M_{13}$, so one of the two RHS denominators matches the LHS denominator exactly. This is the "folding" behavior — coordinates that "overreach" in the intra-shell scale are absorbed by the shell-index scale without needing a case-by-case slack calculation.
 
 ### 5.3 Diameter and Volume Compression
 
-**Theorem 5.4 (Intra-Shell Unit Folding).**  
+**Theorem 5.4 (Intra-Shell Unit Folding).**
 For any two states $s_1 = (x_1, k)$ and $s_2 = (x_2, k)$ in the *same* shell:
 $$d_{\mathcal{F}}(s_1, s_2) < 1.$$
 
-*Proof.*  
+*Proof.*
 Same shell $\Rightarrow$ $k_1 = k_2 = k$, so $|k_1 - k_2| = 0$. Also $1 \le x_1, x_2 < 2^k$, so $|x_1 - x_2| \le 2^k - 2 < 2^k$. Hence $d_{\mathcal{F}}(s_1, s_2) = 0 + |x_1 - x_2| / 2^k < 1$. $\blacksquare$
 
-**Theorem 5.5 (Linear Global Diameter).**  
+**Theorem 5.5 (Linear Global Diameter).**
 For every $K \ge 1$:
 $$\operatorname{diam}(\mathcal{F}_K, d_{\mathcal{F}}) < K.$$
 
-*Proof.*  
+*Proof.*
 Let $s_1 = (x_1, k_1), s_2 = (x_2, k_2) \in \mathcal{F}_K$. Then $1 \le k_1, k_2 \le K$, so $|k_1 - k_2| \le K - 1$. Also $\max(k_1, k_2) \le K$ and $1 \le x_1, x_2 < 2^{\max(k_1, k_2)}$, so $|x_1 - x_2| < 2^{\max(k_1, k_2)}$, giving $|x_1 - x_2| / 2^{\max(k_1, k_2)} < 1$. Hence $d_{\mathcal{F}}(s_1, s_2) < (K - 1) + 1 = K$. $\blacksquare$
 
-**Theorem 5.6 (Volume Compression).**  
+**Theorem 5.6 (Volume Compression).**
 For every $K \ge 1$:
 
 1. **Euclidean diameter of $\mathcal{T}_K$:** $\mathrm{diam}_{\mathrm{Euc}}(\mathcal{T}_K) = 2^K - 2$.
 2. **Folded diameter of $\mathcal{F}_K$:** $\mathrm{diam}(\mathcal{F}_K, d_{\mathcal{F}}) < K$.
 3. **Compression ratio:** $\mathrm{diam}_{\mathrm{Euc}}(\mathcal{T}_K) / \mathrm{diam}(\mathcal{F}_K, d_{\mathcal{F}}) > (2^K - 2) / K$.
 
-*Proof.*  
+*Proof.*
 (1) The maximum and minimum elements of $\mathcal{T}_K = \{1, \ldots, 2^K - 1\}$ are $2^K - 1$ and $1$, with Euclidean distance $2^K - 2$. (2) Theorem 5.5. (3) Ratio of (1) to (2) is $> (2^K - 2)/K$. $\blacksquare$
 
-**Remark 5.7.**  
+**Remark 5.7.**
 The compression ratio is exponential in $K$: for $K = 20$, the Euclidean diameter of $\mathcal{T}_{20}$ is $\approx 10^6$, while the folded diameter is $< 20$, giving a compression ratio of $\approx 50{,}000$. This is the quantitative substance of *metric folding*: an exponential coordinate range is compressed into a linearly bounded metric space.
 
-**Theorem 5.8 (Bounded Single-Step Displacement Under Shell-Lift Control).**  
+**Theorem 5.8 (Bounded Single-Step Displacement Under Shell-Lift Control).**
 *Let $s_1 = (x_1, k_1), s_2 = (x_2, k_2) \in \mathcal{F}_K$ satisfy $|k_1 - k_2| \le 1$. Then:*
 $$d_{\mathcal{F}}(s_1, s_2) < 2.$$
 
-*Proof.*  
+*Proof.*
 Since $|k_1 - k_2| \le 1$ and $x_1, x_2 < 2^{\max(k_1, k_2)}$, we have $|x_1 - x_2| / 2^{\max(k_1, k_2)} < 1$. Hence $d_{\mathcal{F}}(s_1, s_2) = |k_1 - k_2| + (\text{intra}) < 1 + 1 = 2$. $\blacksquare$
 
-**Remark 5.9 (Application to Collatz).**  
+**Remark 5.9 (Application to Collatz).**
 Theorem 5.8 is the *bridging theorem* from Paper 01 to Paper 02. Paper 02 (Theorem 3.2) proves the accelerated Syracuse operator $T$ satisfies $|\mathrm{shell}(T(x)) - \mathrm{shell}(x)| \le 1$ on odd integers. Combining with Theorem 5.8: any single Syracuse step moves at most distance $< 2$ in the folded shell metric, *independent of the magnitude of $x$*. In particular, even though $x$ can be as large as $2^{100}$, the folded metric displacement per step stays bounded uniformly.
 
 This is the geometric reason why classical $\mathbb{N}^+$ — where the same step appears as $|3x + 1 - x|/2 \approx x$ — misrepresents the "true" displacement. The folded metric corrects this by normalizing the coordinate scale by $2^{k}$, where $k$ is the current shell.
 
 ### 5.4 Lipschitz Properties and Immediate Consequences
 
-**Proposition 5.10 (Shell-Preserving Maps Have Bounded Folded Lipschitz Constant).**  
+**Proposition 5.10 (Shell-Preserving Maps Have Bounded Folded Lipschitz Constant).**
 *Let $f : \mathcal{F}_K \to \mathcal{F}_K$ satisfy $|\mathrm{shell}(f(s)) - \mathrm{shell}(s)| \le 1$ for all $s \in \mathcal{F}_K$, and suppose $f$ is value-monotone (i.e., $x_1 \le x_2 \Rightarrow f(s_1) \le f(s_2)$ up to shell). Then the induced map $f$ is Lipschitz with respect to $d_{\mathcal{F}}$ with constant at most some fixed $L(K)$ bounded by $1 + \log_2(\text{slope})$, where the slope is the maximum ratio $f(s) / s$.*
 
-*Proof.*  
+*Proof.*
 Write $f(s) = (f_x(s), f_k(s))$ for the value and shell components. For any $s_1, s_2 \in \mathcal{F}_K$:
 $$d_{\mathcal{F}}(f(s_1), f(s_2)) = |f_k(s_1) - f_k(s_2)| + \frac{|f_x(s_1) - f_x(s_2)|}{2^{\max(f_k(s_1), f_k(s_2))}}.$$
 The first term is bounded by $|k_1 - k_2| + 2$ (since $f_k$ shifts by at most $1$ from $k$, and $|k_1 - k_2|$ is the original shell separation). The second term: since $\max(f_k(s_1), f_k(s_2)) \ge \max(k_1, k_2) - 1$, we have $2^{\max(f_k(s_1), f_k(s_2))} \ge 2^{\max(k_1, k_2)}/2$, and $|f_x(s_1) - f_x(s_2)| \le L_x \cdot |x_1 - x_2| + (\text{shell term})$ where $L_x$ is the value slope. Thus:
 $$d_{\mathcal{F}}(f(s_1), f(s_2)) \le |k_1 - k_2| + 2 + 2 L_x \cdot \frac{|x_1 - x_2|}{2^{\max(k_1, k_2)}}.$$
 Setting $L(K) := \max(1, 2 L_x)$ (independent of $K$ if $f$ is uniformly value-Lipschitz), we obtain $d_{\mathcal{F}}(f(s_1), f(s_2)) \le L(K) \cdot d_{\mathcal{F}}(s_1, s_2)$ up to additive constant $2$. The Lipschitz constant $L(K)$ depends only on the value amplification ratio $L_x$, which for the Syracuse operator is at most $3/2$ (since $x \mapsto (3x+1)/2^{v_2}$ with $v_2 \ge 1$ gives $T(x) \le (3x+1)/2 \le 3x/2 + 1/2$). Thus $L(K) \le 3$ uniformly in $K$. $\blacksquare$
 
-**Remark 5.11.**  
+**Remark 5.11.**
 The bound $L(K) \le 3$ is generic (achieved by any map that at most doubles its coordinate per shell-lift of $+1$). The Syracuse operator specifically has Lipschitz constant $\le 3$, and under $v_2 \ge 2$ (contraction) the constant is $\le 3/2$. Paper 02 (Theorem 3.3) formalizes the specific asymmetric bound.
 
 ---
