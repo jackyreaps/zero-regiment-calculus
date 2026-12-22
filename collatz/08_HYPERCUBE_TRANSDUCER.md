@@ -1,12 +1,13 @@
-# 08 — Hypercube Projection & the 3-State LSB-First Carry Transducer
+# Hypercube Projection & the 3-State LSB-First Carry Transducer
+## Paper 08 — Hypercube Carry Transducer of the `collatz/` Proof Stack
 
 **Rotational Degrees of Freedom, Peano Dimensional Collapse, and 2-Adic Carry-Lock Obstructions**
 
 ---
 
-**Paper 08 — Foundational, Geometric & Arithmetic Synthesis of the `collatz/` Proof Stack (`zero-regiment-calculus`)**  
-**Author:** James Dean (JackyReaps)  
-**Repository:** `JackyReaps/zero-regiment-calculus`  
+**Paper 08 — Foundational, Geometric & Arithmetic Synthesis of the `collatz/` Proof Stack (`zero-regiment-calculus`)**
+**Author:** James Dean (JackyReaps)
+**Repository:** `JackyReaps/zero-regiment-calculus`
 **Formal Companions:** `collatz/ZeroRegimentCollatz.lean`, `collatz/ZeroRegimentCylinder.lean`, `collatz/ZeroRegimentBitLock.lean`, `collatz/ZeroRegimentCarry.lean`, `collatz/CollatzTransducer.lean` (Lean 4 `v4.14.0`, zero dependencies, zero `sorryAx`)
 
 ---
@@ -31,7 +32,7 @@ Scalar multiplication $\Phi_d(n) = 2^d n$ maps $\mathbb{N}$ injectively into the
 ### 2.1 Definitions
 
 - **Bit-Coordinate Projection** ($\pi_d : \mathbb{N} \to \{0, 1\}^d$): for dimension $d \ge 1$ and $n \in \mathbb{N}$, let $b_i(n) = \lfloor n / 2^i \rfloor \bmod 2$ denote the $i$-th binary digit of $n$. Then:
-  $$\pi_d(n) = \bigl(b_0(n), b_1(n), \dots, b_{d-1}(n)\bigr) \in V_d$$
+  $$\pi_d(n) = (b_0(n), b_1(n), \dots, b_{d-1}(n)) \in V_d$$
   such that $n \equiv \sum_{i=0}^{d-1} b_i(n)\, 2^i \pmod{2^d}$.
 
 - **Hypercube Left-Shift Operator** ($\sigma_d : V_d \to V_d$): on $V_d = \{0, 1\}^d$, define the orthogonal coordinate shift:
@@ -52,7 +53,7 @@ $$b_i(2n) = \left\lfloor \frac{2n}{2^i} \right\rfloor \bmod 2 = \left\lfloor \fr
 |---|---|---|---|---|
 | $d = 1$ | Line Segment ($Q_1$) | 2 | 2 | Inner core floor separating odd core ($b_0 = 1$) from even carry shift ($b_0 = 0$) |
 | $d = 3$ | Cube ($Q_3$) | 8 | 6 | Partitions $\mathbb{N}$ into 8 disjoint residue rays $\mathbb{Z}/8\mathbb{Z}$ (4 odd rails, 4 even shifts) |
-| $d = 4$ | Tesseract ($Q_4$) | 16 | 8 | Bounded by 8 cubical 3-facets $F_{i,\epsilon} = \{v \in V_4 \mid v_i = \epsilon\}$, locking the 8 modular rails across the $b_3$ axis |
+| $d = 4$ | Tesseract ($Q_4$) | 16 | 8 | Bounded by 8 cubical 3-facets $F_{i,\epsilon} = \{v \in V_4 :\; v_i = \epsilon\}$, locking the 8 modular rails across the $b_3$ axis |
 | $d = 6$ | Hexeract ($Q_6$) | 64 | 12 | Lowest power of 2 admitting a nontrivial odd predecessor: $\frac{2^6 - 1}{3} = 21$ |
 
 ---
@@ -115,7 +116,7 @@ For $n = 64W + 21$, the lowest 6 bits are $21 = 010101_2$ (LSB-first: $1, 0, 1, 
 | 5 | 0 | 2 | 2 | 0 | 1 |
 
 **Corollary 5.1 (`r21_mod64_corollary`).** For every $W \in \mathbb{N}$, $\mathcal{M}$ emits 6 consecutive zero bits $(0, 0, 0, 0, 0, 0)$ on the low 6 bits of $64W + 21$ and enters bit 6 (the LSB of $W$) in state $c_6 = 1 = q_0$. Consequently:
-$$3(64W + 21) + 1 = 64(3W + 1) \implies v_2\bigl(3(64W + 21) + 1\bigr) = 6 + v_2(3W + 1).$$
+$$3(64W + 21) + 1 = 64(3W + 1) \implies v_2(3(64W + 21) + 1) = 6 + v_2(3W + 1).$$
 
 *Proof sketch (Lean).* The corollary is proved directly by computing $3(64W + 21) + 1 = 64(3W + 1)$ and reading off the low six bits of $64 \cdot m$ for arbitrary $m$. Since $64 \cdot m$ has six trailing zero bits (each of $64, 32, 16, 8, 4, 2$ is even and divides $64$), the low-6-bits list is all-false. The divisibility $\lfloor (3(64W + 21) + 1)/64 \rfloor = 3W + 1$ follows by exact cancellation. Note that this is **not** obtained by instantiating `runBits_spec` at $n = 64W + 21$ directly (since $n \ge 2^6$ fails the $n < 2^d$ hypothesis for $d = 6$ and $W \ge 1$); the Lean proof uses a direct multiplication/bit-manipulation argument instead. ∎
 
