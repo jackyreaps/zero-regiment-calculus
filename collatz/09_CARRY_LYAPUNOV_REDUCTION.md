@@ -1,6 +1,5 @@
-# 09_CARRY_LYAPUNOV_REDUCTION.md
-
-## Active Bit-Width Registers, Exact (3/2)^k Spine Exhaustion, 4-Section Outer Cascade Routing, and the Carry-Buffer Lyapunov Glide
+# Active Bit-Width Registers, Exact (3/2)^k Spine Exhaustion, 4-Section Outer Cascade Routing, and the Carry-Buffer Lyapunov Glide
+## Paper 09 — Active-Width Lyapunov Reduction & 3-Block Carry Synchronization of the `collatz/` Proof Stack
 
 **Paper 09 — Active-Width Lyapunov Reduction & 3-Block Carry Synchronization (zero-regiment-calculus)**
 **Author:** James Dean (JackyReaps)
@@ -95,7 +94,7 @@ $$T(n) \equiv 1 \pmod 8 \quad \text{or} \quad T(n) \equiv 5 \pmod 8.$$
 While Theorem 1.1 bounds single-step bit-width growth by $\Delta L \le +1$ whenever $s = 1$, consecutive steps along a $7 \pmod 8$ spine grow by a factor of $3/2 \approx 2^{0.58496}$ per step rather than $2^1$, skipping carry overflows on $\approx 41.5\%$ of steps.
 
 **Theorem 3.1** (`spine_exact_identity`). For every odd $n \ge 1$ with $\alpha(n) = k + 2$, the $k$-th iterate $T^k(n)$ satisfies the exact algebraic identity:
-$$2^k\bigl(T^k(n)+1\bigr) = 3^k(n+1).$$
+$$2^k(T^k(n)+1) = 3^k(n+1).$$
 
 *Proof.* At each $7 \pmod 8$ step, $2(T(z) + 1) = 3(z + 1)$. Inducting $k$ times across the spine yields $2^k(T^k(n) + 1) = 3^k(n + 1)$. $\blacksquare$
 
@@ -112,7 +111,7 @@ $$\Phi_5(n) = 5\,L(n) + 3\,(\alpha(n)-1).$$
 | IV: Pin (1 step) | $5$ ($s \ge 3$) | $\le -1.415$ | $+\Delta\alpha_{\text{new}}$ | $\le -7.075 + 3\Delta\alpha_{\text{new}}$ |
 
 **Theorem 3.2** (`spine_glide_bound`). For every odd $n \ge 1$ with $\alpha(n) = k + 2$, the potential $\Phi_5$ across the entire $k$-step $7 \pmod 8$ climb is bounded by:
-$$\Phi_5\bigl(T^k(n)\bigr) \le \Phi_5(n) + 5.$$
+$$\Phi_5(T^k(n)) \le \Phi_5(n) + 5.$$
 
 *Proof.* Since $3^5 = 243 < 2^8$, induction in blocks of 5 gives $3^k \le 2^{\lfloor (8k+4)/5 \rfloor}$ (`three_pow_le_two_pow_eight_fifths`). Combining Theorem 3.1 with $n + 1 \le 2^{L(n)}$ yields:
 $$2^{k+\lfloor \log_2 T^k(n)\rfloor} \le 2^k T^k(n) < 2^k(T^k(n)+1) = 3^k(n+1) \le 2^{\lfloor (8k+4)/5 \rfloor + L(n)}.$$
@@ -130,7 +129,7 @@ Theorem 3.2 proves that $\Phi_5$ cannot grow unboundedly during any spine climb,
 
 **Target 4.1** (`ThreeBlockLyapunovDescent`).
 For every odd $n > 1$, there exists a pass count $1 \le M \le 3(L(n) + 2)$ within a 3-block macro-window such that:
-$$\Phi_5\bigl(T^{M}(n)\bigr) < \Phi_5(n).$$
+$$\Phi_5(T^{M}(n)) < \Phi_5(n).$$
 
 Because $\Phi_5(n) \in \mathbb{N}$ is strictly well-founded (`Nat`), proving Target 4.1 externally and submitting its flattened proof chain to the Lean 4 kernel immediately yields `collatz_closed` ($\forall n \ge 1, \exists M, T^M(n) = 1$) without any auxiliary axioms.
 
@@ -156,4 +155,4 @@ See `collatz/ZeroRegimentLyapunov.lean` (Lean 4 v4.14.0, zero external dependenc
 | Thm 2.2 | $\alpha = k+2 \implies T^k \equiv 3$ | `bounded_7mod8_run` |
 | Thm 2.3 | $3 \pmod 8 \implies 1$ or $5$ | `exit_3mod8_to_pin` |
 | Thm 3.1 | $2^k(T^k+1) = 3^k(n+1)$ | `spine_exact_identity` |
-| Thm 3.2 | $\Phi_5$ glide $\le +5$ | `spine_glide_bound` |   
+| Thm 3.2 | $\Phi_5$ glide $\le +5$ | `spine_glide_bound` |
