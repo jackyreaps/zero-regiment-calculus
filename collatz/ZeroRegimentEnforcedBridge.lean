@@ -25,6 +25,14 @@ theorem downstream_bridge_grounded :
     reflect (reflect canonicalBridgeSeed) = canonicalBridgeSeed :=
   canonicalBridgeSeed_closed
 
+/-- Helper: `0 < b → b ≤ c → a / c ≤ a / b` (`Init`-only replacement for `Nat.div_le_div_left`). -/
+private theorem div_le_div_of_le_left (a : Nat) {b c : Nat} (hb : 0 < b) (hbc : b ≤ c) :
+    a / c ≤ a / b := by
+  rw [Nat.le_div_iff_mul_le hb]
+  calc
+    (a / c) * b ≤ (a / c) * c := Nat.mul_le_mul_left (a / c) hbc
+    _ ≤ a := Nat.div_mul_le_self a c
+
 /-- Helper: `1 ≤ 2^j` for any `j : Nat`. -/
 private theorem one_le_two_pow (j : Nat) : 1 ≤ 2 ^ j := by
   induction j with
@@ -66,7 +74,7 @@ theorem syracuse_strict_drop_of_val2_ge_two
   have h4le : 4 ≤ 2 ^ val2 (3 * n + 1) := two_pow_val2_ge_four (3 * n + 1) hv
   have hsyr_le : syracuse n ≤ (3 * n + 1) / 4 := by
     show (3 * n + 1) / 2 ^ val2 (3 * n + 1) ≤ (3 * n + 1) / 4
-    exact Nat.div_le_div_left h4le (by decide)
+    exact div_le_div_of_le_left (3 * n + 1) (by decide) h4le
   have hdiv_lt : (3 * n + 1) / 4 < n := by omega
   omega
 
@@ -93,7 +101,7 @@ theorem syracuse_canonical_shell_bridge
   have h4le : 4 ≤ 2 ^ val2 (3 * n + 1) := two_pow_val2_ge_four (3 * n + 1) hv
   have hsyr_le_div4 : syracuse n ≤ (3 * n + 1) / 4 := by
     show (3 * n + 1) / 2 ^ val2 (3 * n + 1) ≤ (3 * n + 1) / 4
-    exact Nat.div_le_div_left h4le (by decide)
+    exact div_le_div_of_le_left (3 * n + 1) (by decide) h4le
   have hsyr_lt : syracuse n < n :=
     syracuse_strict_drop_of_val2_ge_two n hn hv
   refine ⟨hmod4, ?_, hsyr_lt, ?_⟩
@@ -107,7 +115,6 @@ theorem syracuse_eq_classicalUnprojected_of_mod4_three
     have h1 : 3 * n + 1 = 2 * ((3 * n + 1) / 2) := by omega
     have hodd_half : ((3 * n + 1) / 2) % 2 = 1 := by omega
     rw [h1, val2_two_mul _ (by omega), val2_of_odd _ hodd_half]
-    omega
   have hsyr_eq : syracuse n = (3 * n + 1) / 2 := by
     show (3 * n + 1) / 2 ^ val2 (3 * n + 1) = (3 * n + 1) / 2
     rw [hv1, Nat.pow_one]
