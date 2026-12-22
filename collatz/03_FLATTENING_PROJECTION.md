@@ -327,10 +327,10 @@ Thus $\sigma$ is a section (right-inverse of $\widetilde{\Phi}$) but not a retra
 
 **Theorem 6.1 (Fiber Cardinality — Paper-Level Claim).**
 For every $n \in \mathbb{N}^+$, the fiber $\widetilde{\Phi}^{-1}(n)$ is countably infinite. More explicitly, for each ceiling $K \ge \mathrm{shell}(n)$, the fiber contains exactly $K - \mathrm{shell}(n) + 1$ elements with ambient ceiling $K$:
-$$\#(\widetilde{\Phi}^{-1}(n) \cap (\{K\} \times \mathcal{F}_K)) = K - \mathrm{shell}(n) + 1.$$
+$$\lvert\widetilde{\Phi}^{-1}(n) \cap (\{K\} \times \mathcal{F}_K)\rvert = K - \mathrm{shell}(n) + 1.$$
 
 *Proof.*
-By Corollary 5.3, $\widetilde{\Phi}^{-1}(n) = \{(K, n, k) \mid \mathrm{shell}(n) \le k \le K\}$. Fixing $K \ge \mathrm{shell}(n)$, the allowable $k$-values are $\mathrm{shell}(n), \mathrm{shell}(n) + 1, \ldots, K$ — total $K - \mathrm{shell}(n) + 1$ choices. Summing over all $K \ge \mathrm{shell}(n)$:
+By Corollary 5.3, $\widetilde{\Phi}^{-1}(n) = \{(K, n, k) :\; \mathrm{shell}(n) \le k \le K\}$. Fixing $K \ge \mathrm{shell}(n)$, the allowable $k$-values are $\mathrm{shell}(n), \mathrm{shell}(n) + 1, \ldots, K$ — total $K - \mathrm{shell}(n) + 1$ choices. Summing over all $K \ge \mathrm{shell}(n)$:
 $$\sum_{K = \mathrm{shell}(n)}^{\infty} (K - \mathrm{shell}(n) + 1) = \sum_{j = 1}^{\infty} j = \infty.$$
 Thus the fiber is countably infinite. ∎
 
@@ -430,7 +430,7 @@ theorem syracuse_fixed_point_1 : syracuseStep 1 = 1 := by decide
 Under $C$: $4$ is even so $C(4) = 2$; $2$ is even so $C(2) = 1$; $1$ is odd so $C(1) = 3 \cdot 1 + 1 = 4$. Under $T$: $3 \cdot 1 + 1 = 4$, $v_2(4) = 2$, so $T(1) = 4 / 4 = 1$. ∎
 
 **Remark 6.8.**
-The terminal cycle is the unique attracting orbit of both $C$ and $T$ in the small-shell region $\mathcal{F}_3 = \{(x, k) \mid x < 2^k,\ k \le 3\}$. This is verified computationally for all $x \in \mathcal{F}_3$ and is the target of Paper 04's global convergence theorem.
+The terminal cycle is the unique attracting orbit of both $C$ and $T$ in the small-shell region $\mathcal{F}_3 = \{(x, k) :\; x < 2^k,\ k \le 3\}$. This is verified computationally for all $x \in \mathcal{F}_3$ and is the target of Paper 04's global convergence theorem.
 
 ---
 
@@ -560,7 +560,7 @@ Paper 04 completes the sector by closing the confinement-and-cycle-exclusion loo
 | 4.4 | Quotient erases ceiling $K$, shell $k$, residual waist, folded metric |
 | 5.1 | Canonical section $\sigma(n) = (\mathrm{shell}(n), n, \mathrm{shell}(n))$ |
 | 5.2 | $\mathrm{shell}(n) \le k \le K$ for all fiber elements $(K, n, k)$ |
-| 5.3 | Fiber characterization: $\widetilde{\Phi}^{-1}(n) = \{(K, n, k) \mid \mathrm{shell}(n) \le k \le K\}$ |
+| 5.3 | Fiber characterization: $\widetilde{\Phi}^{-1}(n) = \{(K, n, k) :\; \mathrm{shell}(n) \le k \le K\}$ |
 | 5.4 | $\Phi_{\mathrm{shell}(n)}(\sigma(n)) = n$ (round trip) |
 | 6.1 | Fiber $\widetilde{\Phi}^{-1}(n)$ is countably infinite, explicit formula |
 | 6.4 | Trajectory containment inside a single finite frame (conditional on $K^*(n) < \infty$) |
