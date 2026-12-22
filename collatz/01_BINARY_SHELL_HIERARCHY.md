@@ -275,7 +275,7 @@ Direct from the cardinality formula. $\blacksquare$
 
 **Definition 4.8 (Folded State Frame — Lean: `FoldedState K`).**
 For any $K \in \mathbb{N}^+$, define the **folded state frame of ceiling $K$**, denoted $\mathcal{F}_K$, by:
-$$\mathcal{F}_K := \bigl\{ (x, k) \in \mathbb{N}^+ \times \mathbb{N}^+ :\; 1 \le k \le K \text{ and } x < 2^k \bigr\}.$$
+$$\mathcal{F}_K := \{ (x, k) \in \mathbb{N}^+ \times \mathbb{N}^+ :\; 1 \le k \le K \text{ and } x < 2^k \}.$$
 
 **Remark 4.9.**
 A folded state $(x, k) \in \mathcal{F}_K$ is a pair recording:
@@ -309,7 +309,7 @@ The folded frame has cardinality $2^{K+1} - K - 2 \approx 2 \cdot \lvert\mathcal
 The family $\{\mathcal{F}_K\}_{K \ge 1}$ forms a **strict increasing filtration**:
 $$\mathcal{F}_1 \subsetneq \mathcal{F}_2 \subsetneq \cdots \subsetneq \mathcal{F}_K \subsetneq \mathcal{F}_{K+1} \subsetneq \cdots$$
 with strict cardinality increase at every step:
-$$\lvert\mathcal{F}_{K+1}\rvert - \lvert\mathcal{F}_K\rvert = \bigl(2^{K+2} - (K+1) - 2\bigr) - \bigl(2^{K+1} - K - 2\bigr) = 2^{K+1} - 1.$$
+$$\lvert\mathcal{F}_{K+1}\rvert - \lvert\mathcal{F}_K\rvert = (2^{K+2} - (K+1) - 2) - (2^{K+1} - K - 2) = 2^{K+1} - 1.$$
 
 *Proof.*
 Inclusion $\mathcal{F}_K \subseteq \mathcal{F}_{K+1}$: if $(x, k) \in \mathcal{F}_K$ then $k \le K \le K + 1$ and $x < 2^k$, so $(x, k) \in \mathcal{F}_{K+1}$. Strictness: $(2^K, K+1) \in \mathcal{F}_{K+1} \setminus \mathcal{F}_K$ (as $2^K < 2^{K+1}$ and $K + 1 \le K + 1$, while $K+1 > K$ fails membership in $\mathcal{F}_K$). Cardinality difference computed directly. $\blacksquare$
