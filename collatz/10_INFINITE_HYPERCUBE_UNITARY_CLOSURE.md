@@ -1,6 +1,5 @@
-# 10_INFINITE_HYPERCUBE_UNITARY_CLOSURE.md
-
-## Infinite Hypercube Cascade (Q∞), Unitary-Wall Reflection, Pin-Reset Fuel Injection, and Well-Founded Nat Kernel Closure for the Collatz Conjecture
+# Infinite Hypercube Cascade (Q∞), Unitary-Wall Reflection, Pin-Reset Fuel Injection, and Well-Founded Nat Kernel Closure for the Collatz Conjecture
+## Paper 10 — Infinite Hypercube Unitary Closure of the `collatz/` Proof Stack
 
 **Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower (Q_d ↪ Q_∞)
 **Companion Lean 4 Module:** `collatz/ZeroRegimentHypercube.lean` (Lean v4.14.0, zero external dependencies)
@@ -51,7 +50,7 @@ The tesseract cell contains the zero (base), the flux (carry), and the wall (bou
 ### 2.4 The 4/3 Cascade Flux Window
 
 Across M = 3 consecutive odd numerator multiplications, the numerator scales by 3³ = 27 < 32 = 2⁵. Specifically, if n < 2^L, then three unstripped affine passes satisfy:
-$$3\bigl(3(3n + 1) + 1\bigr) + 1 = 27n + 13 < 27 \cdot 2^L + 19 < 32 \cdot 2^L = 2^{L + 5}$$
+$$3(3(3n + 1) + 1) + 1 = 27n + 13 < 27 \cdot 2^L + 19 < 32 \cdot 2^L = 2^{L + 5}$$
 
 Letting S_3 = Σ_{i=0}^{2} ν₂(3n_i + 1) denote the cumulative 2-adic valuation stripped across those 3 steps, the active bit-width satisfies:
 $$L(T^3(n)) \le L(n) + 5 - S_3$$
@@ -67,7 +66,7 @@ Whenever S_3 ≥ 5, the trajectory is strictly non-expanding in shell dimension 
 ### 3.1 Carry-Buffer Lyapunov Potential Ψ(n)
 
 Define the stored trailing-ones carry fuel α(n) = ν₂(n + 1) − 1 ≥ 0 and the integer-scaled carry-buffer Lyapunov potential Ψ : N_odd → N:
-$$\Psi(n) = 5 \cdot L(n) + 2 \cdot \bigl(\nu_2(n + 1) - 1\bigr)$$
+$$\Psi(n) = 5 \cdot L(n) + 2 \cdot (\nu_2(n + 1) - 1)$$
 
 Because n + 1 ≤ 2^{L(n)}, we have ν₂(n + 1) ≤ L(n), so α(n) ≤ L(n) − 1 identically.
 
@@ -88,7 +87,7 @@ $$T(n) = \frac{3n + 1}{2^s} < \frac{2^{L(n) + 2}}{2^{r + 3}} = 2^{L(n) - 1 - r} 
 ### 3.3 Pin-Reset Fuel Injection & Exact Congruence Lock
 
 The pin-reset step (Section III: n ≡ 1 mod 8, s ≥ 2; Section IV: n ≡ 5 mod 8, s ≥ 3) is the **only** place Ψ can increase. The exact net potential jump:
-$$\Delta\Psi = 5\bigl(L(n') - L(n)\bigr) + 2\bigl(\alpha(n') - \alpha(n)\bigr) \le 7 - 5s + 2\,\alpha(n')$$
+$$\Delta\Psi = 5(L(n') - L(n)) + 2(\alpha(n') - \alpha(n)) \le 7 - 5s + 2\,\alpha(n')$$
 
 | Section | s | ΔΨ ceiling | Drops when |
 |:---:|:---:|:---:|:---:|
@@ -120,7 +119,7 @@ This is Paper 07's carry equation (Theorem 2.2) specialized to r = 1. Multi-bloc
 ### 4.1 Case 1: n ≡ 5 mod 8 (k = 1, Direct Contractive Pin)
 
 Write n = 8m + 5. Then n + 1 = 2(4m + 3) ⟹ ν₂(n + 1) = 1 (α(n) = 0), and 3n + 1 = 8(3m + 2) ⟹ s = ν₂(3n + 1) ≥ 3. Under unitary-wall alignment s ≥ r + 3 (where r = ν₂(T(n) + 1) − 1), Lemma 2 gives L(T(n)) ≤ L(n) − 1 − r and L(n) ≥ r + 2. Therefore:
-$$\Psi(T(n)) - \Psi(n) = 5\bigl(L(T(n)) - L(n)\bigr) + 2(r - 0) \le 5(-1 - r) + 2r = -5 - 3r \le -5 < 0$$
+$$\Psi(T(n)) - \Psi(n) = 5(L(T(n)) - L(n)) + 2(r - 0) \le 5(-1 - r) + 2r = -5 - 3r \le -5 < 0$$
 
 **Status: Unconditionally closed.**
 
@@ -206,4 +205,4 @@ theorem collatz_closed_of_open_sync
 | s | Halving valuation | `val2 (3*n + 1)` |
 | r | Pin-reset fuel | `val2 (T(n)+1) - 1` |
 | Q_d* | d-bit odd shell | `BoundedShellState d` |
-| Q_4 cell | 4-bit tesseract | `TesseractCell` |   
+| Q_4 cell | 4-bit tesseract | `TesseractCell` |
