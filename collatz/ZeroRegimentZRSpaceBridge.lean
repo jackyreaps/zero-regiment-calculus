@@ -28,9 +28,11 @@ theorem val2_ge_two_of_mod4_eq_zero (m : Nat) (hm : m % 4 = 0) (hpos : 0 < m) : 
   have hpos1 : 0 < m / 2 := by omega
   have hpos2 : 0 < m / 2 / 2 := by omega
   have hv1 : val2 m = 1 + val2 (m / 2) := by
-    rw [hm1]; exact val2_two_mul (m / 2) hpos1
+    conv_lhs => rw [hm1]
+    exact val2_two_mul (m / 2) hpos1
   have hv2 : val2 (m / 2) = 1 + val2 (m / 2 / 2) := by
-    rw [hm2]; exact val2_two_mul (m / 2 / 2) hpos2
+    conv_lhs => rw [hm2]
+    exact val2_two_mul (m / 2 / 2) hpos2
   omega
 
 /-- Non-vacuous 3–5 Orientation Bridge Operator. -/
