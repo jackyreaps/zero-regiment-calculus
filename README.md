@@ -18,44 +18,39 @@ Three core results, all machine-verified in **zero-dependency Lean 4 core** (`so
 2. **Anti-fragmentation conservation** — valuation depth is bounded by shell height (`v_p(x) ≤ log₂ S_k`); fixed truncation windows collapse all high multiplicities; the unpadded radical bound `c ≤ rad(abc)` fails in every shell with `S_k ≥ 64` via the coprime family `1 + (2^{6m} − 1) = 2^{6m}`.
 3. **Non-flat triadic obstruction** — balanced trit registers carry an intrinsic curvature defect `Δ`; the Euclidean parallelogram identity fails by exactly `n(3 + 3Δ)`, growing strictly linearly in register width.
 
+The same zero-free geometry underwrites the **Collatz proof stack** in `collatz/`: a dual-closure architecture (upstream non-Peano `ZRSpace` foundation → enforced 1D `Nat` kernel → pure-`Nat` interface) formalized across 17 papers and companion Lean modules.
+
 ---
 
-## Repository Layout
+## Repository Structure
 
-### Papers
-
-| File | Purpose |
+| Path | Contents |
 |---|---|
-| `ZeroRegimentCalculus.md` | Full preprint manuscript |
-| `README.md` | This file |
-| `LICENSE` | Dual licensing: Apache-2.0 (code) / CC-BY-4.0 (manuscript) |
-
-### Sector Documentation
-
-| Doc | Content |
-|---|---|
-| [`docs/01_MATHEMATICAL_OBJECTS.md`](docs/01_MATHEMATICAL_OBJECTS.md) | Master reference of every object, operator, derivative, and invariant |
-| [`docs/02_OPERATOR_THEORY.md`](docs/02_OPERATOR_THEORY.md) | ∂₀-shifted Leibniz algebra, summation by parts, iterated ∂₀, shell-coupled divergence |
-| [`docs/03_METRIC_GEOMETRY.md`](docs/03_METRIC_GEOMETRY.md) | Polarization residual, non-additivity defect, non-embeddability, ultrametric gluing |
-| [`docs/04_COMBINATORICS_HARMONICS.md`](docs/04_COMBINATORICS_HARMONICS.md) | Closed-form geometric shell sums, cumulative span, quadratic derivatives |
-
-### Lean 4 Modules (zero Mathlib, `sorry`-free)
-
-| Module | Imports | Formalizes |
-|---|---|---|
-| `ZeroRegimentCalculus.lean` | — (standalone) | Base calculus, anti-fragmentation, triadic metric (§2–§5 of the paper) |
-| `ZeroRegimentOperatorTheory.lean` | `ZeroRegimentCalculus` | `docs/02` — Leibniz shift, summation by parts, iterated ∂₀ |
-| `ZeroRegimentMetricGeometry.lean` | `ZeroRegimentCalculus` | `docs/03` — polarization defect, non-embeddability, ultrametric slack |
-| `ZeroRegimentCombinatorics.lean` | `ZeroRegimentCalculus` | `docs/04` — geometric shell sums, cumulative span, quadratic derivative |
-
-### Infrastructure
-
-| File | Purpose |
-|---|---|
+| `docs/00_FOUNDATIONAL_CHARTER_AND_SYNTHESIS.md` | Charter: 4 ZRC principles and two-sided closure architecture |
+| `docs/01_MATHEMATICAL_OBJECTS.md` | Master reference of mathematical objects, operators, invariants |
+| `docs/02_OPERATOR_THEORY.md` | ∂₀-shifted Leibniz algebra, summation by parts, iterated ∂₀ |
+| `docs/03_METRIC_GEOMETRY.md` | Polarization residual, non-additivity defect, ultrametric gluing |
+| `docs/04_COMBINATORICS_HARMONICS.md` | Geometric shell sums, cumulative span, quadratic derivatives |
+| `docs/05_ADVANCED_MATHEMATICAL_TOOLS.md` | Hierarchical Jacobian, LASL anchor, 45-cell screw, DAG shell graph |
+| `foundation/` | `ZRSpace`, `reflect_involutive`, `peano_projection_not_injective` (2 Lean modules) |
+| `collatz/` | 17 papers (`01`–`17`) + Lean Collatz proof stack + `ARCHITECTURE.md` |
+| `ZeroRegiment*.lean` | 4 root Lean modules (Calculus, OperatorTheory, MetricGeometry, Combinatorics) |
+| `ZeroRegimentCalculus.md` | Full preprint manuscript (continuum sector) |
 | `lean-toolchain` | Pinned Lean 4 toolchain (`leanprover/lean4:v4.14.0`) |
-| `.github/workflows/lean.yml` | CI: typecheck ×4 + `sorry`-free + axiom audit on every push |
+| `.github/workflows/lean.yml` | CI: typecheck ×23 + `sorry`-free + axiom audit on every push |
 | `.zenodo.json` | Zenodo deposit metadata (authoritative for DOI records) |
 | `CITATION.cff` | GitHub "Cite this repository" widget metadata |
+
+### Collatz stack (see also [`collatz/README.md`](collatz/README.md))
+
+| Layer | Role |
+|---|---|
+| Papers `01`–`04` | Binary shells, Syracuse asymmetry, flattening projection, global confinement |
+| Papers `05`–`09` | 2-adic cylinders, bit-lock, carry-lock, Lyapunov, hypercube transducer |
+| Papers `10`–`14` | Infinite hypercube, affine cutoff, carry-sync, fuel descent, boundary handoff |
+| Paper `15` | Synthesis layer (`15_SYNTHESIS_DRUM_RESIDUAL.md`) — drum residual energy & handoff squeeze |
+| Papers `16`–`17` | Twin-head screw steering; strict 1D enforced closure (`Admissible1D`) |
+| `collatz/ARCHITECTURE.md` | Dual-closure system map (foundation → enforced 1D → pure-`Nat`) |
 
 ---
 
@@ -63,7 +58,7 @@ Three core results, all machine-verified in **zero-dependency Lean 4 core** (`so
 
 The Lean formalization is verified automatically on every push by the [`Lean 4 Verification`](https://github.com/JackyReaps/zero-regiment-calculus/actions/workflows/lean.yml) workflow. A passing run confirms:
 
-- `lean` exits 0 on all four modules
+- `lean` exits 0 on all **twenty-three** modules
 - No `sorry` appears anywhere in the output
 - Every `#print axioms` audit line lists only `propext`, `Classical.choice`, `Quot.sound`
 
@@ -76,19 +71,25 @@ git clone https://github.com/JackyReaps/zero-regiment-calculus.git
 cd zero-regiment-calculus
 elan toolchain install $(cat lean-toolchain)
 elan override set $(cat lean-toolchain)
+
+# Root continuum modules (4)
 lean ZeroRegimentCalculus.lean
 lean ZeroRegimentOperatorTheory.lean
 lean ZeroRegimentMetricGeometry.lean
 lean ZeroRegimentCombinatorics.lean
+
+# Full stack (matches CI): foundation + collatz + root
+export LEAN_PATH="$(pwd):$(pwd)/foundation:$(pwd)/collatz"
+# Prefer the Actions workflow for the complete 23-module audit, or lean each target under LEAN_PATH.
 ```
 
-Expected: exit code 0 on all four, no `sorry` warnings, and `#print axioms` audit listing only standard core axioms.
+Expected: exit code 0, no `sorry` warnings, and `#print axioms` audits listing only standard core axioms.
 
 ### Verify via web UI
 
 1. Open the [Actions tab](https://github.com/JackyReaps/zero-regiment-calculus/actions)
 2. Click the most recent **Lean 4 Verification** run
-3. Open the `verify` job → expand **Typecheck all four modules**
+3. Open the `verify` job → expand **Typecheck all 23 modules**
 4. Confirm the run is green and the axiom audit lines are clean
 
 ---
@@ -167,7 +168,7 @@ The DOI `10.5281/zenodo.25203436` resolves to the Zenodo preprint deposit.
 
 ## License
 
-- **Code** (`ZeroRegimentCalculus.lean`, `ZeroRegimentOperatorTheory.lean`, `ZeroRegimentMetricGeometry.lean`, `ZeroRegimentCombinatorics.lean`, `.github/workflows/lean.yml`, `lean-toolchain`): **Apache-2.0**
-- **Manuscript and docs** (`ZeroRegimentCalculus.md`, `docs/*.md`): **CC-BY-4.0**
+- **Code** (`ZeroRegimentCalculus.lean`, `ZeroRegimentOperatorTheory.lean`, `ZeroRegimentMetricGeometry.lean`, `ZeroRegimentCombinatorics.lean`, `foundation/*.lean`, `collatz/*.lean`, `.github/workflows/lean.yml`, `lean-toolchain`): **Apache-2.0**
+- **Manuscript and docs** (`ZeroRegimentCalculus.md`, `docs/*.md`, `collatz/*.md`): **CC-BY-4.0**
 
 See `LICENSE` for the full dual-licensing terms.
