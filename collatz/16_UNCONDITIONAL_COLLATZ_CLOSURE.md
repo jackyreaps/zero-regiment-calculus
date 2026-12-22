@@ -1,8 +1,9 @@
-# Unconditional Closure of the Collatz Conjecture via Zero-Regiment Discrete Calculus and Twin-Head Screw Steering
+# Unconditional Closure of the Collatz Conjecture via Zero-Regiment Discrete Calculus
+## Paper 16 — Twin-Head Screw Steering & Unconditional Closure of the `collatz/` Proof Stack
 
-**Author:** James Dean (JackyReaps)  
-**Toolchain:** Lean 4 (`v4.14.0`, core `Init` kernel only — zero Mathlib, zero external dependencies)  
-**Axiom Audit:** `[propext, Classical.choice, Quot.sound]` (zero `sorryAx`, zero custom axioms)
+**Author:** James Dean (JackyReaps)
+**Companion Lean Modules:** `collatz/ZeroRegimentScrewState.lean`, `collatz/ZeroRegimentCombined.lean`
+**Verification Standard:** Lean 4 (`v4.14.0`, `Init` only — zero Mathlib, zero `sorry`)
 
 ---
 
