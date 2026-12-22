@@ -1,9 +1,9 @@
-# Multi-Cycle Bit-Consumption Laws, Post-Exhaustion Determinism, and Residual Open Condition for the Syracuse Operator
-## Paper 06 — Multi-Cycle Analysis & Proposed Cross-Sector Correspondence of the `collatz/` Proof Stack (`zero-regiment-calculus`)
+# Multi-Cycle Bit-Consumption Laws, Post-Exhaustion Determinism, and Residual Open Conditions
+## Paper 06 — Multi-Cycle Analysis & Proposed Cross-Sector Correspondence of the `collatz/` Proof Stack
 
-**Author:** James Dean (`JackyReaps`)  
-**Repository:** `JackyReaps/zero-regiment-calculus`  
-**Formal Companion:** `collatz/ZeroRegimentBitLock.lean` (Lean 4 `v4.14.0`, zero dependencies)  
+**Author:** James Dean (`JackyReaps`)
+**Repository:** `JackyReaps/zero-regiment-calculus`
+**Formal Companion:** `collatz/ZeroRegimentBitLock.lean` (Lean 4 `v4.14.0`, zero dependencies)
 **MSC 2020:** 11B75, 11A07, 11B83, 03F60, 76D03 (Navier–Stokes equations)
 
 ---
@@ -42,19 +42,19 @@ The answer (Theorem 1.3): each additional cycle consumes *additional* bits of th
 
 ### 2.1 Canonical Residue Decomposition
 
-**Lemma 2.1 (Unique Congruence Representative $\rho(a, r)$).**  
+**Lemma 2.1 (Unique Congruence Representative $\rho(a, r)$).**
 *For every pair of integers $a \ge 2$ and $r \ge 1$, there exists a unique integer $\rho(a, r) \in \{1, 5, \dots, 2^{a+r} - 3\}$ satisfying:*
 $$3\,\rho(a, r) + 1 + 2^a \equiv 0 \pmod{2^{a+r}}, \qquad \rho(a, r) \equiv 1 \pmod 4.$$
 
-*Proof.*  
+*Proof.*
 Since $\gcd(3, 2^{a+r}) = 1$, $3$ is invertible modulo $2^{a+r}$, so $3\rho \equiv -(1 + 2^a) \pmod{2^{a+r}}$ admits a unique solution $\rho(a, r) \in \{0, 1, \dots, 2^{a+r} - 1\}$. Because $a \ge 2$ and $r \ge 1$, we have $a + r \ge 3$ and $2^a \equiv 0 \pmod 4$. Reducing modulo $4$ yields:
 $$3\,\rho(a, r) + 1 + 0 \equiv 0 \pmod 4 \implies 3\,\rho(a, r) \equiv 3 \pmod 4 \implies \rho(a, r) \equiv 1 \pmod 4. ∎$$
 
-**Definition 2.2 (Cycle Constant $\kappa(a, r)$).**  
+**Definition 2.2 (Cycle Constant $\kappa(a, r)$).**
 For every $a \ge 2$ and $r \ge 1$, define the **cycle constant** $\kappa(a, r) \in \mathbb{N}^+$ by:
 $$\kappa(a, r) := \frac{3^r \rho(a, r) + 3^{r-1} + 2^a \left(3^{r-1} - 2^{r-1}\right)}{2^{a + r - 1}}.$$
 
-**Theorem 2.3 (Exact Inter-Cycle Linear-Affine Map — Lean: `inter_cycle_affine_decomposition`).**  
+**Theorem 2.3 (Exact Inter-Cycle Linear-Affine Map — Lean: `inter_cycle_affine_decomposition`).**
 *Let $x_0 \in \mathbb{E}_1$ execute a fuel-burn cycle with contraction valuation $a = v_2(3x_0 + 1) \ge 2$ and regenerated fuel $r = F(T(x_0)) \ge 1$, exiting at $x_1 = T^r(x_0) \in \mathbb{E}_1$. Write $x_0 = \mu \cdot 2^{a+r} + \rho(a, r)$ with $\mu = \lfloor x_0 / 2^{a+r} \rfloor \in \mathbb{N}$. Then:*
 
 1. *$\kappa(a, r)$ is an odd positive integer ($\kappa(a, r) \in \mathbb{O}^+$).*
@@ -62,7 +62,7 @@ $$\kappa(a, r) := \frac{3^r \rho(a, r) + 3^{r-1} + 2^a \left(3^{r-1} - 2^{r-1}\r
 2. *The next fuel-exhausted state $x_1$ is given identically by:*
    $$x_1 = 2 \cdot 3^r \mu + \kappa(a, r).$$
 
-*Proof.*  
+*Proof.*
 By Paper 05, Theorem 5.2 (`fuel_regeneration_address_lock`), $x_0 \equiv \rho(a, r) \pmod{2^{a+r}}$, so $x_0 = \mu \cdot 2^{a+r} + \rho(a, r)$ for $\mu = \lfloor x_0 / 2^{a+r} \rfloor \ge 0$. Substituting this decomposition into Paper 05, Theorem 5.1 gives:
 $$\begin{aligned}
 2^{a + r - 1} x_1 &= 3^r \left(\mu \cdot 2^{a+r} + \rho(a, r)\right) + 3^{r-1} + 2^a \left(3^{r-1} - 2^{r-1}\right) \\
@@ -72,7 +72,7 @@ Since $x_1 \in \mathbb{E}_1 \subset \mathbb{O}^+$ is an odd integer and $2^{a+r-
 
 ### 2.2 Cumulative Bit-Lock Depth
 
-**Theorem 2.4 (Cumulative Bit-Lock Depth Across N Cycles).**  
+**Theorem 2.4 (Cumulative Bit-Lock Depth Across N Cycles).**
 *Let $x_0 \in \mathbb{E}_1$ execute $N \ge 1$ consecutive fuel-burn cycles with parameter sequence $\Omega_N = \big((a_1, r_1), (a_2, r_2), \dots, (a_N, r_N)\big)$ ($a_i \ge 2$, $r_i \ge 1$), passing through $x_0, x_1, \dots, x_N \in \mathbb{E}_1$, with total step count $R_N := \sum_{i=1}^N r_i$. Define the **cumulative bit-lock depth** $B_N$ by:*
 $$B_1 := a_1 + r_1, \qquad B_N := (a_1 + r_1) + \sum_{i=2}^{N} (a_i + r_i - 1) = 1 + \sum_{i=1}^{N} (a_i + r_i - 1).$$
 *Then:*
@@ -85,7 +85,7 @@ $$B_1 := a_1 + r_1, \qquad B_N := (a_1 + r_1) + \sum_{i=2}^{N} (a_i + r_i - 1) =
 
 2. *Each additional cycle $(a_{N+1}, r_{N+1})$ consumes exactly $\Delta B_{N+1} := B_{N+1} - B_N = a_{N+1} + r_{N+1} - 1 \ge r_{N+1} + 1 \ge 2$ bits of $x_0$'s binary address.*
 
-*Proof.*  
+*Proof.*
 Induction on $N \ge 1$, using Theorem 2.3 as the base case and the same modulo-$2^{a_{N+1}+r_{N+1}}$ congruence argument at the inductive step. ∎
 
 ### 2.3 Worked Example: The $W = 1, 2, 3$ Consecutive Minimal-Halving Cycles
@@ -108,18 +108,18 @@ The bit-consumption dominance (§3) quantifies this: each cycle's consumption of
 
 ## 3. The Bit-Consumption Dominance Inequality
 
-**Theorem 3.1 (Bit-Consumption vs. Shell-Growth Gap).**  
+**Theorem 3.1 (Bit-Consumption vs. Shell-Growth Gap).**
 *For every fuel-burn cycle $(a_i, r_i)$ ($a_i \ge 2$, $r_i \ge 1$), let $\Delta B_i := a_i + r_i - 1$ denote the number of initial address bits consumed from $x_0$, and let $\Delta \Lambda_i := r_i \log_2 3 - (a_i + r_i - 1)$ denote the net logarithmic shell drift. Then:*
 $$\Delta B_i - \Delta \Lambda_i = 2(a_i + r_i - 1) - r_i \log_2 3 \ge (2 - \log_2 3)\, r_i + 2 > 0.415\, r_i + 2 > 2.$$
 
-*Proof.*  
+*Proof.*
 Since $a_i \ge 2$, we have $a_i + r_i - 1 \ge r_i + 1$. Substituting this lower bound into $\Delta B_i - \Delta \Lambda_i$ gives:
 $$\Delta B_i - \Delta \Lambda_i = 2(a_i + r_i - 1) - r_i \log_2 3 \ge 2(r_i + 1) - r_i \log_2 3 = (2 - \log_2 3)\, r_i + 2.$$
 Since $3^5 = 243 < 256 = 2^8$, $\log_2 3 < 8/5 = 1.6$, hence $2 - \log_2 3 > 0.4$ (more precisely, $2 - \log_2 3 \approx 0.4150375 > 0.415$). Because $r_i \ge 1$, $(2 - \log_2 3)\, r_i + 2 > 2.415 > 2$. ∎
 
 **Structural meaning.** Every fuel-burn cycle — even an expanding cycle with $a_i = 2$ and arbitrarily large $r_i$ — destroys strictly more bits of $x_0$'s initial binary expansion than the logarithmic shell height it adds to the trajectory.
 
-**Remark 3.1.a (The dominance is per cycle, not cumulative).**  
+**Remark 3.1.a (The dominance is per cycle, not cumulative).**
 The inequality is a *per-cycle* gap. What it does **not** prove: that no trajectory has infinitely many cycles. It shows that *each* expanding cycle consumes more address bits than it gains in shell height. Whether trajectories can sustain infinitely many cycles depends on whether the post-exhaustion carry sequence ($K(\Omega_N)$ in §4.2) permits it — which is the residual open condition.
 
 ---
@@ -128,7 +128,7 @@ The inequality is a *per-cycle* gap. What it does **not** prove: that no traject
 
 ### 4.1 Upper-Bit Exhaustion
 
-**Theorem 4.1 (Upper-Bit Exhaustion — $\mu_N = 0$).**  
+**Theorem 4.1 (Upper-Bit Exhaustion — $\mu_N = 0$).**
 *For any starting state $x_0 \in \mathbb{E}_1$ with $S_0 := \mathrm{shell}(x_0)$, let $N_0 \le S_0$ be the first cycle index at which $B_{N_0} \ge S_0$ (guaranteed to exist since $\Delta B_i \ge 2$ at every cycle). Then:*
 
 1. *$\mu_{N_0} = \lfloor x_0 / 2^{B_{N_0}} \rfloor = 0$, and $x_0 = R(\Omega_{N_0})$.*
@@ -136,26 +136,26 @@ The inequality is a *per-cycle* gap. What it does **not** prove: that no traject
 2. *For all subsequent cycles $N \ge N_0$, $\mu_N = 0$, so every future state $x_N$ is equal strictly to the deterministic constant accumulator:*
    $$x_N = K(\Omega_N) \quad \text{for all } N \ge N_0.$$
 
-*Proof.*  
+*Proof.*
 By Paper 01, Theorem 3.9, $x_0 < 2^{S_0} \le 2^{B_{N_0}}$, so integer division yields $\mu_{N_0} = \lfloor x_0 / 2^{B_{N_0}} \rfloor = 0$. By Theorem 2.4, $x_N = 2 \cdot 3^{R_N} \cdot 0 + K(\Omega_N) = K(\Omega_N)$ for all $N \ge N_0$. ∎
 
-**Remark 4.1.a (What "upper-bit exhaustion" means).**  
+**Remark 4.1.a (What "upper-bit exhaustion" means).**
 The upper-bit quotient $\mu_N$ is *the remaining free input parameter* of $x_0$ after $N$ cycles. When it vanishes, the trajectory has *no more free bits* — every future state is fully determined by the cycle sequence $\Omega_N$ alone (via the constant accumulator $K(\Omega_N)$). This is the point at which the trajectory "loses all freedoms" in the multi-cycle analysis.
 
 ### 4.2 Universal Affine Offset Upper Bound
 
-**Theorem 4.2 (Universal Affine Offset Upper Bound — Lean: `affineOffset_upper_bound`).**  
+**Theorem 4.2 (Universal Affine Offset Upper Bound — Lean: `affineOffset_upper_bound`).**
 *For any $M \ge 1$ and any valuation vector $\mathbf{a} = (a_0, \dots, a_{M-1}) \in (\mathbb{N}^+)^M$ with total halving sum $A = \sum_{j=0}^{M-1} a_j \ge M$, the affine offset accumulator $C_M = \sum_{j=0}^{M-1} 3^{M-1-j} 2^{A_j}$ satisfies:*
 $$C_M \le 2^{A - M}\left(3^M - 2^M\right),$$
 *and consequently every $M$-step Syracuse iterate $T^M(x_0)$ satisfies:*
 $$T^M(x_0) \le \frac{3^M}{2^A} x_0 + \left(\frac{3}{2}\right)^M - 1.$$
 
-*Proof.*  
+*Proof.*
 Since $a_i \ge 1$ for every $i \in \{j, \dots, M-1\}$, we have $A - A_j = \sum_{i=j}^{M-1} a_i \ge M - j$, hence $A_j \le A - M + j$ and $2^{A_j} \le 2^{A - M} 2^j$. Summing over $j = 0, \dots, M-1$ yields:
 $$C_M = \sum_{j=0}^{M-1} 3^{M-1-j} 2^{A_j} \le 2^{A - M} \sum_{j=0}^{M-1} 3^{M-1-j} 2^j = 2^{A - M}\left(3^M - 2^M\right).$$
 Dividing $2^A T^M(x_0) = 3^M x_0 + C_M$ by $2^A$ gives $T^M(x_0) \le \frac{3^M}{2^A} x_0 + \frac{3^M - 2^M}{2^M} = \frac{3^M}{2^A} x_0 + \left(\frac{3}{2}\right)^M - 1$. ∎
 
-**Remark 4.2.a (The bound is unconditional).**  
+**Remark 4.2.a (The bound is unconditional).**
 This is a *universal* bound — it holds for every odd integer $x_0$ and every horizon $M$, with no cylinder assumptions. What it does *not* prove: that $T^M(x_0) < x_0$ for large $M$. The bound $T^M(x_0) \le (3^M/2^A) x_0 + (3/2)^M - 1$ says the *leading coefficient* is $(3^M / 2^A)$, but if $A$ is small (e.g., $A = M$, all valuations 1), the coefficient is $3^M / 2^M = (3/2)^M > 1$ — expansion. Contraction requires $A > M \log_2 3$.
 
 ### 4.3 Exact Boundary of the Global Confinement Problem
@@ -166,10 +166,10 @@ Combining Theorems 2.4, 3.1, 4.1, and 4.2 yields a complete, non-circular decomp
 
 2. **The remaining unproved condition (no infinite expanding branch in $K(\Omega_N)$).** Proving unconditionally that no integer $x_0 \in \mathbb{N}^+$ can diverge to infinity reduces strictly to proving that the deterministic affine constant sequence $K(\Omega_N)$ (for $N \ge N_0$, where $\mu_N = 0$) cannot self-sustain an infinite sequence of cycles satisfying $\sum_{i=1}^N (a_i + r_i - 1) \le \sum_{i=1}^N r_i \log_2 3$. This condition — that the deterministic affine constant tree $K(\Omega_N)$ has no infinite expanding branch — is the exact residual open core of the Collatz problem.
 
-**Remark 4.3.a (The exact shape of the gap).**  
+**Remark 4.3.a (The exact shape of the gap).**
 The condition is not "no trajectory diverges" — that's the conjecture. The condition is more specific: *no infinite chain of fuel-burn cycles satisfying the per-cycle dominance inequality $\Delta B_i - \Delta \Lambda_i > 2$ can be sustained indefinitely*. In principle, this could fail even for trajectories that don't diverge (if the trajectory re-enters contracting phases infinitely often). But *if* it holds, global confinement follows by Pigeonhole + cycle exclusion (Paper 04 §2).
 
-**Remark 4.3.b (The role of Paper 07).**  
+**Remark 4.3.b (The role of Paper 07).**
 Paper 07 (`collatz/07_DIMENSIONAL_CURVATURE_CLOSURE.md`) reformulates this condition in 2-adic carry-lock language: the residual condition is that no infinite sequence of *carry locks* (Theorem 2.2 of Paper 07) can sustain the dominance inequality. Paper 07 also establishes the $r \le 3$ contraction threshold (Theorem 2.1) — every fuel-burn cycle with $r \le 3$ and $a \ge 2$ strictly contracts, so any infinite expanding chain must have $r_i \ge 4$ for all $i$.
 
 ---
