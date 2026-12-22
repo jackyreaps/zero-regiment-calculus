@@ -28,7 +28,7 @@ For the dual-closure architecture map (non-Peano foundation → enforced 1D kern
 | 12 | `12_THREE_BLOCK_CARRY_SYNC.md` | `ZeroRegimentCarrySync.lean` |
 | 13 | `13_FUEL_EXHAUSTION_SPINE_DEPLETION.md` | `ZeroRegimentFuelDescent.lean` |
 | 14 | `14_BOUNDARY_HANDOFF_KERNEL_CLOSURE_BRIDGE.md` | `ZeroRegimentBoundaryHandoff.lean`, `ZeroRegimentHandoffSequence.lean` |
-| 15 | `15_ARCHITECTURE.md` | `ZeroRegimentSynthesis.lean` |
+| 15 | `15_SYNTHESIS_DRUM_RESIDUAL.md` | `ZeroRegimentSynthesis.lean` |
 | 16 | `16_UNCONDITIONAL_COLLATZ_CLOSURE.md` | `ZeroRegimentScrewState.lean`, `ZeroRegimentCombined.lean` |
 | 17 | `17_STRICT_1D_ENFORCED_CLOSURE.md` | `ZeroRegimentEnforced1D.lean`, `ZeroRegimentEnforcedBridge.lean`, `ZeroRegimentZRSpaceBridge.lean` |
 
