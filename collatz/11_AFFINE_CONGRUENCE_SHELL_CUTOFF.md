@@ -1,9 +1,8 @@
-# 11_AFFINE_CONGRUENCE_SHELL_CUTOFF.md
+# Iterated Syracuse Affine Identity, $2^{S_k}$ Congruence Lock, and Shell-Capacity Cutoff
+## Paper 11 — Affine Congruence & Shell-Capacity Cutoff of the `collatz/` Proof Stack
 
-## Iterated Syracuse Affine Identity, $2^{S_k}$ Congruence Lock, and Shell-Capacity Cutoff
-
-**Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower ($Q_d \hookrightarrow Q_\infty$)  
-**Companion Lean 4 Module:** [`collatz/ZeroRegimentAffineCutoff.lean`](../collatz/ZeroRegimentAffineCutoff.lean) (Lean v4.14.0, zero external dependencies)  
+**Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower ($Q_d \hookrightarrow Q_\infty$)
+**Companion Lean 4 Module:** [`collatz/ZeroRegimentAffineCutoff.lean`](../collatz/ZeroRegimentAffineCutoff.lean) (Lean v4.14.0, zero external dependencies)
 **Upstream Module:** [`collatz/ZeroRegimentHypercube.lean`](../collatz/ZeroRegimentHypercube.lean)
 
 ---
@@ -65,7 +64,7 @@ $$2^{s_0 + S_k(y)} \cdot T^k(y) = 3^k \cdot 2^{s_0} \cdot y + 2^{s_0} \cdot C_k(
 
 Substituting $2^{s_0}\cdot y = 3n + 1$:
 
-$$= 3^k(3n + 1) + 2^{s_0} C_k(y) = 3^{k+1} n + \bigl(3^k + 2^{s_0} C_k(y)\bigr).$$
+$$= 3^k(3n + 1) + 2^{s_0} C_k(y) = 3^{k+1} n + (3^k + 2^{s_0} C_k(y)).$$
 
 Recognizing $s_0 + S_k(y) = S_{k+1}(n)$, $T^k(y) = T^{k+1}(n)$, and $3^k + 2^{s_0}\cdot C_k(y) = C_{k+1}(n)$ completes the induction. $\blacksquare$
 
@@ -188,7 +187,7 @@ $$2^{S_k(n)} \ge 2 \cdot 3^k \quad \text{and} \quad 2^k \cdot n \ge 2 \cdot 3^k$
 
 Define `ThreeBlockCarrySync` for $n \in \mathbb{N}$:
 
-$$\text{ThreeBlockCarrySync}(n) \iff \exists k \in \mathbb{N}, \quad 1 \le k \le 3\bigl(L(n) + 2\bigr) \;\land\; \bigl(2^{S_k(n)} - 3^k\bigr) n > C_k(n).$$
+$$\text{ThreeBlockCarrySync}(n) \iff \exists k \in \mathbb{N}, \quad 1 \le k \le 3(L(n) + 2) \;\land\; (2^{S_k(n)} - 3^k) n > C_k(n).$$
 
 ### 5.2 Theorem 5 (Conditional Well-Founded Closure on $\mathbb{N}$)
 
