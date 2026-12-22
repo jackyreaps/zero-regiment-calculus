@@ -1,9 +1,9 @@
-# Multi-Step 2-Adic Cylinder Partitions, Streak Fuel Depletion, and Shell-Coupled Potential Descent for the Syracuse Operator
-## Paper 05 — Multi-Horizon Analysis of the `collatz/` Proof Stack (`zero-regiment-calculus`)
+# Multi-Step 2-Adic Cylinder Partitions, Streak Fuel Depletion, and Shell-Coupled Lyapunov Descent
+## Paper 05 — Multi-Horizon Analysis of the `collatz/` Proof Stack
 
-**Author:** James Dean (`JackyReaps`)  
-**Repository:** `JackyReaps/zero-regiment-calculus`  
-**Formal Companion:** `collatz/ZeroRegimentCylinder.lean` (Lean 4 `v4.14.0`, zero dependencies)  
+**Author:** James Dean (`JackyReaps`)
+**Repository:** `JackyReaps/zero-regiment-calculus`
+**Formal Companion:** `collatz/ZeroRegimentCylinder.lean` (Lean 4 `v4.14.0`, zero dependencies)
 **MSC 2020:** 11B75, 11A07, 11B83, 03F60
 
 ---
@@ -60,7 +60,7 @@ The final §6 names precisely the residual global confinement condition this pap
 
 ### 2.1 Cumulative Halving Sum and Affine Offset
 
-**Definition 2.1 (M-Step Trajectory Accumulators — Lean: `halvingSum`, `affineOffset`).**  
+**Definition 2.1 (M-Step Trajectory Accumulators — Lean: `halvingSum`, `affineOffset`).**
 For any odd integer $x \in \mathbb{O}^+$ and finite step horizon $M \ge 0$, define the iterates $x_j := T^j(x)$ ($0 \le j \le M$) and valuation sequence $a_j := v_2(3x_j + 1) \ge 1$. Define:
 
 1. **Cumulative Halving Sum:**
@@ -71,34 +71,34 @@ For any odd integer $x \in \mathbb{O}^+$ and finite step horizon $M \ge 0$, defi
 
 Both are total integer functions of $(x, M)$, computed by finite recursion.
 
-**Theorem 2.2 (Exact M-Step Linear-Affine Expansion — Lean: `syracuseOrbit_linear_expansion`).**  
+**Theorem 2.2 (Exact M-Step Linear-Affine Expansion — Lean: `syracuseOrbit_linear_expansion`).**
 *For every odd integer $x \in \mathbb{O}^+$ and every finite horizon $M \ge 0$,*
 $$2^{A_M(x)} T^M(x) = 3^M x + C_M(x).$$
 
-*Proof.*  
+*Proof.*
 By induction on $M \ge 0$. For $M = 0$, $2^0 T^0(x) = x = 3^0 x + 0$. For $M \to M + 1$, let $x_1 = T(x)$ with $2^{a_0} x_1 = 3x + 1$. Multiplying the inductive hypothesis $2^{A_M(x_1)} T^M(x_1) = 3^M x_1 + C_M(x_1)$ by $2^{a_0}$ yields:
 $$2^{A_{M+1}(x)} T^{M+1}(x) = 3^M (3x + 1) + 2^{a_0} C_M(x_1) = 3^{M+1} x + C_{M+1}(x). ∎$$
 
-**Remark 2.2.a (The classical anchor).**  
+**Remark 2.2.a (The classical anchor).**
 This is a repackaging of the classical "L-step formula" in the Collatz literature (Terras 1976, Lagarias 1985). The value of the ZRC presentation is not that the identity is new — it's the **structural interpretation**: $A_M$ and $C_M$ live entirely in $\mathbb{N}$, computed by finite recursion, with no analytic limits involved.
 
 ### 2.2 Exact M-Step Scalar Contraction Threshold
 
-**Theorem 2.3 (M-Step Contraction Criterion — Lean: `syracuseOrbit_contraction_of_expansion`).**  
+**Theorem 2.3 (M-Step Contraction Criterion — Lean: `syracuseOrbit_contraction_of_expansion`).**
 *Let $M \ge 1$ and $x \in \mathbb{O}^+$. Whenever $2^{A_M(x)} > 3^M$ and $x > C_M(x) / \left(2^{A_M(x)} - 3^M\right)$, the $M$-th iterate satisfies strict contraction:*
 $$T^M(x) < x \quad \text{and} \quad \mathrm{shell}\!\left(T^M(x)\right) \le \mathrm{shell}(x).$$
 
-*Proof.*  
+*Proof.*
 By Theorem 2.2, $T^M(x) < x \iff 2^{A_M(x)} T^M(x) < 2^{A_M(x)} x \iff 3^M x + C_M(x) < 2^{A_M(x)} x \iff C_M(x) < \left(2^{A_M(x)} - 3^M\right) x$. Dividing by $2^{A_M(x)} - 3^M \ge 1$ gives the scalar condition. Shell monotonicity (Paper 01, Theorem 3.14) gives $\mathrm{shell}(T^M(x)) \le \mathrm{shell}(x)$. ∎
 
-**Remark 2.3.a (The threshold $X_0$ is finite per cylinder).**  
+**Remark 2.3.a (The threshold $X_0$ is finite per cylinder).**
 $C_M(x)$ depends on the valuation vector $\mathbf{a}$, but for each cylinder (fixed $\mathbf{a}$) it's a fixed integer. So the threshold $X_0(M, \mathbf{a}) := C_M(x)/(2^{A_M(x)} - 3^M)$ is a per-cylinder constant. On each contracting cylinder, every $x$ above $X_0$ contracts in $M$ steps.
 
 ### 2.3 Worked Example: The $M = 5$ Cylinder
 
 For $x = 15$, the first five valuations are $a_0 = 1, a_1 = 1, a_2 = 1, a_3 = 1, a_4 = 2$ (corresponding to $15 \to 23 \to 35 \to 53 \to 5$, then $5 \to 1$ since $3(5)+1 = 16$ has $v_2(16) = 4$ — wait let me re-check).
 
-Actually for $x = 15$: 
+Actually for $x = 15$:
 - $T(15) = (45+1)/2^{v_2(46)} = 46/2 = 23$ ($a_0 = 1$).
 - $T(23) = (69+1)/2^{v_2(70)} = 70/2 = 35$ ($a_1 = 1$).
 - $T(35) = (105+1)/2^{v_2(106)} = 106/2 = 53$ ($a_2 = 1$).
@@ -144,16 +144,16 @@ So the value is $C_5(15) = 451$, $X_0(5) = 451/(4096 - 243) = 451/3853 < 1$, and
 
 ## 3. Finite 2-Adic Cylinder Determinism Modulo $2^{A_M + 1}$
 
-**Theorem 3.1 (2-Adic Cylinder Congruence Invariance).**  
+**Theorem 3.1 (2-Adic Cylinder Congruence Invariance).**
 *Let $x, y \in \mathbb{O}^+$ and $M \ge 1$. If $y \equiv x \pmod{2^{A_M(x) + 1}}$, then $y$ has the exact same $M$-step valuation vector $(a_0, \dots, a_{M-1})$, cumulative halving sum $A_M(y) = A_M(x)$, and affine offset $C_M(y) = C_M(x)$.*
 
-*Proof.*  
+*Proof.*
 At each step $j < M$, the difference $T^j(y) - T^j(x)$ is divisible by $2^{A_M(x) + 1 - A_j(x)} \ge 2^{a_j + 1}$. Hence $3 T^j(y) + 1 \equiv 3 T^j(x) + 1 \pmod{2^{a_j + 1}}$, preserving the exact 2-adic valuation $v_2(3 T^j(y) + 1) = a_j$. Since $A_M$ and $C_M$ depend solely on $(a_0, \dots, a_{M-1})$, they agree between $x$ and $y$. ∎
 
-**Remark 3.1.a (The cylinder structure).**  
+**Remark 3.1.a (The cylinder structure).**
 The set of all odd integers with a given $M$-step valuation vector $\mathbf{a}$ is a union of $2^{A_M + 1}$-spaced residue classes — i.e., a single cylinder modulo $2^{A_M + 1}$. Every element of the cylinder has the same $A_M$, $C_M$, and $M$-step contraction ratio. This is why the "cylinder" language appears: the integers partition into finitely many cylinders per horizon $M$, and behavior within each cylinder is determined by $\mathbf{a}$ alone.
 
-**Remark 3.1.b (Relation to Baker-type cycle bounds).**  
+**Remark 3.1.b (Relation to Baker-type cycle bounds).**
 The 2-adic cylinder determinism is the *arithmetic* counterpart to the analytic Baker-type bounds used in the classical literature (Steiner 1977, Simons–de Weger 2005). Where Baker's theorem bounds the growth of $|2^A - 3^L|$ as a linear form in logarithms, cylinder determinism says: the *local* arithmetic of $M$ steps is completely determined by a single 2-adic residue class — no analytic approximation needed.
 
 ---
@@ -162,39 +162,39 @@ The 2-adic cylinder determinism is the *arithmetic* counterpart to the analytic 
 
 ### 4.1 2-Adic Streak Fuel
 
-**Definition 4.1 (2-Adic Streak Fuel — Lean: `streakFuel`).**  
+**Definition 4.1 (2-Adic Streak Fuel — Lean: `streakFuel`).**
 For every odd integer $x \in \mathbb{O}^+$, define its **2-adic streak fuel** $F(x) \in \mathbb{N}^+$ by:
 $$F(x) := v_2(x + 1),$$
 equivalently the exact count of consecutive trailing binary $1$-bits of $x$.
 
-**Theorem 4.2 (Streak Fuel Depletion Law — Lean: `streak_fuel_shift`).**  
+**Theorem 4.2 (Streak Fuel Depletion Law — Lean: `streak_fuel_shift`).**
 *Let $x = m \cdot 2^{k+2} - 1 \in \mathbb{O}^+$ ($m \ge 1$ odd, $k \ge 0$), so $v_2(3x + 1) = 1$ and $F(x) = k + 2$. Then $T(x) + 1 = (3m) \cdot 2^{k+1}$, and its 2-adic fuel drops by exactly one unit:*
 $$F(T(x)) = F(x) - 1.$$
 
-*Proof.*  
+*Proof.*
 Since $m$ is odd, $\gcd(3m, 2) = 1$ so $v_2(3m) = 0$. By Paper 02, Lemma 5.1 (`syracuseStep_streak_transition`), $T(x) = (3m) \cdot 2^{k+1} - 1$, hence $T(x) + 1 = (3m) \cdot 2^{k+1}$ and $F(T(x)) = k + 1 + v_2(3m) = k + 1 = F(x) - 1$. ∎
 
-**Remark 4.2.a (Streak fuel is exhausted, never regenerated by ascent).**  
+**Remark 4.2.a (Streak fuel is exhausted, never regenerated by ascent).**
 The depletion law says: *every ascent step consumes exactly one unit of fuel*. No ascent step can regenerate fuel. Fuel can only be regenerated by contraction steps ($v_2 \ge 2$), which — by Paper 02, Theorem 3.3 — reduce raw scalar magnitude.
 
 ### 4.2 The Shell-Coupled Lyapunov Potential
 
-**Definition 4.3 (Shell-Coupled Lyapunov Potential — Lean: `shellPotential`).**  
+**Definition 4.3 (Shell-Coupled Lyapunov Potential — Lean: `shellPotential`).**
 For weights $\beta > \alpha \ge 1$ (canonically $\alpha = 1, \beta = 2$), define:
 $$V_{\alpha,\beta}(x) := \alpha \cdot \mathrm{shell}(x) + \beta \cdot F(x).$$
 
-**Theorem 4.4 (Strict Potential Descent on All v₂ = 1 Ascent Steps — Lean: `shellPotential_streak_descent`).**  
+**Theorem 4.4 (Strict Potential Descent on All v₂ = 1 Ascent Steps — Lean: `shellPotential_streak_descent`).**
 *Whenever $\beta \ge \alpha + 1$, every minimal-valuation step $v_2(3x + 1) = 1$ strictly decreases the shell-coupled potential:*
 $$V_{\alpha,\beta}(T(x)) \le V_{\alpha,\beta}(x) - (\beta - \alpha) \le V_{\alpha,\beta}(x) - 1.$$
 
-*Proof.*  
+*Proof.*
 Combining $\mathrm{shell}(T(x)) \le \mathrm{shell}(x) + 1$ (`syracuse_shell_lift_le_one`, Paper 02, Theorem 3.2) with $F(T(x)) = F(x) - 1$ (Theorem 4.2):
 $$V_{\alpha,\beta}(T(x)) \le \alpha(\mathrm{shell}(x) + 1) + \beta(F(x) - 1) = V_{\alpha,\beta}(x) - (\beta - \alpha). ∎$$
 
-**Remark 4.4.a (The Lyapunov interpretation).**  
+**Remark 4.4.a (The Lyapunov interpretation).**
 A *Lyapunov functional* for a discrete dynamical system is a function that strictly decreases along every non-equilibrium transition. Here $V_{\alpha,\beta}$ is *not* a Lyapunov functional for the full Syracuse operator (it can increase on contraction steps — see Example 5.5). But it *is* a Lyapunov functional for the *ascent sub-dynamics*: every $v_2 = 1$ step strictly decreases $V$. The role of §5 is to compute the *residual* increase from contraction steps.
 
-**Example 4.5 (Resolution of the $7 \to 11 \to 17 \to 13$ Witness under $V(x) = \mathrm{shell}(x) + 2 v_2(x+1)$).**  
+**Example 4.5 (Resolution of the $7 \to 11 \to 17 \to 13$ Witness under $V(x) = \mathrm{shell}(x) + 2 v_2(x+1)$).**
 Evaluate $V(x) = \mathrm{shell}(x) + 2 v_2(x + 1)$ along the streak-plus-drop block from §1.2:
 
 | Step | $x$ | $\mathrm{shell}(x)$ | $v_2(x+1)$ | $V(x)$ |
@@ -214,37 +214,37 @@ At a contraction step $a = v_2(3x + 1) \ge 2$, the post-contraction state $y = T
 
 ### 5.1 Complete Fuel-Burn Cycle
 
-**Theorem 5.1 (Exact Fuel-Burn Cycle Identity).**  
+**Theorem 5.1 (Exact Fuel-Burn Cycle Identity).**
 *Let $x \in \mathbb{O}^+$ have $F(x) = 1$ ($x \equiv 1 \pmod 4$), undergo a contraction step $a = v_2(3x + 1) \ge 2$ yielding $y = T(x)$ with regenerated fuel $r = F(y) \ge 1$ (so $y = u \cdot 2^r - 1$ for $u \ge 1$ odd), and then undergo $r - 1$ consecutive $v_2 = 1$ steps to reach $z = T^{r-1}(y)$ (which satisfies $F(z) = 1$). Then:*
 
-1. **Fuel Cancellation:** $V_{\alpha,\beta}(z) - V_{\alpha,\beta}(x) = \alpha \bigl(\mathrm{shell}(z) - \mathrm{shell}(x)\bigr)$.
+1. **Fuel Cancellation:** $V_{\alpha,\beta}(z) - V_{\alpha,\beta}(x) = \alpha (\mathrm{shell}(z) - \mathrm{shell}(x))$.
 
 2. **Exact Algebraic Output:**
    $$2^{a + r - 1} z = 3^r x + 3^{r-1} + 2^a \left(3^{r-1} - 2^{r-1}\right).$$
 
 3. **Net Contraction Condition:** *Whenever $a > r(\log_2 3 - 1) + 1 \approx 0.58496\,r + 1$ and $x$ exceeds the affine constant term, $z < x$ and $V_{\alpha,\beta}(z) \le V_{\alpha,\beta}(x)$.*
 
-*Proof.*  
+*Proof.*
 By Paper 02, Theorem 5.2, applying $r - 1$ consecutive $v_2 = 1$ steps to $y = u \cdot 2^r - 1$ yields $z = T^{r-1}(y) = 2u \cdot 3^{r-1} - 1$, which satisfies $F(z) = v_2(2u \cdot 3^{r-1}) = 1$ since $u$ is odd. Substituting $2^a y = 3x + 1$ into $2^{r-1} z = 3^{r-1} y + \sum_{j=0}^{r-2} 3^{r-2-j} 2^j$ (Theorem 2.2) gives:
 $$2^{a + r - 1} z = 3^{r-1}(3x + 1) + 2^a \left(3^{r-1} - 2^{r-1}\right) = 3^r x + 3^{r-1} + 2^a \left(3^{r-1} - 2^{r-1}\right),$$
 where $\sum_{j=0}^{r-2} 3^{r-2-j} 2^j = 3^{r-1} - 2^{r-1}$ by geometric telescoping. ∎
 
-**Example 5.1.a (Net contraction of a long cycle).**  
+**Example 5.1.a (Net contraction of a long cycle).**
 Take $x = 1$ ($F(1) = 1$). $3(1) + 1 = 4$, so $a = v_2(4) = 2$, and $y = T(1) = 1$, $F(y) = 1$, so $r = 1$. The cycle identity gives $2^{2+1-1} z = 3^1(1) + 3^0 + 2^2(3^0 - 2^0) = 3 + 1 + 4(0) = 4$, so $z = 1 = x$ ✓ — the trivial cycle.
 
 Take $x = 9$ ($F(9) = 1$). $3(9)+1 = 28$, $a = v_2(28) = 2$, $y = T(9) = 7$. $F(7) = v_2(8) = 3$, so $r = 3$. Then $r - 1 = 2$ ascent steps: $7 \to 11 \to 17$. So $z = 17$. Check: $V_{1,2}(9) = \mathrm{shell}(9) + 2 \cdot 1 = 4 + 2 = 6$; $V_{1,2}(17) = 5 + 2 \cdot 1 = 7$. So $V$ *increased* from 6 to 7 — net ascent, not contraction. This is the kind of case the "sufficient contraction condition" of §5.1(3) is designed to exclude: $a = 2$ vs threshold $0.585 \cdot 3 + 1 = 2.755$, so $a < $ threshold, and indeed net $x$ changed from 9 to 17 (increase).
 
 ### 5.2 2-Adic Address Consumption of Fuel Regeneration
 
-**Theorem 5.2 (2-Adic Address Lock — Lean: `fuel_regeneration_address_lock`).**  
+**Theorem 5.2 (2-Adic Address Lock — Lean: `fuel_regeneration_address_lock`).**
 *For an odd integer $x \in \mathbb{O}^+$ to undergo a contraction step of valuation $a = v_2(3x + 1) \ge 2$ that regenerates $r = F(T(x)) \ge 1$ units of 2-adic fuel, $x$ must satisfy the exact 2-adic congruence:*
 $$3x + 1 + 2^a \equiv 0 \pmod{2^{a + r}},$$
 *which locks $a + r$ bits of the 2-adic expansion of $x$ to a unique residue class modulo $2^{a + r}$.*
 
-*Proof.*  
+*Proof.*
 By definition, $a = v_2(3x + 1)$ gives $3x + 1 = 2^a y$ with $y = T(x)$ odd. Requiring $r = F(y) = v_2(y + 1)$ means $2^r \mid (y + 1)$. Multiplying by $2^a$ yields $2^{a+r} \mid 2^a(y + 1) = (3x + 1) + 2^a$. Since $\gcd(3, 2^{a+r}) = 1$, $3x \equiv -(1 + 2^a) \pmod{2^{a+r}}$ determines $x$ uniquely modulo $2^{a+r}$. ∎
 
-**Remark 5.2.a (The "address" interpretation).**  
+**Remark 5.2.a (The "address" interpretation).**
 The congruence $3x + 1 + 2^a \equiv 0 \pmod{2^{a+r}}$ says: for $x$ to regenerate $r$ bits of fuel after a contraction of valuation $a$, the low $a + r$ binary digits of $x$ must match a specific $a + r$-bit pattern. The pattern is determined by $(a, r)$ alone. So fuel regeneration *consumes $a + r$ bits of the 2-adic address*: no other patterns can produce that $(a, r)$ pair.
 
 ### 5.3 The Residual Global Confinement Condition
