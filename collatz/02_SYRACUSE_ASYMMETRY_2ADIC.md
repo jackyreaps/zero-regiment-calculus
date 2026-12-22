@@ -218,15 +218,15 @@ Because single-step shell ascent ($\Delta k = +1$) occurs exclusively when $a_j 
 ### 5.1 Single-Step Streak Transition
 
 **Lemma 5.1 (Modular Streak Step — Lean: `v2_streak_step_eq_one`, `syracuseStep_streak_transition`).**
-Let $m \ge 1$ and $k \ge 0$ be integers, and set $x := m \cdot 2^{k + 2} - 1$. Then:
+Let $m \ge 1$ and $k \ge 0$ be integers, and set $x := m \cdot 2^{k+2} - 1$. Then:
 1. $x$ is odd, and $v_2(3x + 1) = 1$.
 2. The accelerated Syracuse image of $x$ is:
-   $$T(x) = (3m) \cdot 2^{k + 1} - 1.$$
+   $$T(x) = (3m) \cdot 2^{k+1} - 1.$$
 
 *Proof.*
-Since $k \ge 0$, $2^{k + 2} \ge 4$, so $x = m \cdot 2^{k + 2} - 1 \ge 4 \cdot 1 - 1 = 3$ is odd. Compute $3x + 1$:
-$$3x + 1 = 3(m \cdot 2^{k + 2} - 1) + 1 = 3m \cdot 2^{k + 2} - 2 = 2 \cdot (3m \cdot 2^{k + 1} - 1).$$
-Because $k \ge 0$, $2^{k + 1} \ge 2$ is even, so $3m \cdot 2^{k + 1}$ is even, so $3m \cdot 2^{k + 1} - 1$ is odd. Therefore the highest power of $2$ dividing $3x + 1$ is exactly $2^1$, giving $v_2(3x + 1) = 1$, and $T(x) = (3x + 1) / 2 = 3m \cdot 2^{k + 1} - 1$. ∎
+Since $k \ge 0$, $2^{k+2} \ge 4$, so $x = m \cdot 2^{k+2} - 1 \ge 4 \cdot 1 - 1 = 3$ is odd. Compute $3x + 1$:
+$$3x + 1 = 3(m \cdot 2^{k+2} - 1) + 1 = 3m \cdot 2^{k+2} - 2 = 2 \cdot (3m \cdot 2^{k+1} - 1).$$
+Because $k \ge 0$, $2^{k+1} \ge 2$ is even, so $3m \cdot 2^{k+1}$ is even, so $3m \cdot 2^{k+1} - 1$ is odd. Therefore the highest power of $2$ dividing $3x + 1$ is exactly $2^1$, giving $v_2(3x + 1) = 1$, and $T(x) = (3x + 1) / 2 = 3m \cdot 2^{k+1} - 1$. ∎
 
 ### 5.2 Complete Characterization of $k$-Step Ascent Streaks
 
@@ -234,8 +234,8 @@ Because $k \ge 0$, $2^{k + 1} \ge 2$ is even, so $3m \cdot 2^{k + 1}$ is even, s
 Let $x_0 \in \mathbb{O}^+$ and let $k \ge 1$ be an integer. The first $k$ valuation entries satisfy
 $$a_0 = a_1 = \dots = a_{k - 1} = 1$$
 if and only if there exists a (necessarily unique) integer $m \ge 1$ such that
-$$x_0 = m \cdot 2^{k + 1} - 1,$$
-equivalently $x_0 \equiv -1 \pmod{2^{k + 1}}$. Moreover, when this condition holds, the $k$-th iterate is given explicitly by
+$$x_0 = m \cdot 2^{k+1} - 1,$$
+equivalently $x_0 \equiv -1 \pmod{2^{k+1}}$. Moreover, when this condition holds, the $k$-th iterate is given explicitly by
 $$x_k = T^k(x_0) = 2m \cdot 3^k - 1.$$
 
 *Proof.*
@@ -247,42 +247,42 @@ Induction on $k \ge 1$.
 
 - **Inductive step $k \to k + 1$.** Assume the equivalence and iterate formula for streak length $k$ (uniformly over all $x_0, m$).
 
-  - *(⟸) Sufficiency.* Suppose $x_0 = m \cdot 2^{k + 2} - 1$ with $m \ge 1$. Applying Lemma 5.1 with the parameter $k$ replaced by $k + 1$:
-    $$v_2(3x_0 + 1) = 1, \qquad T(x_0) = 3m \cdot 2^{k + 1} - 1.$$
-    Now $T(x_0) = m' \cdot 2^{k + 1} - 1$ with $m' := 3m \ge 3$. By the induction hypothesis applied to $T(x_0)$:
+  - *(⟸) Sufficiency.* Suppose $x_0 = m \cdot 2^{k+2} - 1$ with $m \ge 1$. Applying Lemma 5.1 with the parameter $k$ replaced by $k + 1$:
+    $$v_2(3x_0 + 1) = 1, \qquad T(x_0) = 3m \cdot 2^{k+1} - 1.$$
+    Now $T(x_0) = m' \cdot 2^{k+1} - 1$ with $m' := 3m \ge 3$. By the induction hypothesis applied to $T(x_0)$:
     $$v_2(3 T(x_0) + 1) = \dots = v_2(3 T^{k - 1}(T(x_0)) + 1) = 1,$$
     i.e., $a_1 = \dots = a_k = 1$, and
     $$T^k(T(x_0)) = T^{k + 1}(x_0) = 2m' \cdot 3^k - 1 = 2(3m) \cdot 3^k - 1 = 2m \cdot 3^{k + 1} - 1.$$
     This establishes both the streak length and the iterate formula at $k + 1$.
 
-  - *(⟹) Necessity.* Suppose $a_0 = a_1 = \dots = a_k = 1$. In particular, $a_0 = \dots = a_{k - 1} = 1$, so by the induction hypothesis $x_0 = m \cdot 2^{k + 1} - 1$ for some $m \ge 1$ and $x_k = 2m \cdot 3^k - 1$. Then
+  - *(⟹) Necessity.* Suppose $a_0 = a_1 = \dots = a_k = 1$. In particular, $a_0 = \dots = a_{k - 1} = 1$, so by the induction hypothesis $x_0 = m \cdot 2^{k+1} - 1$ for some $m \ge 1$ and $x_k = 2m \cdot 3^k - 1$. Then
     $$3x_k + 1 = 6m \cdot 3^k - 3 + 1 = 6m \cdot 3^k - 2 = 2(3^{k + 1} m - 1).$$
     Since $3^{k + 1}$ is odd, $a_k = v_2(3x_k + 1) = 1 + v_2(3^{k + 1} m - 1)$ equals $1$ if and only if $3^{k + 1} m - 1$ is odd, i.e., $3^{k + 1} m$ is even, i.e., **$m$ is even**. Write $m = 2m'$ with $m' \ge 1$. Then
-    $$x_0 = 2m' \cdot 2^{k + 1} - 1 = m' \cdot 2^{k + 2} - 1,$$
+    $$x_0 = 2m' \cdot 2^{k+1} - 1 = m' \cdot 2^{k+2} - 1,$$
     and
     $$x_{k + 1} = T^{k + 1}(x_0) = T(x_k) = \frac{3 x_k + 1}{2^{a_k}} = 3^{k + 1} m - 1 = 3^{k + 1} \cdot 2m' - 1 = 2m' \cdot 3^{k + 1} - 1.$$
     This completes the induction. ∎
 
 **Corollary 5.3 (Exact Streak Formula and Bit-Depth Exhaustion Bound).**
-For any odd integer $x_0 = m \cdot 2^{k + 1} - 1$ with $m \ge 1$ **odd** and $k \ge 1$, undergoing a **maximal** streak of $k$ consecutive $v_2 = 1$ steps:
+For any odd integer $x_0 = m \cdot 2^{k+1} - 1$ with $m \ge 1$ **odd** and $k \ge 1$, undergoing a **maximal** streak of $k$ consecutive $v_2 = 1$ steps:
 
 1. **Exact streak output:** $x_k = T^k(x_0) = 2m \cdot 3^k - 1$, and at step $k$ the valuation satisfies $a_k = v_2(3x_k + 1) \ge 2$.
 
-2. **Binary bit-consumption:** in base $2$, $x_0 = m \cdot 2^{k + 1} - 1$ terminates in exactly $k + 1$ consecutive $1$-bits (preceded by a $0$-bit). Each $v_2 = 1$ step erases exactly one trailing $1$-bit, exhausting the trailing $1$-bit block in $k$ steps.
+2. **Binary bit-consumption:** in base $2$, $x_0 = m \cdot 2^{k+1} - 1$ terminates in exactly $k + 1$ consecutive $1$-bits (preceded by a $0$-bit). Each $v_2 = 1$ step erases exactly one trailing $1$-bit, exhausting the trailing $1$-bit block in $k$ steps.
 
-3. **Finite shell streak ceiling:** if $x_0$ lies inside shell $\mathrm{shell}(x_0) = S$, then $2^{k + 1} \le x_0 + 1 \le 2^S$, and no uninterrupted ascent streak starting at $x_0$ can exceed length
+3. **Finite shell streak ceiling:** if $x_0$ lies inside shell $\mathrm{shell}(x_0) = S$, then $2^{k+1} \le x_0 + 1 \le 2^S$, and no uninterrupted ascent streak starting at $x_0$ can exceed length
    $$k_{\max}(x_0) \le \mathrm{shell}(x_0) - 1.$$
 
 *Proof.*
-1. By Theorem 5.2, $x_k = 2m \cdot 3^k - 1$. Maximality of the streak length $k$ implies $x_0$ does not satisfy $x_0 = m' \cdot 2^{k + 2} - 1$ for any $m' \ge 1$, i.e., $m$ is not even. Since $m$ is also not zero, $m$ is odd. Then $3^{k + 1} m$ is odd (product of two odd integers), so $3^{k + 1} m - 1$ is even, giving
+1. By Theorem 5.2, $x_k = 2m \cdot 3^k - 1$. Maximality of the streak length $k$ implies $x_0$ does not satisfy $x_0 = m' \cdot 2^{k+2} - 1$ for any $m' \ge 1$, i.e., $m$ is not even. Since $m$ is also not zero, $m$ is odd. Then $3^{k + 1} m$ is odd (product of two odd integers), so $3^{k + 1} m - 1$ is even, giving
    $$3x_k + 1 = 2(3^{k + 1} m - 1) \text{ is divisible by } 4,$$
    so $a_k = v_2(3x_k + 1) \ge 2$. ✓
 
 2. Writing $m = 2q + 1$ with $q \ge 0$:
-   $$x_0 = (2q + 1) \cdot 2^{k + 1} - 1 = 2q \cdot 2^{k + 1} + 2^{k + 1} - 1 = q \cdot 2^{k + 2} + (2^{k + 1} - 1).$$
-   Since $2^{k + 1} - 1 = \underbrace{11 \cdots 1}_{k + 1 \text{ ones}}_2$ (all ones in the lowest $k + 1$ bits) and $q \cdot 2^{k + 2}$ has zeros in those positions, the binary expansion of $x_0$ ends in exactly $k + 1$ ones. Each Syracuse step preserves this pattern with the bit count reduced by 1: after $j$ steps, $x_j = 3^j m \cdot 2^{k + 1 - j} - 1$ (modulo congruence), which is congruent to $-1 \pmod{2^{k + 1 - j}}$, so the trailing-ones run shrinks by exactly 1 per step.
+   $$x_0 = (2q + 1) \cdot 2^{k+1} - 1 = 2q \cdot 2^{k+1} + 2^{k+1} - 1 = q \cdot 2^{k+2} + (2^{k+1} - 1).$$
+   Since $2^{k+1} - 1 = \underbrace{11\cdots 1}_{k+1\text{ ones (base 2)}}$ (all ones in the lowest $k + 1$ bits) and $q \cdot 2^{k+2}$ has zeros in those positions, the binary expansion of $x_0$ ends in exactly $k + 1$ ones. Each Syracuse step preserves this pattern with the bit count reduced by 1: after $j$ steps, $x_j = 3^{j} m \cdot 2^{k+1-j} - 1$ (modulo congruence), which is congruent to $-1 \pmod{2^{k+1-j}}$, so the trailing-ones run shrinks by exactly 1 per step.
 
-3. Since $m \ge 1$, $x_0 = m \cdot 2^{k + 1} - 1 \ge 2^{k + 1} - 1$, so $2^{k + 1} \le x_0 + 1$. By Paper 01, Theorem 3.9 (upper dyadic enclosure), $x_0 + 1 \le 2^{\mathrm{shell}(x_0)}$ (since $\mathrm{shell}(x_0 + 1) \le \mathrm{shell}(x_0 + 1)$ and $x_0 < 2^{\mathrm{shell}(x_0)}$, using a slight variant of Theorem 3.9 applied to $x_0 + 1$ where $\mathrm{shell}(x_0 + 1) \le \mathrm{shell}(x_0)$ for odd $x_0$ and $x_0 + 1 \le 2^{S}$ trivially). Therefore $k + 1 \le \mathrm{shell}(x_0)$, i.e., $k \le \mathrm{shell}(x_0) - 1$. ∎
+3. Since $m \ge 1$, $x_0 = m \cdot 2^{k+1} - 1 \ge 2^{k+1} - 1$, so $2^{k+1} \le x_0 + 1$. By Paper 01, Theorem 3.9 (upper dyadic enclosure), $x_0 + 1 \le 2^{\mathrm{shell}(x_0)}$ (since $\mathrm{shell}(x_0 + 1) \le \mathrm{shell}(x_0 + 1)$ and $x_0 < 2^{\mathrm{shell}(x_0)}$, using a slight variant of Theorem 3.9 applied to $x_0 + 1$ where $\mathrm{shell}(x_0 + 1) \le \mathrm{shell}(x_0)$ for odd $x_0$ and $x_0 + 1 \le 2^{S}$ trivially). Therefore $k + 1 \le \mathrm{shell}(x_0)$, i.e., $k \le \mathrm{shell}(x_0) - 1$. ∎
 
 **Remark 5.4 (Bit-Depth As the Resource Budget).**
 Corollary 5.3(3) is the critical finiteness result. It says: *a streak of $k$ ascents requires at least $k + 1$ trailing $1$-bits in the entry value*. The trailing-ones block has length at most $\mathrm{shell}(x_0)$ (since $x_0 < 2^{\mathrm{shell}(x_0)}$, any bit-run has length $\le \mathrm{shell}(x_0)$). Thus the streak length is finitely bounded by $\mathrm{shell}(x_0) - 1$.
@@ -306,7 +306,7 @@ Classical Collatz analysis treats the Syracuse operator as "multiply by $\approx
 ### 6.2 Why the 2-Adic Modular Streak Lock Is "New"
 
 The Collatz literature has long known that consecutive $3n + 1$ steps are bounded by trailing-ones count. But the *exact* equivalence
-$$a_0 = \dots = a_{k - 1} = 1 \iff x_0 \equiv -1 \pmod{2^{k + 1}} \iff x_0 = m \cdot 2^{k + 1} - 1$$
+$$a_0 = \dots = a_{k - 1} = 1 \iff x_0 \equiv -1 \pmod{2^{k+1}} \iff x_0 = m \cdot 2^{k+1} - 1$$
 with the *exact iterate formula* $x_k = 2m \cdot 3^k - 1$ — is a cleaner formulation than is standard in the literature. The point is not the *content* of the fact (which is elementary), but its role as a **shell-displacement control law** in ZRC. Combined with Paper 01's folded shell metric (§5.8, "single-step displacement $< 2$"), the exact streak formula converts the *arithmetic* streak analysis into a *geometric* confinement bound.
 
 ### 6.3 Positioning Relative to Classical Results
@@ -341,8 +341,8 @@ Every core definition and theorem of Paper 02 is verified without external depen
 | §3.2 | $\mathrm{shell}(T(x)) \le \mathrm{shell}(x) + 1$ | `syracuse_shell_lift_le_one` | Kernel-verified (`[propext, Quot.sound]`) |
 | §3.3 | $v_2 \ge 2 \implies T(x) < x$ | `syracuse_strict_descent_of_v2_ge_two` | Kernel-verified (`[propext, Quot.sound]`) |
 | §3.3 | Combined asymmetry | `asymmetric_contraction_dominates` | Kernel-verified (`[propext, Quot.sound]`) |
-| §5.1 | $v_2(3(m \cdot 2^{k + 2} - 1) + 1) = 1$ | `v2_streak_step_eq_one` | Kernel-verified (`[propext, Quot.sound]`) |
-| §5.1 | $T(m \cdot 2^{k + 2} - 1) = 3m \cdot 2^{k + 1} - 1$ | `syracuseStep_streak_transition` | Kernel-verified (`[propext, Quot.sound]`) |
+| §5.1 | $v_2(3(m \cdot 2^{k+2} - 1) + 1) = 1$ | `v2_streak_step_eq_one` | Kernel-verified (`[propext, Quot.sound]`) |
+| §5.1 | $T(m \cdot 2^{k+2} - 1) = 3m \cdot 2^{k+1} - 1$ | `syracuseStep_streak_transition` | Kernel-verified (`[propext, Quot.sound]`) |
 
 **Audit notes.**
 
@@ -392,6 +392,6 @@ Paper 03 also analyzes the **fiber geometry** $\Phi^{-1}(n)$ and shows how class
 | 3.2 | $\mathrm{shell}(T(x)) \le \mathrm{shell}(x) + 1$ (universal ascent ceiling) |
 | 3.3 | $v_2(3x+1) \ge 2 \implies T(x) < x$; $m \ge 3 \implies \Delta k \le -(m - 2)$ |
 | 4.2 | $2^A x_L = 3^L x_0 + \sum_{j=0}^{L-1} 3^{L-1-j} 2^{A_j}$ |
-| 5.1 | $v_2(3(m \cdot 2^{k + 2} - 1) + 1) = 1$ and $T(m \cdot 2^{k + 2} - 1) = 3m \cdot 2^{k + 1} - 1$ |
+| 5.1 | $v_2(3(m \cdot 2^{k+2} - 1) + 1) = 1$ and $T(m \cdot 2^{k+2} - 1) = 3m \cdot 2^{k+1} - 1$ |
 | 5.2 | $a_0 = \dots = a_{k-1} = 1 \iff x_0 = m \cdot 2^{k+1} - 1$; then $x_k = 2m \cdot 3^k - 1$ |
 | 5.3 | Maximal streak output $x_k = 2m \cdot 3^k - 1$ ($m$ odd); bit-consumption $k + 1$; streak length $\le \mathrm{shell}(x_0) - 1$ |
