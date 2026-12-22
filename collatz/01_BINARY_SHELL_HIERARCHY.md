@@ -275,7 +275,7 @@ Direct from the cardinality formula. $\blacksquare$
 
 **Definition 4.8 (Folded State Frame — Lean: `FoldedState K`).**
 For any $K \in \mathbb{N}^+$, define the **folded state frame of ceiling $K$**, denoted $\mathcal{F}_K$, by:
-$$\mathcal{F}_K := \left\{ (x, k) \in \mathbb{N}^+ \times \mathbb{N}^+ \mid 1 \le k \le K \text{ and } x < 2^k \right\}.$$
+$$\mathcal{F}_K := \bigl\{ (x, k) \in \mathbb{N}^+ \times \mathbb{N}^+ :\; 1 \le k \le K \text{ and } x < 2^k \bigr\}.$$
 
 **Remark 4.9.**
 A folded state $(x, k) \in \mathcal{F}_K$ is a pair recording:
