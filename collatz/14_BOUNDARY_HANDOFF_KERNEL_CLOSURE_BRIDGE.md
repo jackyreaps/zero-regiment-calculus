@@ -1,8 +1,8 @@
-# Paper 14: Boundary-Handoff Calculus, Carry-Debt Capacitance, and the Unbounded `Nat` Kernel Closure Bridge
+# Boundary-Handoff Calculus, Carry-Debt Capacitance, and the Unbounded `Nat` Kernel Closure Bridge
+## Paper 14 — Boundary-Handoff Kernel Closure Bridge of the `collatz/` Proof Stack
 
-**Document ID:** `docs/14_BOUNDARY_HANDOFF_KERNEL_CLOSURE_BRIDGE.md`  
-**Companion Lean Modules:** `collatz/ZeroRegimentBoundaryHandoff.lean` (Module 14) & `collatz/ZeroRegimentHandoffSequence.lean` (Module 15)  
-**Target Environment:** Zero-Dependency Lean 4 (`v4.14.0`, `Init` only; axiom target `[propext, Quot.sound]`)  
+**Companion Lean Modules:** `collatz/ZeroRegimentBoundaryHandoff.lean` & `collatz/ZeroRegimentHandoffSequence.lean`
+**Target Environment:** Zero-Dependency Lean 4 (`v4.14.0`, `Init` only; axiom target `[propext, Quot.sound]`)
 **Author:** James Dean (`JackyReaps`)
 
 ---
@@ -194,4 +194,3 @@ Expected `#print axioms` output across all top-level theorems:
 *(Zero `sorryAx`, zero custom axioms, zero external dependencies.)*
 
 </details>
-
