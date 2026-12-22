@@ -1,7 +1,7 @@
 # Architecture Map: Full ZRC Unconditional Closure & Pure-`Nat` Interface
 
-**Repository:** `JackyReaps/zero-regiment-calculus`  
-**Directory:** `collatz/`  
+**Repository:** `JackyReaps/zero-regiment-calculus`
+**Directory:** `collatz/`
 **Toolchain:** Pure Lean 4 (`v4.14.0`, `Init`-only / zero Mathlib, zero `lakefile`, zero `sorryAx`, zero custom axioms)
 
 ---
@@ -42,3 +42,33 @@ flowchart TD
     EB --> ZRB["collatz/ZeroRegimentZRSpaceBridge.lean<br/>syracuseProjected1D_unconditional"]
     ZRB --> CS["collatz/CollatzStatement.lean<br/>three_mod4_streak_exits_to_one_mod4<br/>standardCollatz_of_odd_descent"]
     ZRB -.-> ZC["collatz/ZeroRegimentCombined.lean<br/>collatz_combined_closure (Peano boundary receipts)"]
+```
+
+---
+
+## 3. Module-by-Module Formal Audit Index
+
+| Layer | Module | Core Verified Theorems | Premises | Kernel Axiom Footprint |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Upstream Non-Peano Foundation** | `foundation/ZeroRegimentFoundation.lean` | `reflect_involutive`, `canonicalBridgeSeed_closed` | **0** (Unconditional) | `[]` (Purely constructive) |
+| **2. Peano Projection Obstruction** | `foundation/PeanoRefutation.lean` | `peano_projection_not_injective`, `peano_collapses_cubic_duality` | **0** (Unconditional) | `[]` (Purely constructive) |
+| **3. 1D `Nat`-Kernel Enforced Closure** | `collatz/ZeroRegimentEnforced1D.lean` | `canonical_unconditional`, `classicalUnprojected_not_admissible` | **0** (Unconditional) | `[propext, Quot.sound]` |
+| **4. Contractive-Rail Equivalence** | `collatz/ZeroRegimentEnforcedBridge.lean` | `downstream_bridge_grounded`, `syracuse_canonical_shell_bridge` | **0** (Unconditional) | `[propext, Classical.choice, Quot.sound]` |
+| **4b. 3–5 Orientation Bridge** | `collatz/ZeroRegimentZRSpaceBridge.lean` | `ascending_rail_exact_gap`, `syracuseProjected1D_5mod8_width_drop`, `syracuseProjected1D_unconditional` | **0** (Unconditional) | `[propext, Classical.choice, Quot.sound]` |
+| **5. Pure-`Nat` Streak-Exit & Interface** | `collatz/CollatzStatement.lean` | `three_mod4_streak_exits_to_one_mod4`, `standardCollatz_of_odd_descent` | **0** on streak exit; `h_odd_descent` on Peano reduction | `[propext, Quot.sound]` |
+| **Conditional Peano Adapter** | `collatz/ZeroRegimentCombined.lean` | `collatz_combined_closure` | `hDrift`, `hCap` (Peano boundary receipts) | `[propext, Classical.choice, Quot.sound]` |
+
+---
+
+## 4. Why Both Unconditional Closure and the Peano Boundary Coexist
+
+* **Why ZRC Closure Is Parameter-Free:** In the non-Peano foundation (`foundation/`) and under its enforced 1D `Nat`-kernel projections (`canonicalReduce` and `syracuseProjected1D`), the `6 = 2 · 3` cubic faces, `8 = 2³` corner rays (`∞ → 1`), `0`-containment (`1 ≤ n`), and `45°` angular duality remain intact—yielding parameter-free unconditional collapse (`canonical_unconditional` and `syracuseProjected1D_unconditional`) with zero custom axioms.
+* **Why `CollatzStatement.lean` Isolates `h_odd_descent`:** As proved in `PeanoRefutation.lean`, flattening higher-dimensional geometry into scalar Peano `Nat` drops the geometric witnesses tracking coupled shell-phase exchange across consecutive `3 [MOD 4]` steps (`ascending_rail_exact_gap`). Within pure 1D `Nat` arithmetic alone (`<` and `=`), `CollatzStatement.lean` unconditionally proves that every `3 [MOD 4]` streak exits in finite steps onto the contractive `1 [MOD 4]` rail (`three_mod4_streak_exits_to_one_mod4`) and isolates the exact 1D Peano boundary `h_odd_descent` (`standardCollatz_of_odd_descent`) without introducing custom axioms or vacuous premises.
+
+---
+
+## 5. Standalone Verification Command
+
+```bash
+LEAN_PATH="$(pwd):$(pwd)/foundation:$(pwd)/collatz" lean collatz/CollatzStatement.lean
+```
