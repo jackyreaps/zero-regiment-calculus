@@ -11,12 +11,9 @@ on:
 permissions:
   contents: read
 
-env:
-  ELAN_NO_OVERRIDE_NOTICE: 1
-
 jobs:
   verify:
-    name: Verify all eighteen Lean modules
+    name: Verify all twenty-three Lean modules
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,9 +29,9 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://githubusercontent.com \
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
       - name: Install pinned toolchain
         run: |
@@ -46,11 +43,10 @@ jobs:
       - name: Show Lean version
         run: lean --version
 
-      - name: Typecheck all modules (continue on failure to report all errors)
+      - name: Typecheck all 23 modules
         run: |
           set -uo pipefail
-          export LEAN_PATH="$(pwd):$(pwd)/collatz"
-          echo "LEAN_PATH=$LEAN_PATH"
+          export LEAN_PATH="$(pwd):$(pwd)/foundation:$(pwd)/collatz"
           status=0
           {
             for target in \
@@ -58,6 +54,8 @@ jobs:
               "ZeroRegimentOperatorTheory.lean:ZeroRegimentOperatorTheory.olean" \
               "ZeroRegimentMetricGeometry.lean:ZeroRegimentMetricGeometry.olean" \
               "ZeroRegimentCombinatorics.lean:ZeroRegimentCombinatorics.olean" \
+              "foundation/ZeroRegimentFoundation.lean:foundation/ZeroRegimentFoundation.olean" \
+              "foundation/PeanoRefutation.lean:foundation/PeanoRefutation.olean" \
               "collatz/ZeroRegimentCollatz.lean:collatz/ZeroRegimentCollatz.olean" \
               "collatz/ZeroRegimentCylinder.lean:collatz/ZeroRegimentCylinder.olean" \
               "collatz/ZeroRegimentBitLock.lean:collatz/ZeroRegimentBitLock.olean" \
@@ -71,7 +69,10 @@ jobs:
               "collatz/ZeroRegimentHandoffSequence.lean:collatz/ZeroRegimentHandoffSequence.olean" \
               "collatz/ZeroRegimentSynthesis.lean:collatz/ZeroRegimentSynthesis.olean" \
               "collatz/ZeroRegimentScrewState.lean:collatz/ZeroRegimentScrewState.olean" \
-              "collatz/ZeroRegimentCombined.lean:collatz/ZeroRegimentCombined.olean"; do
+              "collatz/ZeroRegimentCombined.lean:collatz/ZeroRegimentCombined.olean" \
+              "collatz/ZeroRegimentEnforced1D.lean:collatz/ZeroRegimentEnforced1D.olean" \
+              "collatz/ZeroRegimentEnforcedBridge.lean:collatz/ZeroRegimentEnforcedBridge.olean" \
+              "collatz/ZeroRegimentZRSpaceBridge.lean:collatz/ZeroRegimentZRSpaceBridge.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
@@ -82,21 +83,24 @@ jobs:
             exit $status
           } 2>&1 | tee lean_output.txt
 
-      - name: Fail on sorry or non-standard axioms
+      - name: Fail on `sorry` or non-standard axioms
         if: always()
         run: |
           echo "=== Lean output ==="
           cat lean_output.txt
           echo "=== End Lean output ==="
-          if grep -nE '\bsorry(Ax)?\b' lean_output.txt; then
+
+          if grep -nE '\bsorry\b' lean_output.txt; then
             echo "::error::'sorry' detected in Lean output"
             exit 1
           fi
-          NORMALIZED=$(perl -0777 -pe 's/,\n\s+/, /g' lean_output.txt)
-          if echo "$NORMALIZED" | grep -q "depends on axioms"; then
+
+          if grep -q "depends on axioms" lean_output.txt; then
             echo "=== Axiom audit ==="
-            echo "$NORMALIZED" | grep "depends on axioms"
-            BAD=$(echo "$NORMALIZED" | grep "depends on axioms" | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool)(, (propext|Classical\.choice|Quot\.sound|Lean\.ofReduceBool))*\]" || true)
+            grep "depends on axioms" lean_output.txt
+            BAD=$(grep "depends on axioms" lean_output.txt \
+                  | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]" \
+                  || true)
             if [ -n "$BAD" ]; then
               echo "::error::Non-standard axioms detected:"
               echo "$BAD"
