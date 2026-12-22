@@ -1,9 +1,8 @@
-# 13_FUEL_EXHAUSTION_SPINE_DEPLETION.md
+# Fuel Exhaustion, Spine Depletion ($7 \bmod 8 \to 3 \bmod 8$), and Pin-Exit Contraction
+## Paper 13 — Spine Fuel Exhaustion of the `collatz/` Proof Stack
 
-## Fuel Exhaustion, Spine Depletion ($7 \bmod 8 \to 3 \bmod 8$), and Pin-Exit Contraction
-
-**Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower ($Q_d \hookrightarrow Q_\infty$)  
-**Companion Lean 4 Module:** [`collatz/ZeroRegimentFuelDescent.lean`](../collatz/ZeroRegimentFuelDescent.lean) (Lean `v4.14.0`, zero external dependencies)  
+**Framework:** Zero-Regiment Calculus / Graded Hypercube Shell Tower ($Q_d \hookrightarrow Q_\infty$)
+**Companion Lean 4 Module:** [`collatz/ZeroRegimentFuelDescent.lean`](../collatz/ZeroRegimentFuelDescent.lean) (Lean `v4.14.0`, zero external dependencies)
 **Upstream Module:** [`collatz/ZeroRegimentCarrySync.lean`](../collatz/ZeroRegimentCarrySync.lean)
 
 ---
@@ -47,14 +46,14 @@ In particular, if $n \in \text{Shell}(d)$ so that $L(n) = d$, then the trailing-
 
 *For every odd $n$ with $n \equiv 7 \pmod 8$ (equivalently, $\nu_2(n + 1) \ge 3$):*
 
-$$\nu_2(3n + 1) = 1 \qquad \text{and} \qquad \nu_2\bigl(T(n) + 1\bigr) = \nu_2(n + 1) - 1$$
+$$\nu_2(3n + 1) = 1 \qquad \text{and} \qquad \nu_2(T(n) + 1) = \nu_2(n + 1) - 1$$
 
 <details>
 <summary><strong>Expand Proof of Theorem 2</strong></summary>
 
 *Proof.* Write $v = \nu_2(n + 1) \ge 3$, so $n + 1 = 2^v m$ with $m$ odd. Then:
 
-$$3n + 1 = 3(2^v m - 1) + 1 = 3 \cdot 2^v m - 2 = 2\bigl(3 \cdot 2^{v-1} m - 1\bigr)$$
+$$3n + 1 = 3(2^v m - 1) + 1 = 3 \cdot 2^v m - 2 = 2(3 \cdot 2^{v-1} m - 1)$$
 
 Because $v \ge 3$, $3 \cdot 2^{v-1} m$ is divisible by $4$, making $3 \cdot 2^{v-1} m - 1$ odd. Thus $\nu_2(3n + 1) = 1$, and one Syracuse step gives:
 
@@ -74,8 +73,8 @@ Since $3m$ is odd, the exact $2$-adic valuation of $T(n) + 1$ is $\nu_2(T(n) + 1
 
 *Let $n$ be an odd integer with $\nu_2(n + 1) = v \ge 2$. Then:*
 
-1. *For every $0 \le k \le v - 3$, $T^k(n) \equiv 7 \pmod 8$ and $\nu_2\bigl(T^k(n) + 1\bigr) = v - k$.*
-2. *At step $k = v - 2$, the trajectory lands strictly on $T^{v-2}(n) \equiv 3 \pmod 8$ with $\nu_2\bigl(T^{v-2}(n) + 1\bigr) = 2$.*
+1. *For every $0 \le k \le v - 3$, $T^k(n) \equiv 7 \pmod 8$ and $\nu_2(T^k(n) + 1) = v - k$.*
+2. *At step $k = v - 2$, the trajectory lands strictly on $T^{v-2}(n) \equiv 3 \pmod 8$ with $\nu_2(T^{v-2}(n) + 1) = 2$.*
 3. *At step $k = v - 1$, the trajectory exits the spine onto a pin state $y = T^{v-1}(n)$ satisfying $y \equiv 1 \text{ or } 5 \pmod 8$.*
 
 <details>
@@ -104,7 +103,7 @@ Hence $T^{v-1}(n) \equiv 1 \text{ or } 5 \pmod 8$ unconditionally. $\blacksquare
 
 *For every odd \(n \equiv 5 \pmod 8\), the step valuation satisfies s = ν₂(3n + 1) ≥ 3, and a single Syracuse step contracts active bit-width and resets fuel:*
 
-\[L\bigl(T(n)\bigr) \le L(n) - 1 \qquad \text{and} \qquad \nu_2\bigl(T(n) + 1\bigr) \le L(n) - 1\]
+\[L(T(n)) \le L(n) - 1 \qquad \text{and} \qquad \nu_2(T(n) + 1) \le L(n) - 1\]
 
 <details>
 <summary><strong>Expand Proof of Theorem 4</strong></summary>
@@ -123,7 +122,7 @@ Because \(T(n) < 2^{L(n) - 1}\), its active bit-width satisfies L(T(n)) ≤ L(n)
 
 *For every odd y > 1 with \(y \equiv 1 \text{ or } 5 \pmod 8\), there exists \(j \in \{1, 2, 3\}\) such that either:*
 
-1. *The active bit-width contracts strictly: \(L\bigl(T^j(y)\bigr) \le L(y) - 1\) (and consequently \(\nu_2\bigl(T^j(y) + 1\bigr) \le L(y) - 1\)), or*
+1. *The active bit-width contracts strictly: \(L(T^j(y)) \le L(y) - 1\) (and consequently \(\nu_2(T^j(y) + 1) \le L(y) - 1\)), or*
 2. *The trajectory exits the \(\{1, 5\} \bmod 8\) pin regime onto \(T^j(y) \equiv 3 \text{ or } 7 \pmod 8\) at a strictly smaller integer \(T^j(y) < y\).*
 
 <details>
