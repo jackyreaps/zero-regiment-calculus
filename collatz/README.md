@@ -6,7 +6,7 @@
 
 ## Overview
 
-The `collatz/` directory houses the 17-part monograph (`01`–`17`) and 17 Lean modules that form the Collatz proof stack of Zero-Regiment Calculus. Papers 01–04 build the graded shell substrate, operator asymmetry, flattening bridge, and cycle exclusion. Papers 05–09 develop 2-adic cylinders, multi-cycle bit-lock, carry-lock obstructions, Lyapunov descent, and hypercube residue-class analysis. Papers 10–16 establish the residual conditions (`OpenRegionCarrySync`, `ResidualCoherenceSync`, `TwinHeadLockSync`, `ScrewMultiCycleDrift`) that remain open. Paper 17 formalizes the downstream 1D `Nat`-kernel bridge (`Admissible1D`) and the sharp boundary `classicalUnprojected_not_admissible`.
+The `collatz/` directory houses the 17-part monograph (`01`–`17`) and the Lean modules that form the Collatz proof stack of Zero-Regiment Calculus. Papers 01–04 build the graded shell substrate, operator asymmetry, flattening bridge, and cycle exclusion. Papers 05–09 develop 2-adic cylinders, multi-cycle bit-lock, carry-lock obstructions, Lyapunov descent, and hypercube residue-class analysis. Papers 10–14 establish residual conditions and boundary handoff. Paper 15 is the **synthesis layer** (handoff squeeze, 9·L drum residual energy, residual-coherence closure). Paper 16 develops twin-head screw steering. Paper 17 formalizes the downstream 1D `Nat`-kernel bridge (`Admissible1D`) and the sharp boundary `classicalUnprojected_not_admissible`.
 
 For the dual-closure architecture map (non-Peano foundation → enforced 1D kernel → pure-`Nat` interface), see [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`CollatzStatement.lean`](CollatzStatement.lean).
 
