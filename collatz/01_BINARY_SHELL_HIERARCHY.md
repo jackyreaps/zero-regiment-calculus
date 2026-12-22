@@ -13,7 +13,7 @@
 
 Classical arithmetic represents the positive integers $\mathbb{N}^+$ as an ungraded, flat line endowed with the Euclidean distance $|x - y|$, in which coordinate magnitude grows exponentially with binary digit-length and no intrinsic structural ceiling bounds iterative transitions. This representation conflates phenomena occurring at vastly different binary scales — a step from $2^{100}$ to $2^{100} + 2^{99}$ is recorded as an astronomically larger displacement than the step from $2$ to $3$, although both are scale-normalized intra-shell moves.
 
-In this first paper of the `collatz/` proof stack, we construct the primary discrete substrate of **Zero-Regiment Calculus (ZRC)** for the Collatz problem: a graded hierarchy of capacity-bounded **binary-shell frames** $\{\mathcal{F}_K\}_{K \ge 1}$. We give a recursive definition of the **binary-shell index** $\mathrm{shell} : \mathbb{N} \to \mathbb{N}$, prove exact dyadic enclosure, monotonicity, and dyadic shift laws, formalize the **sub-tower carrier** $\mathcal{T}_K$ with exact cardinality $|\mathcal{T}_K| = 2^K - 1$, and equip $\mathcal{F}_K$ with the **folded shell metric** $d_{\mathcal{F}}$ that compresses exponential coordinate volume into a linearly bounded metric space of diameter $< K$. Every structural theorem is cross-referenced to its zero-dependency Lean 4 verification in `collatz/ZeroRegimentCollatz.lean`, with kernel axiom audit `[propext, Quot.sound]`.
+In this first paper of the `collatz/` proof stack, we construct the primary discrete substrate of **Zero-Regiment Calculus (ZRC)** for the Collatz problem: a graded hierarchy of capacity-bounded **binary-shell frames** $\{\mathcal{F}_K\}_{K \ge 1}$. We give a recursive definition of the **binary-shell index** $\mathrm{shell} : \mathbb{N} \to \mathbb{N}$, prove exact dyadic enclosure, monotonicity, and dyadic shift laws, formalize the **sub-tower carrier** $\mathcal{T}_K$ with exact cardinality $\lvert\mathcal{T}_K\rvert = 2^K - 1$, and equip $\mathcal{F}_K$ with the **folded shell metric** $d_{\mathcal{F}}$ that compresses exponential coordinate volume into a linearly bounded metric space of diameter $< K$. Every structural theorem is cross-referenced to its zero-dependency Lean 4 verification in `collatz/ZeroRegimentCollatz.lean`, with kernel axiom audit `[propext, Quot.sound]`.
 
 This substrate has three downstream functions. First, it supplies the carrier domain on which the accelerated Syracuse operator $T$ will be studied in Paper 02. Second, it provides the well-defined quotient map $\Phi_K : \mathcal{F}_K \to \mathbb{N}^+$ studied in Paper 03. Third, it establishes the geometric mechanism — *volume compression in the folded metric* — on which the global confinement argument of Paper 04 depends.
 
@@ -47,7 +47,7 @@ This paper's contributions are:
 
 - **A complete, machine-verified definition of the binary-shell hierarchy** (§3). The recursive definition of $\mathrm{shell}$, with well-founded termination proof; the exact dyadic enclosure; monotonicity; dyadic shift laws.
 
-- **The sub-tower carrier $\mathcal{T}_K$ and folded frame $\mathcal{F}_K$** (§4). Exact cardinalities $|\mathcal{T}_K| = 2^K - 1$ and $|\mathcal{F}_K| = 2^{K+1} - K - 2$; strict filtration structure $\mathcal{F}_1 \subsetneq \mathcal{F}_2 \subsetneq \cdots$.
+- **The sub-tower carrier $\mathcal{T}_K$ and folded frame $\mathcal{F}_K$** (§4). Exact cardinalities $\lvert\mathcal{T}_K\rvert = 2^K - 1$ and $\lvert\mathcal{F}_K\rvert = 2^{K+1} - K - 2$; strict filtration structure $\mathcal{F}_1 \subsetneq \mathcal{F}_2 \subsetneq \cdots$.
 
 - **The folded shell metric $d_{\mathcal{F}}$** (§5). Full verification of the metric space structure; linear diameter bound $\operatorname{diam}(\mathcal{F}_K, d_{\mathcal{F}}) < K$; volume compression ratio $\Theta(2^K / K)$ relative to Euclidean.
 
@@ -232,7 +232,7 @@ $$S_k := \{ x \in \mathbb{N}^+ \mid \mathrm{shell}(x) = k \}.$$
 
 **Theorem 4.2 (Exact Layer Characterization).**
 For every $k \ge 1$:
-$$S_k = \{ 2^{k-1}, 2^{k-1} + 1, \ldots, 2^k - 1 \}, \qquad |S_k| = 2^{k-1}.$$
+$$S_k = \{ 2^{k-1}, 2^{k-1} + 1, \ldots, 2^k - 1 \}, \qquad \lvert S_k\rvert = 2^{k-1}.$$
 
 *Proof.*
 The characterization $S_k = [2^{k-1}, 2^k - 1] \cap \mathbb{N}^+$ follows from Theorem 3.11 (dyadic enclosure) and Corollary 3.12 (uniqueness): $x \in S_k$ iff $2^{k-1} \le x < 2^k$. The count is $2^k - 2^{k-1} = 2^{k-1}$. $\blacksquare$
@@ -256,17 +256,17 @@ $$\mathcal{T}_K := \{ x \in \mathbb{N}^+ \mid \mathrm{shell}(x) \le K \} = \bigc
 For every $K \ge 1$:
 1. $\mathcal{T}_K = \{1, 2, \ldots, 2^K - 1\}$.
 2. Every $x \in \mathcal{T}_K$ satisfies $x < 2^K$.
-3. $|\mathcal{T}_K| = 2^K - 1$.
+3. $\lvert\mathcal{T}_K\rvert = 2^K - 1$.
 
 *Proof.*
-(1) By Theorem 3.11, $\mathrm{shell}(x) \le K \iff x < 2^K$ (for $x \ge 1$): the upper bound $\mathrm{shell}(x) \le K$ implies $x < 2^{\mathrm{shell}(x)} \le 2^K$; conversely $x < 2^K$ implies $\mathrm{shell}(x) \le K$ since Theorem 3.14 applied to $x \le 2^K - 1$ gives $\mathrm{shell}(x) \le \mathrm{shell}(2^K - 1) = K$ (Lemma 3.7). (2) Immediate from (1). (3) Sum over $k$: $|\mathcal{T}_K| = \sum_{k=1}^K |S_k| = \sum_{k=1}^K 2^{k-1} = 2^K - 1$ (geometric series). $\blacksquare$
+(1) By Theorem 3.11, $\mathrm{shell}(x) \le K \iff x < 2^K$ (for $x \ge 1$): the upper bound $\mathrm{shell}(x) \le K$ implies $x < 2^{\mathrm{shell}(x)} \le 2^K$; conversely $x < 2^K$ implies $\mathrm{shell}(x) \le K$ since Theorem 3.14 applied to $x \le 2^K - 1$ gives $\mathrm{shell}(x) \le \mathrm{shell}(2^K - 1) = K$ (Lemma 3.7). (2) Immediate from (1). (3) Sum over $k$: $\lvert\mathcal{T}_K\rvert = \sum_{k=1}^K \lvert S_k\rvert = \sum_{k=1}^K 2^{k-1} = 2^K - 1$ (geometric series). $\blacksquare$
 
 **Remark 4.6.**
-The cardinality identity $|\mathcal{T}_K| = 2^K - 1$ is exact — no lower-order correction. This is the *fully-populated* sub-tower: all $2^K - 1$ positive integers below $2^K$ are counted. The fact that this equals $2^K - 1$ (rather than $2^K$) reflects that $0$ is excluded.
+The cardinality identity $\lvert\mathcal{T}_K\rvert = 2^K - 1$ is exact — no lower-order correction. This is the *fully-populated* sub-tower: all $2^K - 1$ positive integers below $2^K$ are counted. The fact that this equals $2^K - 1$ (rather than $2^K$) reflects that $0$ is excluded.
 
 **Corollary 4.7 (Size of the Boundary Shell).**
-The top shell $S_K$ inside $\mathcal{T}_K$ has size $2^{K-1}$, i.e., exactly half the total sub-tower capacity $|\mathcal{T}_K| = 2^K - 1$. More precisely:
-$$|\mathcal{T}_K| - |\mathcal{T}_{K-1}| = (2^K - 1) - (2^{K-1} - 1) = 2^{K-1}.$$
+The top shell $S_K$ inside $\mathcal{T}_K$ has size $2^{K-1}$, i.e., exactly half the total sub-tower capacity $\lvert\mathcal{T}_K\rvert = 2^K - 1$. More precisely:
+$$\lvert\mathcal{T}_K\rvert - \lvert\mathcal{T}_{K-1}\rvert = (2^K - 1) - (2^{K-1} - 1) = 2^{K-1}.$$
 
 *Proof.*
 Direct from the cardinality formula. $\blacksquare$
@@ -294,14 +294,14 @@ By Definition 4.8, $x < 2^k$. Since $k \le K$, monotonicity of exponentiation gi
 
 **Theorem 4.11 (Folded Frame Cardinality).**
 For every $K \ge 1$:
-$$|\mathcal{F}_K| = \sum_{k=1}^{K} (2^k - 1) = 2^{K+1} - K - 2.$$
+$$\lvert\mathcal{F}_K\rvert = \sum_{k=1}^{K} (2^k - 1) = 2^{K+1} - K - 2.$$
 
 *Proof.*
 For each fixed $k \in \{1, \ldots, K\}$, the number of $x \in \mathbb{N}^+$ satisfying $x < 2^k$ is $2^k - 1$ (since $x \in \{1, \ldots, 2^k - 1\}$). Summing:
-$$|\mathcal{F}_K| = \sum_{k=1}^{K} (2^k - 1) = \left(\sum_{k=1}^{K} 2^k\right) - K = (2^{K+1} - 2) - K = 2^{K+1} - K - 2. \quad \blacksquare$$
+$$\lvert\mathcal{F}_K\rvert = \sum_{k=1}^{K} (2^k - 1) = \left(\sum_{k=1}^{K} 2^k\right) - K = (2^{K+1} - 2) - K = 2^{K+1} - K - 2. \quad \blacksquare$$
 
 **Remark 4.12 (Comparison with Sub-Tower Capacity).**
-The folded frame has cardinality $2^{K+1} - K - 2 \approx 2 \cdot |\mathcal{T}_K|$ (for large $K$). The factor-of-two difference reflects that each value $x < 2^K$ can appear at *multiple* $k$-values satisfying $k \in [\mathrm{shell}(x), K]$ — specifically at $K - \mathrm{shell}(x) + 1$ different $k$-positions. The $K$ subtraction in the closed form accounts for the triangular region where small $x$ appears at many $k$'s.
+The folded frame has cardinality $2^{K+1} - K - 2 \approx 2 \cdot \lvert\mathcal{T}_K\rvert$ (for large $K$). The factor-of-two difference reflects that each value $x < 2^K$ can appear at *multiple* $k$-values satisfying $k \in [\mathrm{shell}(x), K]$ — specifically at $K - \mathrm{shell}(x) + 1$ different $k$-positions. The $K$ subtraction in the closed form accounts for the triangular region where small $x$ appears at many $k$'s.
 
 ### 4.4 Filtration Structure
 
@@ -309,7 +309,7 @@ The folded frame has cardinality $2^{K+1} - K - 2 \approx 2 \cdot |\mathcal{T}_K
 The family $\{\mathcal{F}_K\}_{K \ge 1}$ forms a **strict increasing filtration**:
 $$\mathcal{F}_1 \subsetneq \mathcal{F}_2 \subsetneq \cdots \subsetneq \mathcal{F}_K \subsetneq \mathcal{F}_{K+1} \subsetneq \cdots$$
 with strict cardinality increase at every step:
-$$|\mathcal{F}_{K+1}| - |\mathcal{F}_K| = \bigl(2^{K+2} - (K+1) - 2\bigr) - \bigl(2^{K+1} - K - 2\bigr) = 2^{K+1} - 1.$$
+$$\lvert\mathcal{F}_{K+1}\rvert - \lvert\mathcal{F}_K\rvert = \bigl(2^{K+2} - (K+1) - 2\bigr) - \bigl(2^{K+1} - K - 2\bigr) = 2^{K+1} - 1.$$
 
 *Proof.*
 Inclusion $\mathcal{F}_K \subseteq \mathcal{F}_{K+1}$: if $(x, k) \in \mathcal{F}_K$ then $k \le K \le K + 1$ and $x < 2^k$, so $(x, k) \in \mathcal{F}_{K+1}$. Strictness: $(2^K, K+1) \in \mathcal{F}_{K+1} \setminus \mathcal{F}_K$ (as $2^K < 2^{K+1}$ and $K + 1 \le K + 1$, while $K+1 > K$ fails membership in $\mathcal{F}_K$). Cardinality difference computed directly. $\blacksquare$
@@ -318,7 +318,7 @@ Inclusion $\mathcal{F}_K \subseteq \mathcal{F}_{K+1}$: if $(x, k) \in \mathcal{F
 *Let $f : \mathcal{F}_K \to \mathcal{F}_K$ be any map that preserves the frame ceiling $K$ (i.e., $f(s)$ remains in $\mathcal{F}_K$ for all $s \in \mathcal{F}_K$). Then every forward orbit $s_0, s_1, \ldots$ defined by $s_{t+1} = f(s_t)$ eventually enters a periodic cycle.*
 
 *Proof.*
-Since $|\mathcal{F}_K| = 2^{K+1} - K - 2 < \infty$, the sequence $s_0, s_1, \ldots, s_{2^{K+1} - K - 1}$ of $2^{K+1} - K - 1$ states must contain a repetition (Pigeonhole Principle). Let $s_i = s_j$ for some $i < j$; then the segment $s_i, s_{i+1}, \ldots, s_{j-1}$ is a periodic orbit of period $j - i$. $\blacksquare$
+Since $\lvert\mathcal{F}_K\rvert = 2^{K+1} - K - 2 < \infty$, the sequence $s_0, s_1, \ldots, s_{2^{K+1} - K - 1}$ of $2^{K+1} - K - 1$ states must contain a repetition (Pigeonhole Principle). Let $s_i = s_j$ for some $i < j$; then the segment $s_i, s_{i+1}, \ldots, s_{j-1}$ is a periodic orbit of period $j - i$. $\blacksquare$
 
 **Remark 4.15 (Structural Significance).**
 Corollary 4.14 is the source of the "finite confinement ⇒ periodic" heuristic in the Collatz analysis. *If* we can show every forward orbit stays inside some fixed finite frame $\mathcal{F}_{K^*}$, then periodic behavior follows by Pigeonhole alone. Paper 04 proves this conditioning theorem — showing that the *accelerated Syracuse operator* $T$ (Paper 02) does keep orbits inside a finite frame $\mathcal{F}_{K^*}$ bounded by the entry ceiling and the folded metric compression (Theorem 5.8). The cycle-exclusion of Paper 04 then finishes the convergence proof by ruling out every cycle except the trivial one.
@@ -481,7 +481,7 @@ Zero-Regiment Calculus is not a re-derivation of existing results. It is a *subs
 
 2. **Metric folding as a systematic normalization.** The folded shell metric is not a re-derivation of an existing metric (like $p$-adic or ultrametric). It is a *new* metric specifically tailored to bounded-scale integer dynamics, with the two properties (scale-normalization + shell-index component) that classical metrics lack.
 
-3. **Sub-tower cardinality as an exact combinatorial invariant.** The identity $|\mathcal{T}_K| = 2^K - 1$ is elementary but important: it pins the *exact* state-space size at ceiling $K$, enabling the Pigeonhole-based arguments of §4.14.
+3. **Sub-tower cardinality as an exact combinatorial invariant.** The identity $\lvert\mathcal{T}_K\rvert = 2^K - 1$ is elementary but important: it pins the *exact* state-space size at ceiling $K$, enabling the Pigeonhole-based arguments of §4.14.
 
 4. **Machine-verified foundational substrate.** Every theorem in §§3–5 is formalized in `collatz/ZeroRegimentCollatz.lean` against `leanprover/lean4:v4.14.0` core with zero Mathlib dependencies and audit `[propext, Quot.sound]`. This is unusual for number-theoretic work — most published material is prose-only. Having the base substrate machine-verified means the downstream papers (02, 03, 04) can lean on it as a trusted foundation.
 
@@ -520,7 +520,7 @@ Every definition and theorem in §§3–4 is formalized without external librari
 
 ## 8. Transition to Paper 02
 
-Having established the static geometry of the graded binary-shell hierarchy $\mathcal{F}_K$, the sub-tower capacity bounds $|\mathcal{T}_K| = 2^K - 1$, and the folded metric $d_{\mathcal{F}}$ with linear diameter and compression ratio, the next paper turns to *dynamics*.
+Having established the static geometry of the graded binary-shell hierarchy $\mathcal{F}_K$, the sub-tower capacity bounds $\lvert\mathcal{T}_K\rvert = 2^K - 1$, and the folded metric $d_{\mathcal{F}}$ with linear diameter and compression ratio, the next paper turns to *dynamics*.
 
 **Paper 02 — `collatz/02_SYRACUSE_ASYMMETRY_2ADIC.md`** introduces the accelerated Syracuse operator
 $$T(x) := \frac{3x + 1}{2^{v_2(3x + 1)}}$$
@@ -558,8 +558,8 @@ Together with the folded metric compression of Paper 01 (Theorem 5.8), these res
 | 3.14 | $\mathrm{shell}$ is monotone increasing |
 | 3.17 | $\mathrm{shell}(2n) = \mathrm{shell}(n) + 1$ |
 | 3.18 | $\mathrm{shell}(2^m n) = \mathrm{shell}(n) + m$ |
-| 4.5 | $|\mathcal{T}_K| = 2^K - 1$; every $x \in \mathcal{T}_K$ satisfies $x < 2^K$ |
-| 4.11 | $|\mathcal{F}_K| = 2^{K+1} - K - 2$ |
+| 4.5 | $\lvert\mathcal{T}_K\rvert = 2^K - 1$; every $x \in \mathcal{T}_K$ satisfies $x < 2^K$ |
+| 4.11 | $\lvert\mathcal{F}_K\rvert = 2^{K+1} - K - 2$ |
 | 4.13 | $\{\mathcal{F}_K\}$ is a strictly increasing filtration |
 | 4.14 | Any ceiling-preserving map $f : \mathcal{F}_K \to \mathcal{F}_K$ has eventually periodic orbits (Pigeonhole) |
 | 5.2 | $(\mathcal{F}_K, d_{\mathcal{F}})$ is a metric space |
