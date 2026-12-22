@@ -29,7 +29,7 @@ jobs:
 
       - name: Install elan
         run: |
-          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+          curl -sSfL https://githubusercontent.com \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
 
@@ -86,27 +86,38 @@ jobs:
       - name: Fail on `sorry` or non-standard axioms
         if: always()
         run: |
-          echo "=== Lean output ==="
-          cat lean_output.txt
-          echo "=== End Lean output ==="
+          python3 - << 'EOF'
+          import re, sys
 
-          if grep -nE '\bsorry\b' lean_output.txt; then
-            echo "::error::'sorry' detected in Lean output"
-            exit 1
-          fi
+          with open("lean_output.txt", "r", encoding="utf-8") as f:
+              text = f.read()
 
-          if grep -q "depends on axioms" lean_output.txt; then
-            echo "=== Axiom audit ==="
-            grep "depends on axioms" lean_output.txt
-            BAD=$(grep "depends on axioms" lean_output.txt \
-                  | grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]" \
-                  || true)
-            if [ -n "$BAD" ]; then
-              echo "::error::Non-standard axioms detected:"
-              echo "$BAD"
-              exit 1
-            fi
-          fi
+          if re.search(r"\bsorry(Ax)?\b", text):
+              print("::error::'sorry' detected in Lean output")
+              sys.exit(1)
+
+          # Collapse Lean's wrapped axiom lists onto a single line per theorem.
+          # Lean wraps after commas and sometimes before `]` when the list is long.
+          normalized = re.sub(r",\n\s+", ", ", text)
+          normalized = re.sub(r"\n\s+\]", "]", normalized)
+
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          bad = []
+
+          for line in normalized.splitlines():
+              m = re.search(r"depends on axioms: \[([^\]]*)\]", line)
+              if m:
+                  print(line)
+                  axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+                  if not axioms.issubset(allowed):
+                      bad.append(line)
+
+          if bad:
+              print("::error::Non-standard axioms detected:")
+              for b in bad:
+                  print(b)
+              sys.exit(1)
+          EOF
 
       - name: Upload verification log
         if: always()
