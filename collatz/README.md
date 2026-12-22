@@ -1,7 +1,7 @@
 # `collatz/` — The Collatz Proof Stack
 
-**Author:** James Dean (JackyReaps)  
-**Repository:** `JackyReaps/zero-regiment-calculus`  
+**Author:** James Dean (JackyReaps)
+**Repository:** `JackyReaps/zero-regiment-calculus`
 **Verification Standard:** Pure Lean 4 (`v4.14.0`), zero Mathlib, zero `sorry`, axioms `[propext, Classical.choice, Quot.sound]`
 
 ## Overview
