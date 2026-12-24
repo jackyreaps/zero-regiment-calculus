@@ -1,14 +1,14 @@
-/-
+/-!
   collatz/CollatzStatement.lean
-  Pure-Nat Collatz interface: classicalCollatz, streak exit, odd-descent adapter
-  Lean 4 (v4.14.0), Init-only
+  Pure `Nat` Streak-Exit Closure & Legacy Peano Compatibility Layer
+  Zero-Dependency Lean 4 (v4.14.0), Init-only
   Author: James Dean (JackyReaps)
 -/
 
 namespace CollatzStatement
 
 def iterate (f : Nat → Nat) : Nat → Nat → Nat
-  | 0, n => n
+  | 0,     n => n
   | k + 1, n => iterate f k (f n)
 
 @[simp] theorem iterate_zero (f : Nat → Nat) (n : Nat) :
@@ -29,73 +29,75 @@ def classicalCollatz (n : Nat) : Nat :=
 def StandardCollatzStatement : Prop :=
   ∀ n : Nat, 1 ≤ n → ∃ k : Nat, iterate classicalCollatz k n = 1
 
-/-- Ascending step on odd integers: n ↦ (3n+1)/2 when that is odd-path relevant. -/
 def ascendStep (n : Nat) : Nat :=
   (3 * n + 1) / 2
 
-theorem three_pow_odd (m : Nat) : (3 ^ m) % 2 = 1 := by
-  induction m with
-  | zero => decide
-  | succ m ih =>
-    rw [Nat.pow_succ, Nat.mul_mod, ih]
-    decide
-
-theorem odd_as_two_mul_add_one {q : Nat} (hq : q % 2 = 1) :
-    q = 2 * (q / 2) + 1 := by
-  omega
-
 theorem three_mod4_step_succ_eq (n : Nat) (hodd : n % 2 = 1) :
     ascendStep n + 1 = 3 * ((n + 1) / 2) := by
-  unfold ascendStep
-  omega
+  unfold ascendStep; omega
+
+private theorem two_pow_succ (m : Nat) : 2 ^ (m + 1) = 2 * 2 ^ m := by
+  rw [Nat.pow_succ, Nat.mul_comm]
 
 theorem three_mod4_streak_formula (m n : Nat) (hdiv : 2 ^ m ∣ (n + 1)) :
     iterate ascendStep m n + 1 = 3 ^ m * ((n + 1) / 2 ^ m) := by
   induction m generalizing n with
-  | zero =>
-    simp [iterate_zero, Nat.pow_zero, Nat.div_one]
+  | zero => simp [iterate_zero]
   | succ m ih =>
-    have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [Nat.pow_succ, Nat.mul_comm]
-    have hdiv' : 2 ^ m ∣ (n + 1) / 2 := by
-      obtain ⟨t, ht⟩ := hdiv
-      refine ⟨t, ?_⟩
-      have : n + 1 = 2 ^ (m + 1) * t := ht
-      have h2 : n + 1 = 2 * (2 ^ m * t) := by rw [this, hpow, Nat.mul_assoc]
-      have heven : (n + 1) % 2 = 0 := by omega
-      calc (n + 1) / 2
-          = (2 * (2 ^ m * t)) / 2 := by rw [h2]
-        _ = 2 ^ m * t := by omega
-    have hodd_n : n % 2 = 1 := by
-      obtain ⟨t, ht⟩ := hdiv
-      have : n + 1 = 2 ^ (m + 1) * t := ht
-      omega
-    rw [iterate_succ, three_mod4_step_succ_eq n hodd_n]
-    have ih' := ih (ascendStep n) (by
-      -- 2^m ∣ ascendStep n + 1
-      have h1 : ascendStep n + 1 = 3 * ((n + 1) / 2) := three_mod4_step_succ_eq n hodd_n
-      obtain ⟨t, ht⟩ := hdiv'
-      refine ⟨3 * t, ?_⟩
-      rw [h1, ht, Nat.mul_assoc])
-    -- clean algebra to target
-    have hhalf : (n + 1) / 2 ^ (m + 1) = ((n + 1) / 2) / 2 ^ m := by
-      obtain ⟨t, ht⟩ := hdiv
-      have h2 : n + 1 = 2 * (2 ^ m * t) := by rw [ht, Nat.pow_succ, Nat.mul_comm, Nat.mul_assoc]
-      omega
-    omega
+    rw [iterate_succ]
+    have h2 : 2 ∣ (n + 1) :=
+      Nat.dvd_trans ⟨2 ^ m, by rw [two_pow_succ]⟩ hdiv
+    have hodd : n % 2 = 1 := by omega
+    have hstep := three_mod4_step_succ_eq n hodd
+    obtain ⟨q, hq⟩ := hdiv
+    have hq' : n + 1 = 2 * (2 ^ m * q) := by
+      rw [hq, two_pow_succ]; simp [Nat.mul_assoc]
+    have hhalf : (n + 1) / 2 = 2 ^ m * q := by
+      rw [hq']; exact Nat.mul_div_cancel_left _ (by decide : 0 < 2)
+    have hdiv' : 2 ^ m ∣ (ascendStep n + 1) := by
+      rw [hstep, hhalf]
+      refine ⟨3 * q, ?_⟩
+      simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    have ih' := ih (ascendStep n) hdiv'
+    have hnum : (ascendStep n + 1) / 2 ^ m = 3 * q := by
+      rw [hstep, hhalf]
+      have hre : 3 * (2 ^ m * q) = 2 ^ m * (3 * q) := by
+        simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+      rw [hre]; exact Nat.mul_div_cancel_left _ (Nat.pow_pos (by decide : 0 < 2))
+    have hq2 : (n + 1) / 2 ^ (m + 1) = q := by
+      rw [hq]; exact Nat.mul_div_cancel_left _ (Nat.pow_pos (by decide : 0 < 2))
+    have hassoc : 3 ^ m * (3 * q) = 3 ^ (m + 1) * q := by
+      have h1 : 3 ^ m * (3 * q) = (3 ^ m * 3) * q := by
+        simp [Nat.mul_assoc]
+      have h2 : 3 ^ m * 3 = 3 ^ (m + 1) := by rw [Nat.pow_succ]
+      rw [h1, h2]
+    rw [ih', hnum, hassoc, hq2]
+
+theorem three_pow_odd (m : Nat) : (3 ^ m) % 2 = 1 := by
+  induction m with
+  | zero => decide
+  | succ m ih => rw [Nat.pow_succ]; omega
+
+theorem odd_as_two_mul_add_one {x : Nat} (h : x % 2 = 1) :
+    x = 2 * (x / 2) + 1 := by
+  have hda : 2 * (x / 2) + x % 2 = x := Nat.div_add_mod x 2
+  rw [h] at hda
+  exact hda.symm
 
 theorem three_mod4_streak_exits_to_one_mod4
     (m n q : Nat) (hq_odd : q % 2 = 1) (hn1 : n + 1 = 2 ^ (m + 1) * q) :
     (iterate ascendStep m n) % 4 = 1 := by
   have hdiv : 2 ^ m ∣ (n + 1) := by
     refine ⟨2 * q, ?_⟩
-    rw [hn1, Nat.pow_succ, Nat.mul_comm (2 ^ m), Nat.mul_assoc]
+    rw [hn1, two_pow_succ]
+    simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
   have hform := three_mod4_streak_formula m n hdiv
   have hdiv_eq : (n + 1) / 2 ^ m = 2 * q := by
-    rw [hn1]
-    have : 2 ^ (m + 1) * q / 2 ^ m = 2 * q := by
-      rw [Nat.pow_succ, Nat.mul_comm (2 ^ m), Nat.mul_assoc]
-      omega
-    exact this
+    have : 2 ^ (m + 1) * q = 2 ^ m * (2 * q) := by
+      rw [two_pow_succ]
+      simp [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
+    rw [hn1, this]
+    exact Nat.mul_div_cancel_left _ (Nat.pow_pos (by decide : 0 < 2))
   have hform' : iterate ascendStep m n + 1 = 3 ^ m * (2 * q) := by
     rw [hform, hdiv_eq]
   have hrewrite : iterate ascendStep m n + 1 = 2 * (3 ^ m * q) := by
