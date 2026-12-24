@@ -74,6 +74,7 @@ jobs:
               "collatz/ZeroRegimentEnforcedBridge.lean:collatz/ZeroRegimentEnforcedBridge.olean" \
               "collatz/ZeroRegimentZRSpaceBridge.lean:collatz/ZeroRegimentZRSpaceBridge.olean" \
               "collatz/CollatzStatement.lean:collatz/CollatzStatement.olean" \
+              "collatz/ZeroRegimentLift.lean:collatz/ZeroRegimentLift.olean" \
               "ZRCClosure.lean:ZRCClosure.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
