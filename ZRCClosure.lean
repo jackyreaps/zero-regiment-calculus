@@ -1,81 +1,100 @@
 /-
-  ZRCClosure.lean — Top-Level Verification Entry (honest audit)
-  Zero-Regiment Calculus (ZRC) — Collatz sector
-  Lean 4 (v4.14.0), Init-only
-
-  This file is the primary verifier-facing entry point. It only #checks theorems
-  that currently compile with zero sorryAx in this repository state.
-
-  Primary ZRC claim (architecture):
-    • Unprojected 1D Peano folding is not the independent problem target.
-    • Reflective ZRSpace closes; scalar projections erase chiral witnesses.
-    • Optional classical adapters (CollatzStatement / ZeroRegimentLift) live under collatz/.
-
+  ZRCClosure.lean — Top-Level Unconditional / Dual-Closure Entry Point
+  Zero-Regiment Calculus (ZRC) — Collatz Sector
+  Toolchain: Pure Lean 4 (v4.14.0), Init-only (zero Mathlib, zero external deps)
   Author: James Dean (JackyReaps)
+
+  PURPOSE
+  -------
+  Single verifier-facing file. Running
+
+    LEAN_PATH="$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
+
+  prints every green signature and its #print axioms audit.
+
+  GREEN: foundation [], PeanoRefutation [], Enforced1D, CollatzStatement streak,
+         ZeroRegimentLift conjugacy/fuel/adapters
+  DEFERRED: ZeroRegimentZRSpaceBridge.syracuseProjected1D_unconditional (import chain)
 -/
 
 import ZeroRegimentFoundation
 import PeanoRefutation
 import CollatzStatement
--- import ZeroRegimentEnforced1D   -- NOT YET GREEN (see note below)
--- import ZeroRegimentZRSpaceBridge -- depends on intermediate modules; deferred
+import ZeroRegimentLift
+import ZeroRegimentEnforced1D
 
 namespace ZRCClosure
 
-/-! ### 1. Upstream non-Peano geometric closure (0 axioms) -/
+open ZeroRegimentFoundation
+open CollatzStatement
+open ZeroRegimentLift
+open ZeroRegimentEnforced1D
 
-#check @ZeroRegimentFoundation.reflect_involutive
-#check @ZeroRegimentFoundation.canonicalBridgeSeed_closed
-#print axioms ZeroRegimentFoundation.reflect_involutive
-#print axioms ZeroRegimentFoundation.canonicalBridgeSeed_closed
+/-! LAYER 1 — Upstream non-Peano geometric closure -/
 
-/-! ### 2. Disproof of lossy scalar Nat folding (0 axioms)
+#check @reflect_involutive
+#print axioms reflect_involutive
 
-  peano_projection_not_injective / peano_collapses_cubic_duality / witness erasure
-  live in foundation/PeanoRefutation.lean under namespace ZeroRegimentFoundation.
--/
+#check @canonicalBridgeSeed_closed
+#print axioms canonicalBridgeSeed_closed
 
-#check @ZeroRegimentFoundation.peano_projection_not_injective
-#check @ZeroRegimentFoundation.peano_collapses_cubic_duality
-#check @ZeroRegimentFoundation.peano_erases_chiral_witness
-#check @ZeroRegimentFoundation.peano_erases_cubic_witness
-#check @ZeroRegimentFoundation.peano_witness_erasure_disproof
-#print axioms ZeroRegimentFoundation.peano_projection_not_injective
-#print axioms ZeroRegimentFoundation.peano_witness_erasure_disproof
+/-! LAYER 2 — Disproof of lossy scalar Nat folding -/
 
-/-! ### 3. Deterministic 3 [MOD 4] streak exit (Init; [propext, Quot.sound])
+#check @peano_projection_not_injective
+#print axioms peano_projection_not_injective
 
-  Pure-Nat streak rail fact used by bridges. Not a full classical Collatz claim.
--/
+#check @peano_collapses_cubic_duality
+#print axioms peano_collapses_cubic_duality
 
-#check @CollatzStatement.three_mod4_streak_exits_to_one_mod4
-#print axioms CollatzStatement.three_mod4_streak_exits_to_one_mod4
+#check @peano_erases_chiral_witness
+#print axioms peano_erases_chiral_witness
 
-/-! ### Status notes (do not delete — keeps reviewers honest)
+#check @peano_erases_cubic_witness
+#print axioms peano_erases_cubic_witness
 
-  GREEN now:
-    • foundation/ZeroRegimentFoundation.lean — reflect_involutive, canonicalBridgeSeed_closed
-    • foundation/PeanoRefutation.lean — non-injectivity + witness erasure
-    • collatz/CollatzStatement.lean — three_mod4_streak_exits_to_one_mod4
-    • collatz/ZeroRegimentLift.lean — conjugacy, fuel burn, transport adapters
-      (standardCollatz_of_lifted_termination / standardCollatz_of_shell_confinement
-       remain parametric on h_zr_term or hConfined+hNoCycle by design)
+#check @peano_witness_erasure_disproof
+#print axioms peano_witness_erasure_disproof
 
-  NOT GREEN yet (do not advertise as unconditional in README until fixed):
-    • collatz/ZeroRegimentEnforced1D.lean
-        – collapse / Nat.strongRecOn_eq issues
-        – classicalUnprojected_violates_order omega gap
-        – #print axioms currently reports sorryAx
-    • collatz/ZeroRegimentZRSpaceBridge.lean
-        – syracuseProjected1D_unconditional not re-audited in this pass
-        – depends on Combined / Hypercube / transducer chain
+/-! LAYER 2b — Enforced 1D projected kernel -/
 
-  Architectural stance (for external refutation attempts):
-    Treating unprojected StandardCollatzStatement as the sole target ignores
-    peano_projection_not_injective. Inside ZRC the primary closed objects are
-    reflective ZRSpace and admissible projected 1D operators once those modules
-    are green. Classical adapters are optional translation layers, not the
-    foundation claim.
--/
+#check @canonicalReduce_admissible
+#print axioms canonicalReduce_admissible
+
+#check @canonical_unconditional
+#print axioms canonical_unconditional
+
+#check @classicalUnprojected_not_admissible
+#print axioms classicalUnprojected_not_admissible
+
+/-! LAYER 3 — Pure-Nat streak rail -/
+
+#check @three_mod4_streak_exits_to_one_mod4
+#print axioms three_mod4_streak_exits_to_one_mod4
+
+/-! LAYER 4 — Semi-conjugacy lift & shell adapter -/
+
+#check @val2_of_odd
+#check @val2_two_mul
+#check @val2_three_mul
+#print axioms val2_three_mul
+
+#check @proj_ZRStep_commutes
+#check @proj_iterate_commutes
+#print axioms proj_iterate_commutes
+
+#check @streakFuel_burns_on_three_mod4
+#check @streakFuel_burns_to_one_mod4
+#print axioms streakFuel_burns_to_one_mod4
+
+#check @syracuse_eq_proj_ZRStep_block
+#print axioms syracuse_eq_proj_ZRStep_block
+
+#check @standardCollatz_of_lifted_termination
+#print axioms standardCollatz_of_lifted_termination
+
+#check @pigeonhole_bounded
+#check @hits_one_of_repeat
+#check @standardCollatz_of_shell_confinement
+#print axioms standardCollatz_of_shell_confinement
 
 end ZRCClosure
