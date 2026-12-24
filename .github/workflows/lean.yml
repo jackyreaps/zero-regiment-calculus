@@ -72,7 +72,9 @@ jobs:
               "collatz/ZeroRegimentCombined.lean:collatz/ZeroRegimentCombined.olean" \
               "collatz/ZeroRegimentEnforced1D.lean:collatz/ZeroRegimentEnforced1D.olean" \
               "collatz/ZeroRegimentEnforcedBridge.lean:collatz/ZeroRegimentEnforcedBridge.olean" \
-              "collatz/ZeroRegimentZRSpaceBridge.lean:collatz/ZeroRegimentZRSpaceBridge.olean"; do
+              "collatz/ZeroRegimentZRSpaceBridge.lean:collatz/ZeroRegimentZRSpaceBridge.olean" \
+              "collatz/CollatzStatement.lean:collatz/CollatzStatement.olean" \
+              "ZRCClosure.lean:ZRCClosure.olean"; do
               file="${target%%:*}"
               olean="${target##*:}"
               echo "=== $file ==="
