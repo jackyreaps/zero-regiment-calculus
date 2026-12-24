@@ -110,8 +110,8 @@ theorem syracuseProjected1D_admissible : Admissible1D syracuseProjected1D where
 
 /-- Non-vacuous, parameter-free 1D `Nat`-kernel closure for `syracuseProjected1D`. -/
 theorem syracuseProjected1D_unconditional (n : Nat) (hn : Contained n) :
-    collapse syracuseProjected1D syracuseProjected1D_admissible n = 1 :=
-  enforced_unconditional_closure syracuseProjected1D syracuseProjected1D_admissible n hn
+    ∃ k : Nat, iterate syracuseProjected1D k n = 1 :=
+  admissible_reaches_one syracuseProjected1D syracuseProjected1D_admissible n hn
 
 #print axioms syracuseProjected1D_unconditional
 
