@@ -20,37 +20,35 @@ inductive CellFace where
   | fZPos | fZNeg
   deriving DecidableEq, Repr
 
-/-- 8 = 2³ Outward-Pointing Corner Rays -/
+/-- 8 = 2³ Corner Rays of the Cubic Cell -/
 inductive CornerRay where
   | c000 | c001 | c010 | c011
   | c100 | c101 | c110 | c111
   deriving DecidableEq, Repr
 
-/-- 45° Angular Correlation Hinge pairing triadic-parity and dyadic rails -/
+/-- Discrete 45° Angular Correlation Hinge -/
 inductive AngularHinge where
-  | faceNormal
   | hinge45
-  | cornerRail
   deriving DecidableEq, Repr
 
-/-- 5-fold pentagonal pin sector without `Nat` -/
+/-- 5-Fold Pentagonal Pin Sector -/
 inductive PinSector where
   | p0 | p1 | p2 | p3 | p4
   deriving DecidableEq, Repr
 
-/-- 3-fold ternary phase orientation without `Nat` -/
+/-- 3-Fold Ternary Phase -/
 inductive TernaryPhase where
   | t0 | t1 | t2
   deriving DecidableEq, Repr
 
-/-- Bilateral chirality orientation -/
+/-- Bilateral Chirality -/
 inductive Chirality where
   | left | right
   deriving DecidableEq, Repr
 
-/-! ### Section 2 – Zero-Free Higher-Dimensional Universe (`ZRSpace`) -/
+/-! ### Section 2 – Zero-Free Higher-Dimensional State Universe -/
 
-/-- Native higher-dimensional ZRC state space anchored at unit identity `unit` -/
+/-- Zero-free geometric state space anchored at unit identity `unit` -/
 inductive ZRSpace where
   | unit   : ZRSpace
   | cell   : CellFace → CornerRay → AngularHinge → ZRSpace → ZRSpace
