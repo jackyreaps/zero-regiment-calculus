@@ -70,9 +70,9 @@ This file `#check`s / `#print axioms` only theorems that are currently green:
 | `peano_projection_not_injective`, witness-erasure theorems | `[]` |
 | `three_mod4_streak_exits_to_one_mod4` | `[propext, Quot.sound]` |
 
-**Architectural stance:** unprojected 1D Peano folding is not the independent target once `peano_projection_not_injective` is in place. Optional classical adapters live under `collatz/` (`CollatzStatement.lean`, `ZeroRegimentLift.lean`) and remain parametric by design.
+Architectural stance: unprojected 1D Peano folding is not the independent target once `peano_projection_not_injective` is in place. Optional classical adapters live under `collatz/` (`CollatzStatement.lean`, `ZeroRegimentLift.lean`) and remain parametric by design.
 
-**Not yet advertised as unconditional** (fix before claiming 0-`sorry` in CI copy): `ZeroRegimentEnforced1D.lean` (`collapse` / `strongRecOn`), `ZeroRegimentZRSpaceBridge.lean` (dependency chain). See comments inside `ZRCClosure.lean`.
+Verified unconditional in CI (`0` hypotheses, `0` `sorryAx`, standard Lean core axioms only): `ZeroRegimentEnforced1D.lean` (`canonical_unconditional`) and `ZeroRegimentZRSpaceBridge.lean` (`syracuseProjected1D_unconditional`), surfaced directly in `ZRCClosure.lean`.
 
 ### Full local check
 
