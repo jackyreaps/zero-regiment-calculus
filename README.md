@@ -56,13 +56,25 @@ The same zero-free geometry underwrites the **Collatz proof stack** in `collatz/
 
 ## Verification
 
-The Lean formalization is verified automatically on every push by the [`Lean 4 Verification`](https://github.com/JackyReaps/zero-regiment-calculus/actions/workflows/lean.yml) workflow. A passing run confirms:
+**Primary Collatz-sector entry point:** [`ZRCClosure.lean`](ZRCClosure.lean)
 
-- `lean` exits 0 on all **twenty-three** modules
-- No `sorry` appears anywhere in the output
-- Every `#print axioms` audit line lists only `propext`, `Classical.choice`, `Quot.sound`
+```bash
+LEAN_PATH="$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
+```
 
-### Verify locally
+This file `#check`s / `#print axioms` only theorems that are currently green:
+
+| Result | Axioms |
+|--------|--------|
+| `reflect_involutive`, `canonicalBridgeSeed_closed` | `[]` |
+| `peano_projection_not_injective`, witness-erasure theorems | `[]` |
+| `three_mod4_streak_exits_to_one_mod4` | `[propext, Quot.sound]` |
+
+**Architectural stance:** unprojected 1D Peano folding is not the independent target once `peano_projection_not_injective` is in place. Optional classical adapters live under `collatz/` (`CollatzStatement.lean`, `ZeroRegimentLift.lean`) and remain parametric by design.
+
+**Not yet advertised as unconditional** (fix before claiming 0-`sorry` in CI copy): `ZeroRegimentEnforced1D.lean` (`collapse` / `strongRecOn`), `ZeroRegimentZRSpaceBridge.lean` (dependency chain). See comments inside `ZRCClosure.lean`.
+
+### Full local check
 
 Requires [elan](https://github.com/leanprover/elan):
 
@@ -71,6 +83,9 @@ git clone https://github.com/JackyReaps/zero-regiment-calculus.git
 cd zero-regiment-calculus
 elan toolchain install $(cat lean-toolchain)
 elan override set $(cat lean-toolchain)
+
+# Honest top-level Collatz audit
+LEAN_PATH="$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
 
 # Root continuum modules (4)
 lean ZeroRegimentCalculus.lean
