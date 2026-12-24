@@ -8,13 +8,12 @@
   -------
   Single verifier-facing file. Running
 
-    LEAN_PATH="$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
+    LEAN_PATH="$(pwd):$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
 
   prints every green signature and its #print axioms audit.
 
-  GREEN: foundation [], PeanoRefutation [], Enforced1D, CollatzStatement streak,
-         ZeroRegimentLift conjugacy/fuel/adapters
-  DEFERRED: ZeroRegimentZRSpaceBridge.syracuseProjected1D_unconditional (import chain)
+  GREEN: foundation, PeanoRefutation, Enforced1D, ZRSpaceBridge,
+         CollatzStatement streak, ZeroRegimentLift conjugacy/fuel/adapters
 -/
 
 import ZeroRegimentFoundation
@@ -22,6 +21,7 @@ import PeanoRefutation
 import CollatzStatement
 import ZeroRegimentLift
 import ZeroRegimentEnforced1D
+import ZeroRegimentZRSpaceBridge
 
 namespace ZRCClosure
 
@@ -29,6 +29,7 @@ open ZeroRegimentFoundation
 open CollatzStatement
 open ZeroRegimentLift
 open ZeroRegimentEnforced1D
+open ZeroRegimentZRSpaceBridge
 
 /-! LAYER 1 — Upstream non-Peano geometric closure -/
 
@@ -55,7 +56,7 @@ open ZeroRegimentEnforced1D
 #check @peano_witness_erasure_disproof
 #print axioms peano_witness_erasure_disproof
 
-/-! LAYER 2b — Enforced 1D projected kernel -/
+/-! LAYER 2b — Enforced 1D projected kernel & ZRSpace orientation bridge -/
 
 #check @canonicalReduce_admissible
 #print axioms canonicalReduce_admissible
@@ -65,6 +66,12 @@ open ZeroRegimentEnforced1D
 
 #check @classicalUnprojected_not_admissible
 #print axioms classicalUnprojected_not_admissible
+
+#check @syracuseProjected1D_unconditional
+#print axioms syracuseProjected1D_unconditional
+
+#check @ascending_rail_exact_gap
+#check @syracuseProjected1D_5mod8_width_drop
 
 /-! LAYER 3 — Pure-Nat streak rail -/
 
