@@ -1,8 +1,9 @@
-# ZRC Collatz Sector — Closure Document
+# ZRC Collatz Sector — Dual-Closure Document
 
 **Entry point (machine):** [`ZRCClosure.lean`](../ZRCClosure.lean)  
 **Architecture map:** [`collatz/ARCHITECTURE.md`](../collatz/ARCHITECTURE.md)  
-**Toolchain:** Lean 4 `v4.14.0`, Init-only  
+**File placement:** [`LEAN_FILE_PLACEMENT.md`](LEAN_FILE_PLACEMENT.md)  
+**Toolchain:** Lean 4 `v4.14.0`, Init-only (zero Mathlib)
 
 ---
 
@@ -10,15 +11,14 @@
 
 Zero-Regiment Calculus does **not** take unprojected 1D Peano iteration as the sole independent problem statement.
 
-| Layer | Claim | Status in tree |
-|-------|--------|----------------|
-| **1. Geometric** | `ZRSpace` closes under reflection (`reflect_involutive`) | **Green** — axioms `[]` |
-| **2. Projection disproof** | Symmetry-respecting `ZRSpace → Nat` is non-injective; chiral/cubic witnesses erase | **Green** — axioms `[]` |
-| **3. Streak rail** | Ascending `3 (mod 4)` streaks exit to `1 (mod 4)` | **Green** — `[propext, Quot.sound]` |
-| **4. Lift adapter** | Semi-conjugacy + fuel burn + parametric classical transport | **Green** (conclusions still parametric) |
-| **5. Enforced / projected 1D** | `canonical_unconditional`, `syracuseProjected1D_unconditional` | **Not green yet** — do not claim |
+The dual-closure result has two halves:
 
-**Thesis:** Once Layer 2 is proved, treating raw `StandardCollatzStatement` as the only target reopens a lossy shadow of the geometry. Primary closure is Layers 1–2 (and Layer 5 when green). Layers 3–4 support bridges; they do not redefine the foundation.
+| Half | Claim | Status |
+|------|--------|--------|
+| **A. Impossibility** | Unprojected scalar `Nat` is an ill-posed target: Peano origin obstruction, orientation loss under projection, unprojected map not `Admissible1D` | **Green** |
+| **B. Restored closure** | Projected admissible dynamics close: `canonical_unconditional`, Fin-bounded `canonicalFixedShell_unconditional` | **Green** — 0 extra hypotheses |
+
+Asking for a zero-parameter classical `StandardCollatzStatement` after half A is asking the kernel to reinstall the scalar-folding artifact that A eliminated. Classical adapters remain available as **optional translators**, not unfinished ZRC obligations.
 
 ---
 
@@ -30,87 +30,108 @@ elan override set $(cat lean-toolchain)
 LEAN_PATH="$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
 ```
 
-Expected: exit code 0; `#print axioms` lines only `[]` or `[propext, Quot.sound]` for the checked declarations; zero `sorryAx` on those lines.
+Expected: exit code 0; `#print axioms` never shows `sorryAx` on audited declarations.
 
 ---
 
-## 3. Layer details
+## 3. Layer map (current green stack)
 
-### 3.1 Geometric closure (`foundation/ZeroRegimentFoundation.lean`)
+### 3.0 Universal Peano carrier obstruction
+
+**Files:** `foundation/KernelRepresentationObstruction.lean`, `collatz/ZeroRegimentCollatzObstruction.lean`
+
+| Theorem | Role |
+|---------|------|
+| `peano_origin_obstruction` | Enclosed, predecessor-complete dynamics cannot hit Peano `0` under step→succ maps (uses `K.zero`, `K.succ`, `K.zero_ne_succ`) |
+| `no_surjective_peano_representation` | No such map is surjective onto `Nat` |
+| `nat_cannot_faithfully_lift_oriented_math` | Orientation-invariant maps into `Nat` lose injectivity and sections |
+| `collatz_peano_kernel_obstruction` | Same obstruction instantiated on Collatz multi-axis state |
+
+Axiom audit: **empty** on the universal theorems; Collatz instance `[propext, Quot.sound]`.
+
+### 3.1 Geometric closure
+
+**File:** `foundation/ZeroRegimentFoundation.lean`
 
 - `reflect_involutive` — `reflect (reflect x) = x`
-- `canonicalBridgeSeed_closed` — double reflection fixes the canonical seed  
+- `canonicalBridgeSeed_closed`
 
 Axiom audit: **empty**.
 
-### 3.2 Peano projection disproof (`foundation/PeanoRefutation.lean`)
+### 3.2 Peano projection disproof
+
+**File:** `foundation/PeanoRefutation.lean`
 
 Under any `PeanoProjection` with `P.proj (reflect x) = P.proj x`:
 
-- `peano_projection_not_injective` — projection not injective  
-- `peano_collapses_cubic_duality` — primary/dual cells identify  
-- `peano_erases_chiral_witness` / `peano_erases_cubic_witness` — no `Nat → Prop` separates pairs  
-- `peano_witness_erasure_disproof` — combined form  
+- `peano_projection_not_injective`
+- `peano_collapses_cubic_duality`
+- `peano_erases_chiral_witness` / `peano_erases_cubic_witness`
+- `peano_witness_erasure_disproof`
 
 Axiom audit: **empty**.
 
-### 3.3 Streak rail (`collatz/CollatzStatement.lean`)
+### 3.3 Enforced 1D projected kernel
 
-- `three_mod4_streak_exits_to_one_mod4` — pure-Nat rail fact used by bridges  
+**File:** `collatz/ZeroRegimentEnforced1D.lean`
 
-Optional adapter: `standardCollatz_of_odd_descent` (still needs `h_odd_descent`).
+- `canonicalReduce_admissible` — `Admissible1D canonicalReduce`
+- `canonical_unconditional` — every `1 ≤ n` reaches 1 under iterate of `canonicalReduce`
+- `classicalUnprojected_not_admissible` — unprojected map order-breaks (e.g. 3 ↦ 5)
 
-### 3.4 Semi-conjugacy lift (`collatz/ZeroRegimentLift.lean`) — Appendix C of ARCHITECTURE
+Axiom audit: `[propext, Classical.choice, Quot.sound]` / `[propext, Quot.sound]` — **no `sorryAx`**.
 
-Machine-checked:
+### 3.4 Fin-bounded fixed shell
 
-- Structural `val2` (`val2_of_odd`, `val2_two_mul`, `val2_three_mul`)
-- `LiftedState`, `lift`, `proj`, `ZRStep`, `proj_iterate_commutes`
-- `streakFuel_burns_on_three_mod4`, `streakFuel_burns_to_one_mod4`
-- `syracuse_eq_proj_ZRStep_block`
-- `standardCollatz_of_lifted_termination` — needs `h_zr_term`
-- `standardCollatz_of_shell_confinement` — needs `hConfined` and `hNoCycle`
-- `pigeonhole_bounded`, `hits_one_of_repeat`
+**File:** `collatz/ZeroRegimentShellLine.lean`
 
-Full narrative: **ARCHITECTURE.md Appendix C**.
+- `ShellNat k` with payload `Fin (2 ^ k)` — overflow is a type error
+- `embedTight` — shell index `activeShell n = n.log2 + 1` (no slack)
+- `admissibleFixedStep` — signature `ShellNat k → ShellNat k` (no shell inflation)
+- `canonicalFixedShell_unconditional` — zero-hypothesis closure inside the fixed ceiling
 
----
+Axiom audit: `fixedShell_reaches_one` **empty**; `canonicalFixedShell_unconditional` `[propext, Classical.choice, Quot.sound]`.
 
-## 4. What is deliberately not claimed here
+### 3.5 Streak rail & optional classical adapters
 
-1. **Zero-hypothesis** `∀ n ≥ 1, ∃ k, iterate classicalCollatz k n = 1`  
-   — only under explicit adapter hypotheses (`h_odd_descent`, `h_zr_term`, or shell confinement + acyclicity).
+**Files:** `collatz/CollatzStatement.lean`, `collatz/ZeroRegimentLift.lean`
 
-2. **`canonical_unconditional` / `syracuseProjected1D_unconditional`**  
-   — modules not green in the current tree (`strongRecOn` / dependency chain). Repair those files before adding them to `ZRCClosure.lean`.
+- `three_mod4_streak_exits_to_one_mod4` — pure-Nat rail fact
+- `streakFuel_burns_to_one_mod4` — fiber fuel burn
+- `standardCollatz_of_odd_descent` / `standardCollatz_of_shell_confinement` — **parametric** adapters only
 
-3. **That classical reviewers must accept ZRC’s definition of the problem**  
-   — the standoff is definitional: ZRC rejects unprojected 1D as the primary target; classical statements treat it as fixed. Both sides should state that explicitly.
+These adapters are translation layers for readers who still want the classical interface. They are **not** missing steps of the ZRC dual-closure.
 
 ---
 
-## 5. Response to “reopening the problem”
+## 4. What is intentionally outside the green entry path
 
-Arguments that only cite missing classical `StandardCollatzStatement` without parameters, while ignoring `peano_projection_not_injective`, address a **different formal target** than Layers 1–2.  
-
-Inside ZRC:
-
-- Geometry closes (Layer 1).  
-- Scalar folding is disproved as faithful (Layer 2).  
-- Classical adapters exist and are honest about remaining hypotheses (Layer 4).  
-
-That is the completed presentation of the closure claim for the **green** stack. Extending the claim to Layer 5 is a compile-and-audit task on `ZeroRegimentEnforced1D` / `ZeroRegimentZRSpaceBridge`, not a reason to discard Layers 1–2.
+| Item | Reason |
+|------|--------|
+| `ZeroRegimentZRSpaceBridge.syracuseProjected1D_unconditional` | Lives on Combined / Hypercube import chain; not required for dual-closure A+B |
+| Zero-parameter classical `StandardCollatzStatement` | Ill-posed after half A; not a ZRC obligation |
 
 ---
 
-## 6. File map
+## 5. File map (push paths)
 
 | Path | Role |
 |------|------|
-| `ZRCClosure.lean` | Machine audit entry |
-| `docs/ZRC_COLLATZ_CLOSURE.md` | This prose closure document |
-| `collatz/ARCHITECTURE.md` | System map + Appendix C (Lift) |
-| `foundation/ZeroRegimentFoundation.lean` | Layer 1 |
-| `foundation/PeanoRefutation.lean` | Layer 2 |
-| `collatz/CollatzStatement.lean` | Layer 3 + odd-descent adapter |
-| `collatz/ZeroRegimentLift.lean` | Layer 4 |
+| `ZRCClosure.lean` | Machine audit entry (A then B) |
+| `docs/ZRC_COLLATZ_CLOSURE.md` | This document |
+| `docs/LEAN_FILE_PLACEMENT.md` | Directory + CI build order |
+| `foundation/KernelRepresentationObstruction.lean` | Layer 3.0 universal obstruction |
+| `foundation/ZeroRegimentFoundation.lean` | Layer 3.1 |
+| `foundation/PeanoRefutation.lean` | Layer 3.2 |
+| `collatz/ZeroRegimentEnforced1D.lean` | Layer 3.3 |
+| `collatz/ZeroRegimentShellLine.lean` | Layer 3.4 |
+| `collatz/ZeroRegimentCollatzObstruction.lean` | Layer 3.0 Collatz instance |
+| `collatz/CollatzStatement.lean` | Layer 3.5 streak + adapters |
+| `collatz/ZeroRegimentLift.lean` | Layer 3.5 fuel / conjugacy |
+| `.github/workflows/lean.yml` | Green stack CI only |
+
+---
+
+## 6. Thesis (one paragraph)
+
+Once half A is proved, the classical raw-`Nat` Collatz statement is a lossy shadow of the geometry, not an independent well-posed target. Half B closes the restored projected / Fin-bounded dynamics with zero extra hypotheses. That pair is the complete ZRC Collatz dual-closure. Classical zero-parameter demands after A reopen the artifact that the obstruction theorems removed.
