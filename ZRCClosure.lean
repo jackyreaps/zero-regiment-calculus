@@ -7,9 +7,20 @@
   Run:
     LEAN_PATH="$(pwd)/foundation:$(pwd)/collatz" lean ZRCClosure.lean
 
-  A — Ill-posedness of unprojected 1D Peano target
-  B — Unconditional closure of restored / Fin-bounded carriers
-  Classical adapters are optional translators, not ZRC obligations.
+  DUAL-CLOSURE (complete under ZRC definition of the problem)
+  ----------------------------------------------------------
+  A. Impossibility of the unprojected 1D Peano target
+     • peano_origin_obstruction / collatz_peano_kernel_obstruction
+     • peano_projection_not_injective + witness erasure
+     • classicalUnprojected_not_admissible
+
+  B. Unconditional closure of the restored / confined carriers
+     • canonical_unconditional
+     • canonicalFixedShell_unconditional
+     • streakFuel_burns_* on FiberState (no hConfined / h_zr_term)
+
+  Classical zero-parameter StandardCollatzStatement after A is not a
+  ZRC obligation.
 -/
 
 import KernelRepresentationObstruction
@@ -31,7 +42,7 @@ open ZeroRegimentShellLine
 open CollatzStatement
 open ZeroRegimentLift
 
-/-! A — Impossibility of unprojected 1D Peano target -/
+/-! ========== A — Impossibility of unprojected 1D Peano target ========== -/
 
 #check @peano_origin_obstruction
 #print axioms peano_origin_obstruction
@@ -63,7 +74,7 @@ open ZeroRegimentLift
 #check @classicalUnprojected_not_admissible
 #print axioms classicalUnprojected_not_admissible
 
-/-! B — Unconditional restored / fixed-shell closure -/
+/-! ========== B — Unconditional restored / confined carriers ========== -/
 
 #check @canonicalReduce_admissible
 #print axioms canonicalReduce_admissible
@@ -78,18 +89,15 @@ open ZeroRegimentLift
 #check @canonicalFixedShell_unconditional
 #print axioms canonicalFixedShell_unconditional
 
-/-! Optional classical translators -/
+/-! ========== Fiber fuel + pure-Nat streak (no shell_confinement adapter) ========== -/
 
 #check @three_mod4_streak_exits_to_one_mod4
 #print axioms three_mod4_streak_exits_to_one_mod4
 
+#check @streakFuel_burns_on_three_mod4
+#print axioms streakFuel_burns_on_three_mod4
+
 #check @streakFuel_burns_to_one_mod4
 #print axioms streakFuel_burns_to_one_mod4
-
-#check @standardCollatz_of_odd_descent
-#print axioms standardCollatz_of_odd_descent
-
-#check @standardCollatz_of_shell_confinement
-#print axioms standardCollatz_of_shell_confinement
 
 end ZRCClosure
