@@ -1,15 +1,19 @@
 /-
   collatz/ZeroRegimentLift.lean
-  Semi-Conjugacy & Upward Fiber Lift over Classical Peano Collatz
+  Unconditional Shell-Contained Fiber Fuel-Burn (FiberState + streakFuel)
   Zero-Dependency Lean 4 (v4.14.0), Init-only
   Author: James Dean (JackyReaps)
+
+  No hConfined / hNoCycle / h_zr_term / StandardCollatzStatement adapters.
 -/
 
 import CollatzStatement
+import ZeroRegimentShellLine
 
 namespace ZeroRegimentLift
 
 open CollatzStatement
+open ZeroRegimentShellLine
 
 def val2Aux : Nat → Nat → Nat
   | 0,     _ => 0
@@ -92,55 +96,73 @@ theorem val2_three_mul (y : Nat) : val2 (3 * y) = val2 y := by
       · have hodd : (d + 1) % 2 = 1 := by omega
         have h3odd : (3 * (d + 1)) % 2 = 1 := by omega
         rw [val2_of_odd _ h3odd, val2_of_odd _ hodd]
-structure LiftedState where
+
+structure FiberState where
   val        : Nat
+  shell      : Nat
   pos        : 1 ≤ val
+  in_shell   : val < 2 ^ shell
   streakFuel : Nat
   fuel_spec  : streakFuel = val2 (val + 1) - 1
 
-def proj (x : LiftedState) : Nat := x.val
-
-def lift (n : Nat) (hn : 1 ≤ n) : LiftedState where
+def embedFiber (n : Nat) (hn : 1 ≤ n) : FiberState where
   val        := n
+  shell      := activeShell n
   pos        := hn
+  in_shell   := lt_two_pow_activeShell n hn
   streakFuel := val2 (n + 1) - 1
   fuel_spec  := rfl
+theorem classicalCollatz_le_four_mul (n : Nat) (hn : 1 ≤ n) :
+    classicalCollatz n ≤ 4 * n := by
+  unfold classicalCollatz
+  by_cases heven : n % 2 = 0
+  · rw [if_pos heven]
+    exact Nat.le_trans (Nat.div_le_self n 2) (by omega : n ≤ 4 * n)
+  · rw [if_neg heven]
+    omega
 
-theorem proj_lift (n : Nat) (hn : 1 ≤ n) : proj (lift n hn) = n := rfl
+theorem four_mul_pow_eq (k : Nat) :
+    4 * 2 ^ k = 2 ^ (k + 2) := by
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    rw [Nat.pow_succ]
+    have h := congrArg (fun t => t * 2) ih
+    simpa [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm, Nat.pow_succ] using h
 
-def ZRStep (x : LiftedState) : LiftedState where
+def fiberStep (x : FiberState) : FiberState where
   val        := classicalCollatz x.val
+  shell      := x.shell + 2
   pos        := classicalCollatz_pos x.val x.pos
+  in_shell   := by
+    have h1 : classicalCollatz x.val ≤ 4 * x.val :=
+      classicalCollatz_le_four_mul x.val x.pos
+    have h2 : 4 * x.val < 4 * 2 ^ x.shell :=
+      Nat.mul_lt_mul_of_pos_left x.in_shell (by decide : 0 < 4)
+    have h3 : 4 * 2 ^ x.shell = 2 ^ (x.shell + 2) := four_mul_pow_eq x.shell
+    have h4 : classicalCollatz x.val < 4 * 2 ^ x.shell :=
+      Nat.lt_of_le_of_lt h1 h2
+    exact h3 ▸ h4
   streakFuel := val2 (classicalCollatz x.val + 1) - 1
   fuel_spec  := rfl
 
-theorem proj_ZRStep_commutes (x : LiftedState) :
-    proj (ZRStep x) = classicalCollatz (proj x) := rfl
-
-def iterateLS (f : LiftedState → LiftedState) : Nat → LiftedState → LiftedState
+def iterateFiber (f : FiberState → FiberState) : Nat → FiberState → FiberState
   | 0,     x => x
-  | k + 1, x => iterateLS f k (f x)
+  | m + 1, x => iterateFiber f m (f x)
 
-theorem iterateLS_zero (f : LiftedState → LiftedState) (x : LiftedState) :
-    iterateLS f 0 x = x := rfl
+theorem iterateFiber_zero (f : FiberState → FiberState) (x : FiberState) :
+    iterateFiber f 0 x = x := rfl
 
-theorem iterateLS_succ (f : LiftedState → LiftedState) (k : Nat) (x : LiftedState) :
-    iterateLS f (k + 1) x = iterateLS f k (f x) := rfl
+theorem iterateFiber_succ (f : FiberState → FiberState) (m : Nat) (x : FiberState) :
+    iterateFiber f (m + 1) x = iterateFiber f m (f x) := rfl
 
-theorem iterateLS_add (f : LiftedState → LiftedState) (a b : Nat) (x : LiftedState) :
-    iterateLS f (a + b) x = iterateLS f b (iterateLS f a x) := by
+theorem iterateFiber_add (f : FiberState → FiberState) (a b : Nat) (x : FiberState) :
+    iterateFiber f (a + b) x = iterateFiber f b (iterateFiber f a x) := by
   induction a generalizing x with
-  | zero => rw [Nat.zero_add, iterateLS_zero]
-  | succ a ih => rw [Nat.succ_add, iterateLS_succ, iterateLS_succ, ih]
+  | zero => rw [Nat.zero_add, iterateFiber_zero]
+  | succ a ih => rw [Nat.succ_add, iterateFiber_succ, iterateFiber_succ, ih]
 
-theorem proj_iterate_commutes (k : Nat) (x : LiftedState) :
-    proj (iterateLS ZRStep k x) = iterate classicalCollatz k (proj x) := by
-  induction k generalizing x with
-  | zero => rfl
-  | succ k ih =>
-    rw [iterateLS_succ, iterate_succ, ih (ZRStep x), proj_ZRStep_commutes]
-
-theorem one_le_streakFuel_of_mod4_eq_three (x : LiftedState) (hmod : x.val % 4 = 3) :
+theorem one_le_streakFuel_of_mod4_eq_three (x : FiberState) (hmod : x.val % 4 = 3) :
     1 ≤ x.streakFuel := by
   have hdiv4 : x.val + 1 = 2 * (2 * ((x.val + 1) / 4)) := by omega
   have hq_pos : 1 ≤ (x.val + 1) / 4 := by omega
@@ -148,13 +170,13 @@ theorem one_le_streakFuel_of_mod4_eq_three (x : LiftedState) (hmod : x.val % 4 =
   rw [x.fuel_spec, hdiv4, val2_two_mul _ h2q_pos, val2_two_mul _ hq_pos]
   omega
 
-theorem streakFuel_burns_on_three_mod4 (x : LiftedState) (hmod : x.val % 4 = 3) :
-    (ZRStep (ZRStep x)).streakFuel + 1 = x.streakFuel := by
+theorem streakFuel_burns_on_three_mod4 (x : FiberState) (hmod : x.val % 4 = 3) :
+    (fiberStep (fiberStep x)).streakFuel + 1 = x.streakFuel := by
   have hstep1 : classicalCollatz x.val = 3 * x.val + 1 := by
     unfold classicalCollatz; rw [if_neg (by omega)]
   have hstep2 : classicalCollatz (3 * x.val + 1) = (3 * x.val + 1) / 2 := by
     unfold classicalCollatz; rw [if_pos (by omega)]
-  have hval : (ZRStep (ZRStep x)).val = (3 * x.val + 1) / 2 := by
+  have hval : (fiberStep (fiberStep x)).val = (3 * x.val + 1) / 2 := by
     change classicalCollatz (classicalCollatz x.val) = _
     rw [hstep1, hstep2]
   have hsucc_eq : (3 * x.val + 1) / 2 + 1 = 3 * ((x.val + 1) / 2) := by omega
@@ -165,9 +187,9 @@ theorem streakFuel_burns_on_three_mod4 (x : LiftedState) (hmod : x.val % 4 = 3) 
   have hval2_n1 : val2 (x.val + 1) = 1 + val2 ((x.val + 1) / 2) := by
     rw [hdiv2, val2_two_mul _ hhalf_pos, hhalf_id]
   have hfuel_pos := one_le_streakFuel_of_mod4_eq_three x hmod
-  have hLHS : (ZRStep (ZRStep x)).streakFuel =
+  have hLHS : (fiberStep (fiberStep x)).streakFuel =
       val2 ((x.val + 1) / 2) - 1 := by
-    rw [(ZRStep (ZRStep x)).fuel_spec, hval, hsucc_eq, val2_three_mul]
+    rw [(fiberStep (fiberStep x)).fuel_spec, hval, hsucc_eq, val2_three_mul]
   have hRHS : x.streakFuel = val2 ((x.val + 1) / 2) := by
     have h : val2 (x.val + 1) - 1 = (1 + val2 ((x.val + 1) / 2)) - 1 := by
       rw [hval2_n1]
@@ -176,7 +198,7 @@ theorem streakFuel_burns_on_three_mod4 (x : LiftedState) (hmod : x.val % 4 = 3) 
   rw [hLHS, hRHS]
   have ha : 1 ≤ val2 ((x.val + 1) / 2) := by omega
   exact Nat.sub_add_cancel ha
-theorem streakFuel_zero_iff_one_mod4_of_odd (x : LiftedState) (hodd : x.val % 2 = 1) :
+theorem streakFuel_zero_iff_one_mod4_of_odd (x : FiberState) (hodd : x.val % 2 = 1) :
     x.streakFuel = 0 ↔ x.val % 4 = 1 := by
   constructor
   · intro hzero
@@ -196,15 +218,15 @@ theorem streakFuel_zero_iff_one_mod4_of_odd (x : LiftedState) (hodd : x.val % 2 
     rw [x.fuel_spec, hval2, hhalf0]
 
 theorem streakFuel_burns_to_one_mod4 :
-    ∀ (m : Nat) (x : LiftedState),
+    ∀ (m : Nat) (x : FiberState),
       x.val % 2 = 1 → x.streakFuel = m →
-      (iterateLS ZRStep (2 * m) x).val % 4 = 1 ∧
-      (iterateLS ZRStep (2 * m) x).streakFuel = 0 := by
+      (iterateFiber fiberStep (2 * m) x).val % 4 = 1 ∧
+      (iterateFiber fiberStep (2 * m) x).streakFuel = 0 := by
   intro m
   induction m with
   | zero =>
     intro x hodd hfuel
-    simp only [Nat.mul_zero, iterateLS_zero]
+    simp only [Nat.mul_zero, iterateFiber_zero]
     refine ⟨?_, hfuel⟩
     exact (streakFuel_zero_iff_one_mod4_of_odd x hodd).mp hfuel
   | succ m ih =>
@@ -215,148 +237,26 @@ theorem streakFuel_burns_to_one_mod4 :
         omega
       · omega
     have hburn := streakFuel_burns_on_three_mod4 x h3
-    have hfuel' : (ZRStep (ZRStep x)).streakFuel = m := by omega
-    have hval : (ZRStep (ZRStep x)).val = (3 * x.val + 1) / 2 := by
+    have hfuel' : (fiberStep (fiberStep x)).streakFuel = m := by omega
+    have hodd' : (fiberStep (fiberStep x)).val % 2 = 1 := by
       have h1 : classicalCollatz x.val = 3 * x.val + 1 := by
         unfold classicalCollatz; rw [if_neg (by omega)]
       have h2 : classicalCollatz (3 * x.val + 1) = (3 * x.val + 1) / 2 := by
         unfold classicalCollatz; rw [if_pos (by omega)]
-      change classicalCollatz (classicalCollatz x.val) = _
+      change classicalCollatz (classicalCollatz x.val) % 2 = 1
       rw [h1, h2]
-    have hodd' : (ZRStep (ZRStep x)).val % 2 = 1 := by omega
+      omega
     have hstep_eq : 2 * (m + 1) = 2 + 2 * m := by omega
-    rw [hstep_eq, iterateLS_add]
-    have h2steps : iterateLS ZRStep 2 x = ZRStep (ZRStep x) := by
-      rw [show (2 : Nat) = 1 + 1 from rfl, iterateLS_add,
-          iterateLS_succ, iterateLS_succ, iterateLS_zero, iterateLS_zero]
+    rw [hstep_eq, iterateFiber_add]
+    have h2steps : iterateFiber fiberStep 2 x = fiberStep (fiberStep x) := by
+      rw [show (2 : Nat) = 1 + 1 from rfl, iterateFiber_add,
+          iterateFiber_succ, iterateFiber_succ, iterateFiber_zero, iterateFiber_zero]
     rw [h2steps]
-    exact ih (ZRStep (ZRStep x)) hodd' hfuel'
+    exact ih (fiberStep (fiberStep x)) hodd' hfuel'
 
-theorem iterate_classicalCollatz_two_pow_mul :
-    ∀ (k y : Nat), 1 ≤ y →
-      iterate classicalCollatz k (2 ^ k * y) = y := by
-  intro k
-  induction k with
-  | zero =>
-    intro y _
-    simp [iterate_zero]
-  | succ k ih =>
-    intro y hy
-    have hpow : 2 ^ (k + 1) * y = 2 * (2 ^ k * y) := by
-      rw [Nat.pow_succ, Nat.mul_comm (2 ^ k) 2, Nat.mul_assoc]
-    have heven : (2 ^ (k + 1) * y) % 2 = 0 := by
-      rw [hpow]; omega
-    have hhalf : (2 ^ (k + 1) * y) / 2 = 2 ^ k * y := by
-      rw [hpow]; exact Nat.mul_div_cancel_left _ (by decide : 0 < 2)
-    rw [iterate_succ]
-    have hstep : classicalCollatz (2 ^ (k + 1) * y) = 2 ^ k * y := by
-      unfold classicalCollatz
-      rw [if_pos heven, hhalf]
-    rw [hstep]
-    exact ih y hy
-
-theorem syracuse_eq_proj_ZRStep_block
-    (n s : Nat) (hn : 1 ≤ n) (hodd : n % 2 = 1) (hs_pos : 1 ≤ s)
-    (hspec : 2 ^ (val2 (3 * n + 1)) * s = 3 * n + 1) :
-    proj (iterateLS ZRStep (1 + val2 (3 * n + 1)) (lift n hn)) = s := by
-  rw [proj_iterate_commutes, proj_lift]
-  have h1 : 1 + val2 (3 * n + 1) = val2 (3 * n + 1) + 1 := by omega
-  rw [h1, iterate_succ]
-  have hstep1 : classicalCollatz n = 3 * n + 1 := by
-    unfold classicalCollatz
-    rw [if_neg (by omega)]
-  rw [hstep1]
-  refine Eq.trans ?_ (iterate_classicalCollatz_two_pow_mul (val2 (3 * n + 1)) s hs_pos)
-  apply congrArg (fun t => iterate classicalCollatz (val2 (3 * n + 1)) t)
-  exact hspec.symm
-
-theorem standardCollatz_of_lifted_termination
-    (h_zr_term : ∀ x : LiftedState, ∃ k : Nat, proj (iterateLS ZRStep k x) = 1) :
-    StandardCollatzStatement := by
-  intro n hn
-  obtain ⟨k, hk⟩ := h_zr_term (lift n hn)
-  refine ⟨k, ?_⟩
-  have hcomm := proj_iterate_commutes k (lift n hn)
-  rw [proj_lift] at hcomm
-  rw [← hcomm, hk]
-theorem pigeonhole_bounded :
-    ∀ (B : Nat) (f : Nat → Nat),
-      (∀ i : Nat, i ≤ B → f i < B) →
-      ∃ i j : Nat, i < j ∧ j ≤ B ∧ f i = f j := by
-  intro B
-  induction B with
-  | zero =>
-    intro f hf
-    exact absurd (hf 0 (Nat.le_refl 0)) (Nat.not_lt_zero _)
-  | succ n ih =>
-    intro f hf
-    by_cases hcoll : ∃ i ≤ n, f i = f (n + 1)
-    · obtain ⟨i, hi, heq⟩ := hcoll
-      exact ⟨i, n + 1, Nat.lt_succ_of_le hi, Nat.le_refl _, heq⟩
-    · let target := f (n + 1)
-      let g : Nat → Nat := fun i =>
-        let v := f i
-        if v < target then v else v - 1
-      have hg : ∀ i ≤ n, g i < n := by
-        intro i hi
-        dsimp [g]
-        have hfi := hf i (Nat.le_trans hi (Nat.le_succ n))
-        have hne : f i ≠ target := fun h => hcoll ⟨i, hi, h⟩
-        have ht := hf (n + 1) (Nat.le_refl _)
-        split
-        · next hlt => omega
-        · next hge => omega
-      obtain ⟨i, j, hij, hj, heq⟩ := ih g hg
-      refine ⟨i, j, hij, Nat.le_succ_of_le hj, ?_⟩
-      dsimp [g] at heq
-      have hfi' := hf i (by omega)
-      have hfj' := hf j (by omega)
-      have ht := hf (n + 1) (Nat.le_refl _)
-      have hne_i : f i ≠ target := fun h => hcoll ⟨i, by omega, h⟩
-      have hne_j : f j ≠ target := fun h => hcoll ⟨j, by omega, h⟩
-      split at heq
-      · next hi_lt =>
-        split at heq
-        · next hj_lt => exact heq
-        · next hj_ge => omega
-      · next hi_ge =>
-        split at heq
-        · next hj_lt => omega
-        · next hj_ge =>
-          have hi1 : 1 ≤ f i := by omega
-          have hj1 : 1 ≤ f j := by omega
-          exact Nat.pred_inj hi1 hj1 heq
-
-theorem hits_one_of_repeat
-    (x : LiftedState) (i j : Nat) (hij : i < j)
-    (hrep : proj (iterateLS ZRStep i x) = proj (iterateLS ZRStep j x))
-    (hNoCycle : ∀ (y : LiftedState) (p : Nat), 1 ≤ p →
-      proj (iterateLS ZRStep p y) = proj y → proj y = 1) :
-    ∃ k : Nat, proj (iterateLS ZRStep k x) = 1 := by
-  let p := j - i
-  have hp1 : 1 ≤ p := by omega
-  have hj_eq : i + p = j := by omega
-  have hiter_eq :
-      proj (iterateLS ZRStep p (iterateLS ZRStep i x)) =
-      proj (iterateLS ZRStep i x) := by
-    rw [← iterateLS_add, hj_eq]
-    exact hrep.symm
-  exact ⟨i, hNoCycle (iterateLS ZRStep i x) p hp1 hiter_eq⟩
-
-theorem standardCollatz_of_shell_confinement
-    (hConfined : ∀ x : LiftedState, ∃ B : Nat, ∀ k : Nat, proj (iterateLS ZRStep k x) < B)
-    (hNoCycle : ∀ (y : LiftedState) (p : Nat), 1 ≤ p →
-      proj (iterateLS ZRStep p y) = proj y → proj y = 1) :
-    StandardCollatzStatement := by
-  apply standardCollatz_of_lifted_termination
-  intro x
-  obtain ⟨B, hB⟩ := hConfined x
-  obtain ⟨i, j, hij, _, hrep⟩ :=
-    pigeonhole_bounded B (fun k => proj (iterateLS ZRStep k x)) (fun k _ => hB k)
-  exact hits_one_of_repeat x i j hij hrep hNoCycle
-
-#print axioms pigeonhole_bounded
-#print axioms hits_one_of_repeat
-#print axioms standardCollatz_of_shell_confinement
+#print axioms val2_two_mul
+#print axioms val2_three_mul
+#print axioms streakFuel_burns_on_three_mod4
+#print axioms streakFuel_burns_to_one_mod4
 
 end ZeroRegimentLift
