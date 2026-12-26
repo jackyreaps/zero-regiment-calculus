@@ -2,7 +2,6 @@
 
 **Entry point (machine):** [`ZRCClosure.lean`](../ZRCClosure.lean)  
 **Architecture map:** [`collatz/ARCHITECTURE.md`](../collatz/ARCHITECTURE.md)  
-**File placement:** [`LEAN_FILE_PLACEMENT.md`](LEAN_FILE_PLACEMENT.md)  
 **Toolchain:** Lean 4 `v4.14.0`, Init-only (zero Mathlib)
 
 ---
@@ -119,7 +118,6 @@ These adapters are translation layers for readers who still want the classical i
 |------|------|
 | `ZRCClosure.lean` | Machine audit entry (A then B) |
 | `docs/ZRC_COLLATZ_CLOSURE.md` | This document |
-| `docs/LEAN_FILE_PLACEMENT.md` | Directory + CI build order |
 | `foundation/KernelRepresentationObstruction.lean` | Layer 3.0 universal obstruction |
 | `foundation/ZeroRegimentFoundation.lean` | Layer 3.1 |
 | `foundation/PeanoRefutation.lean` | Layer 3.2 |
