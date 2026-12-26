@@ -1,14 +1,11 @@
 /-
   collatz/ZeroRegimentEnforced1D.lean
-  Zero-Dependency Lean 4 (v4.14.0)
   Paper 17: Downstream 1D Nat-Kernel Bridge
-  Axiom Audit Target: [propext, Quot.sound] (no sorryAx)
+  Lean 4 (v4.14.0), Init-only — no sorryAx
   Author: James Dean (JackyReaps)
 -/
 
 namespace ZeroRegimentEnforced1D
-
-/-! ### Section 1 – 1D Proportional Shell Contraction -/
 
 theorem flat_face_halving (n : Nat) (hn : 2 ≤ n) (heven : n % 2 = 0) :
     1 ≤ n / 2 ∧ n / 2 < n := by
@@ -22,14 +19,10 @@ theorem corner_rail_contraction (n : Nat) (hn : 3 ≤ n) (hodd : n % 2 = 1) :
     1 ≤ (n - 1) / 2 ∧ (n - 1) / 2 < n := by
   omega
 
-/-! ### Section 2 – Admissible1D -/
-
 structure Admissible1D (f : Nat → Nat) : Prop where
   pin_one     : f 1 = 1
   contained   : ∀ n : Nat, 1 ≤ n → 1 ≤ f n
   strict_drop : ∀ n : Nat, 1 < n → f n < n
-
-/-! ### Section 3 – canonicalReduce -/
 
 def canonicalReduce (n : Nat) : Nat :=
   if n ≤ 1 then
@@ -64,8 +57,6 @@ theorem canonicalReduce_admissible : Admissible1D canonicalReduce where
         · exact (prop_shell_contraction_div4 n (by omega) (by omega)).2
         · exact (corner_rail_contraction n (by omega) (by omega)).2
 
-/-! ### Section 4 – Unconditional collapse via strong induction (no strongRecOn_eq) -/
-
 def iterate (f : Nat → Nat) : Nat → Nat → Nat
   | 0, n => n
   | k + 1, n => iterate f k (f n)
@@ -94,8 +85,6 @@ theorem admissible_reaches_one (f : Nat → Nat) (hf : Admissible1D f) :
 theorem canonical_unconditional (n : Nat) (hn : 1 ≤ n) :
     ∃ k : Nat, iterate canonicalReduce k n = 1 :=
   admissible_reaches_one canonicalReduce canonicalReduce_admissible n hn
-
-/-! ### Section 5 – Unprojected 1D is not admissible -/
 
 def classicalUnprojected (n : Nat) : Nat :=
   if n ≤ 1 then 1
