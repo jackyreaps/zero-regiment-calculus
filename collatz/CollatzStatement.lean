@@ -1,6 +1,6 @@
-/-!
+/-
   collatz/CollatzStatement.lean
-  Pure `Nat` Streak-Exit Closure & Legacy Peano Compatibility Layer
+  Pure Nat Streak-Exit Closure & Peano Compatibility Layer
   Zero-Dependency Lean 4 (v4.14.0), Init-only
   Author: James Dean (JackyReaps)
 -/
@@ -134,7 +134,9 @@ theorem iterate_classicalCollatz_pos (k n : Nat) (hn : 1 ≤ n) :
     rw [iterate_succ]
     exact ih (classicalCollatz n) (classicalCollatz_pos n hn)
 
-theorem standardCollatz_of_odd_descent
+/-- Legacy bridge only: classical `StandardCollatzStatement` **reduces to** odd-descent.
+    Does not prove Collatz; the core dynamical step is the parameter `h_odd_descent`. -/
+theorem standardCollatz_reduces_to_odd_descent
     (h_odd_descent : ∀ n : Nat, 1 < n → n % 2 = 1 →
       ∃ k : Nat, 1 ≤ k ∧ iterate classicalCollatz k n < n) :
     StandardCollatzStatement := by
@@ -161,6 +163,9 @@ theorem standardCollatz_of_odd_descent
         rw [iterate_add, hk₂]
 
 #print axioms three_mod4_streak_exits_to_one_mod4
-#print axioms standardCollatz_of_odd_descent
+/-- @deprecated use `standardCollatz_reduces_to_odd_descent` -/
+abbrev standardCollatz_of_odd_descent := standardCollatz_reduces_to_odd_descent
+
+#print axioms standardCollatz_reduces_to_odd_descent
 
 end CollatzStatement
